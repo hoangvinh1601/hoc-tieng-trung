@@ -21,7 +21,7 @@ const VIEW = {
     <p class="small mute">Nói ngay, đừng chuẩn bị lâu. Bấm “Xem câu mẫu” để so sánh.</p>`,
 };
 function passageHtml(r, vi) {
-  return `<div class="passage"><b>${r.title}</b>${r.lines.map(l => `<p class="zh">${rb(l)}</p>${vi ? `<div class="vi">${l.v}</div>` : ''}`).join('')}<div class="row"><button class="btn alt" data-say="${r.lines.map(l => l.t).join('')}">${ICON.play}Nghe cả bài</button></div></div>`;
+  return `<div class="passage"><b>${r.title}</b>${r.lines.map(l => `<p class="zh">${l.who ? `<span class="who">${l.who}</span>` : ""}${rb(l)}</p>${vi ? `<div class="vi">${l.v}</div>` : ''}`).join('')}<div class="row"><button class="btn alt" data-say="${r.lines.map(l => l.t).join('')}">${ICON.play}Nghe cả bài</button></div></div>`;
 }
 const MOUNT = {
   teach: (ex, b) => {

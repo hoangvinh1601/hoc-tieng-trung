@@ -38,6 +38,7 @@ js/
     audio.js            đọc tiếng Trung (giọng máy, có dự phòng)
     strokes.js          dữ liệu nét chữ và khung luyện viết
     random.js           ngẫu nhiên có hạt giống, tách câu thành thẻ
+    files.js            đọc file .docx, .xlsx, .csv, .txt ngay trên trình duyệt (không thư viện ngoài)
     achievements.js     danh sách thành tựu
   modes/
     tu-tien.js          chế độ Thế giới tu tiên
@@ -50,11 +51,12 @@ js/
     grade-pinyin.js     chấm pinyin gõ tay
     pinyin-input.js     ô gõ pinyin: số → dấu thanh (ni3 → nǐ), nút ā á ǎ à
     hsk.js              kho từ HSK 1–9: tải từng cấp, gói 10 từ, thi thử, tìm từ
+    mine.js             Kho của tôi: lưu từ và đoạn văn người học tự thêm, tách từ, tự tạo câu hỏi ôn
   ui/
     runner.js           chạy một bài: tiến độ, mạng, chấm, tổng kết
     exercise-views.js   giao diện từng dạng câu hỏi
     onboarding.js       các câu hỏi lần đầu (chọn chế độ, trình độ, mục tiêu, kiểu chữ)
-  views/                bốn tab: path (Hành trình), practice, review, handbook; trang Kho từ HSK nằm trong hsk.js
+  views/                bốn tab: path (Hành trình), practice, review, handbook, mine (Kho của tôi); trang Kho từ HSK nằm trong hsk.js
   app.js                điều hướng, sự kiện, hộp thoại, Cài đặt, đồng bộ tài khoản
   vendor/               hanzi-writer (thư viện vẽ chữ, giấy phép MIT)
 data/
@@ -113,6 +115,21 @@ cd ../.. && HWD=tools/hanzi-writer-data/package python3 tools/hsk.py
 
 Chép `js/modes/van-dao.js` thành file mới, đổi `MODES.vd` thành khóa mới (ví dụ `MODES.kd`), viết lại `name`, `pitch`, `icon`, nhân vật `npc`, `realm`, `story`, chữ giao diện `w` và lời giới thiệu `ob`. Thêm một dòng `<script>` ngay sau hai file chế độ trong `index.html`. Chế độ mới tự hiện ở bước chọn đầu tiên và trong Cài đặt.
 
+## Kho của tôi (nội dung người học tự thêm)
+
+Trang `#mine`, vào từ tab Luyện tập. Người học có thể:
+
+- Gõ một từ: chữ Hán, pinyin (không bắt buộc, gõ số cũng được), nghĩa. Bỏ trống nghĩa thì app lấy từ kho HSK nếu có.
+- Dán nhiều dòng `chữ | pinyin | nghĩa`, hoặc chép thẳng các dòng từ Excel.
+- Tải file: `.xlsx` (đọc trang tính đầu tiên; mỗi hàng có ô chữ Hán là một từ, ô pinyin và ô nghĩa ở các cột khác), `.docx` (bảng thành từ vựng, đoạn chữ thành đoạn văn), `.csv`, `.txt`. File `.doc`, `.xls` đời cũ chưa đọc được.
+- Thêm đoạn văn hoặc hội thoại (ghi `A：` hay `Tên:` đầu dòng để app biết ai nói).
+
+Từ đoạn văn, app tự tạo bài ôn ngay trên trình duyệt, không cần AI: đọc bài có pinyin, điền chỗ trống, chọn nghĩa của từ trong bài, nghe chọn câu, ghép câu, đoán ai nói (hội thoại), viết pinyin. App tách từ bằng cách so với kho HSK nên chữ đa âm hoặc từ chuyên ngành có thể sai pinyin, nghĩa.
+
+Bản chạy trong Claude có thêm nút “Nhờ Claude dịch và soạn câu hỏi” (khả năng `sample`): Claude dịch từng câu sang tiếng Việt và soạn 5 câu hỏi đọc hiểu; nút chỉ hiện khi có Claude. Trên GitHub Pages không có nút này.
+
+Nội dung tự thêm lưu trong `localStorage` khóa `zh-hoc-mine`, chỉ trên máy đó, không đồng bộ. Chỉ khi bấm nút Claude thì đoạn văn đó mới được gửi cho Claude.
+
 ## Thêm thành tựu
 
 Thêm một dòng vào `ACH` trong `js/core/achievements.js`: `[id, tên, cách đạt, hàm kiểm tra]`. Thành tựu được kiểm tra sau mỗi bài và báo cho người học một lần.
@@ -140,7 +157,7 @@ Kết quả phải có chiều rộng trang bằng chiều rộng màn hình (kh
 
 ## Dữ liệu người học
 
-Tiến độ lưu trong `localStorage` (khóa `zh-hoc-v1`). Khi chạy trong Claude, app đồng bộ thêm vào tài khoản người học (xem cuối `js/app.js`). Không có máy chủ riêng.
+Tiến độ lưu trong `localStorage` (khóa `zh-hoc-v1`); từ và đoạn văn tự thêm lưu riêng ở khóa `zh-hoc-mine` và không đồng bộ. Khi chạy trong Claude, app đồng bộ thêm vào tài khoản người học (xem cuối `js/app.js`). Không có máy chủ riêng.
 
 ## Nguồn và giấy phép bên thứ ba
 
