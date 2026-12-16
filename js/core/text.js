@@ -18,6 +18,8 @@ function rb(o) { // ruby: each Han char with its tone-coloured syllable
   let k = 0;
   return [...txt(o)].map(c => isHan(c) && o.y && o.y[k] != null ? `<ruby>${c}<rt class="t${tn(o.y[k])}">${o.y[k++]}</rt></ruby>` : c).join('');
 }
+const hvTxt = w => w.hv ? ` · Hán Việt: ${w.hv}` : '';
+const autoNote = w => w.src === 0 || w.src === 1 ? '<p class="small mute">Nghĩa lấy tự động từ từ điển, có thể chưa sát.</p>' : '';
 const pyc = p => p.split(' ').map(s => `<span class="t${tn(s)}">${s}</span>`).join(' ');
 const ch = o => sc() === 's' ? (o.cs || o.c) : o.c;
 const rad = r => sc() === 's' && r.fs ? r.fs : r.f;

@@ -3,3 +3,4 @@ tests/shots/
 tools/hanzi-writer-data/
 __pycache__/
 .DS_Store
+tools/sources/

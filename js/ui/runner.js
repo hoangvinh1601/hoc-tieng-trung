@@ -6,7 +6,7 @@ function runSet(title, list, opt = {}) {
   list = list.filter(Boolean);
   if (!list.length) return toast('Chưa có bài phù hợp.');
   OB = null;
-  R = { title, list, i: 0, ok: 0, n: list.filter(e => e.type !== 'teach').length, bad: [], timed: !!opt.timed, daily: opt.daily, les: opt.les, hp: opt.boss ? 3 : null };
+  R = { title, list, i: 0, ok: 0, n: list.filter(e => e.type !== 'teach').length, bad: [], timed: !!opt.timed, daily: opt.daily, les: opt.les, hp: opt.boss ? 3 : null, onDone: opt.onDone };
   openRun(); show();
 }
 function closeRun() {
@@ -53,6 +53,7 @@ function summary() {
   if (R.les) st.done[R.les.key] = Date.now();
   if (R.daily) st.days[today()] = Math.max(st.days[today()] || 0, pct);
   st.xp += gain; st.act[today()] = before + 1;
+  if (R.onDone) R.onDone(pct);
   if (R.les && R.les.boss && R.hp === 3) st.ach.flawless = st.ach.flawless || Date.now();
   save();
   const hitGoal = before < st.set.goal && before + 1 >= st.set.goal;

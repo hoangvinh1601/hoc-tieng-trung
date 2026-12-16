@@ -2,6 +2,7 @@
 const Z = window.ZH, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const MODES = {}; // filled by js/modes/*.js
 const W = Object.fromEntries(Z.words.map(w => [w.id, w]));
+const ALLW = [...Z.words]; // lesson words + HSK bank words once loaded (js/learn/hsk.js)
 const SN = Object.fromEntries(Z.sents.map(s => [s.id, s]));
 const isHan = c => c >= '一' && c <= '鿿';
 const sv = (p, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -21,4 +22,5 @@ const ICON = {
   flame: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 0 2 1 3 2 3 0-3-1-6 .5-9z"/></svg>',
   heart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.4 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.6 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>',
   flag: sv('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+  go: sv('<path d="M9 6l6 6-6 6"/>', 2.5),
 };

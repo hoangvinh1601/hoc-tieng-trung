@@ -421,3 +421,107 @@ RADICALS = [
 ]
 # trad vs simp showcase
 TS_PAIRS = "謝 說 對 會 個 電 腦 機 經 錢 鞋 灣 樣 檢 貨 產 雙 聽 飯 見".split()
+
+# ---------- Level 3 (HSK 1–2 topics): family, shopping, weather and weekends ----------
+LESSONS += [
+ {"id": "l10", "lv": 3, "name": "Gia đình và bạn bè", "goal": "Kể nhà có mấy người, hỏi tuổi, nói mình sống ở đâu.",
+  "words": [
+   ("家人", "jiārén", "người nhà", "gia nhân"), ("爸爸", "bàba", "bố", "bá bá"), ("媽媽", "māma", "mẹ", "ma ma"),
+   ("哥哥", "gēge", "anh trai", "ca ca"), ("姐姐", "jiějie", "chị gái", "tỉ tỉ"), ("弟弟", "dìdi", "em trai", "đệ đệ"),
+   ("妹妹", "mèimei", "em gái", "muội muội"), ("兒子", "érzi", "con trai", "nhi tử"), ("女兒", "nǚ'ér", "con gái", "nữ nhi"),
+   ("朋友", "péngyou", "bạn bè", "bằng hữu"), ("孩子", "háizi", "con, trẻ con", "hài tử"), ("歲", "suì", "tuổi", "tuế"),
+   ("今年", "jīnnián", "năm nay", "kim niên"), ("口", "kǒu", "miệng; người (đếm người trong nhà)", "khẩu"),
+   ("住", "zhù", "sống, ở", "trú"), ("認識", "rènshi", "quen biết", "nhận thức"), ("高興", "gāoxìng", "vui", "cao hứng"),
+   ("和", "hé", "và", "hòa"), ("都", "dōu", "đều", "đô"),
+  ],
+  "sents": [
+   ("你家有幾口人？", "Nǐ jiā yǒu jǐ kǒu rén?", "Nhà bạn có mấy người?"),
+   ("我家有四口人：爸爸、媽媽、哥哥和我。", "Wǒ jiā yǒu sì kǒu rén: bàba, māma, gēge hé wǒ.", "Nhà tôi có bốn người: bố, mẹ, anh trai và tôi."),
+   ("我姐姐今年二十八歲。", "Wǒ jiějie jīnnián èrshíbā suì.", "Chị gái tôi năm nay hai mươi tám tuổi."),
+   ("我們都住在胡志明市。", "Wǒmen dōu zhù zài Húzhìmíng Shì.", "Chúng tôi đều sống ở TP. Hồ Chí Minh."),
+   ("認識你很高興！", "Rènshi nǐ hěn gāoxìng!", "Rất vui được quen bạn!"),
+   ("他是我的朋友，也是我的同事。", "Tā shì wǒ de péngyou, yě shì wǒ de tóngshì.", "Anh ấy là bạn tôi, cũng là đồng nghiệp của tôi."),
+  ],
+  "grammar": ["dou", "sui"]},
+ {"id": "l11", "lv": 3, "name": "Đi mua sắm", "goal": "Hỏi giá, chê đắt, mặc cả, chọn màu và cỡ.",
+  "words": [
+   ("買", "mǎi", "mua", "mãi"), ("賣", "mài", "bán", "mại"), ("東西", "dōngxi", "đồ, đồ vật", "đông tây"),
+   ("塊", "kuài", "đồng (tiền)", "khối"), ("便宜", "piányi", "rẻ", "tiện nghi"), ("貴", "guì", "đắt", "quý"),
+   ("太", "tài", "quá", "thái"), ("衣服", "yīfu", "quần áo", "y phục"), ("件", "jiàn", "cái, chiếc (áo, việc)", "kiện"),
+   ("穿", "chuān", "mặc, mang", "xuyên"), ("試", "shì", "thử", "thí"), ("商店", "shāngdiàn", "cửa hàng", "thương điếm"),
+   ("超市", "chāoshì", "siêu thị", "siêu thị"), ("大", "dà", "to, lớn", "đại"), ("小", "xiǎo", "nhỏ", "tiểu"),
+   ("紅色", "hóngsè", "màu đỏ", "hồng sắc"), ("黑色", "hēisè", "màu đen", "hắc sắc"), ("白色", "báisè", "màu trắng", "bạch sắc"),
+  ],
+  "sents": [
+   ("這件衣服多少錢？", "Zhè jiàn yīfu duōshao qián?", "Cái áo này bao nhiêu tiền?"),
+   ("三百塊。太貴了！", "Sānbǎi kuài. Tài guì le!", "Ba trăm đồng. Đắt quá!"),
+   ("可以便宜一點嗎？", "Kěyǐ piányi yìdiǎn ma?", "Rẻ hơn chút được không?"),
+   ("我想買一件白色的。", "Wǒ xiǎng mǎi yí jiàn báisè de.", "Tôi muốn mua một cái màu trắng."),
+   ("我可以試一下嗎？", "Wǒ kěyǐ shì yíxià ma?", "Tôi mặc thử một chút được không?"),
+   ("超市賣的東西很便宜。", "Chāoshì mài de dōngxi hěn piányi.", "Đồ bán ở siêu thị rất rẻ."),
+  ],
+  "grammar": ["tai", "yidian"]},
+ {"id": "l12", "lv": 3, "name": "Thời tiết và cuối tuần", "goal": "Nói thời tiết, sở thích, rủ bạn đi chơi cuối tuần.",
+  "words": [
+   ("天氣", "tiānqì", "thời tiết", "thiên khí"), ("冷", "lěng", "lạnh", "lãnh"), ("熱", "rè", "nóng", "nhiệt"),
+   ("下雨", "xiàyǔ", "mưa (trời mưa)", "hạ vũ"), ("晴", "qíng", "nắng, trời quang", "tình"), ("喜歡", "xǐhuan", "thích", "hỉ hoan"),
+   ("運動", "yùndòng", "thể thao, vận động", "vận động"), ("跑步", "pǎobù", "chạy bộ", "bào bộ"), ("游泳", "yóuyǒng", "bơi", "du vịnh"),
+   ("電影", "diànyǐng", "phim", "điện ảnh"), ("週末", "zhōumò", "cuối tuần", "chu mạt"), ("唱歌", "chànggē", "hát", "xướng ca"),
+   ("有意思", "yǒu yìsi", "thú vị", "hữu ý tứ"), ("怎麼樣", "zěnmeyàng", "thế nào", "chẩm ma dạng"),
+  ],
+  "sents": [
+   ("今天天氣怎麼樣？", "Jīntiān tiānqì zěnmeyàng?", "Hôm nay thời tiết thế nào?"),
+   ("今天很熱，明天會下雨。", "Jīntiān hěn rè, míngtiān huì xiàyǔ.", "Hôm nay rất nóng, ngày mai sẽ mưa."),
+   ("你週末喜歡做什麼？", "Nǐ zhōumò xǐhuan zuò shénme?", "Cuối tuần bạn thích làm gì?"),
+   ("我喜歡跑步，也喜歡游泳。", "Wǒ xǐhuan pǎobù, yě xǐhuan yóuyǒng.", "Tôi thích chạy bộ, cũng thích bơi."),
+   ("這個電影很有意思。", "Zhège diànyǐng hěn yǒu yìsi.", "Bộ phim này rất thú vị."),
+   ("週末我們一起去看電影吧！", "Zhōumò wǒmen yìqǐ qù kàn diànyǐng ba!", "Cuối tuần mình cùng đi xem phim nhé!"),
+  ],
+  "grammar": ["xihuan", "zenmeyang"]},
+]
+GRAMMAR.update({
+ "dou": ("都 dōu: đều", "都 đứng sau chủ ngữ và trước động từ, giống “đều” trong tiếng Việt. Phủ định: 都不 = đều không.",
+         [("我們都是越南人。", "Wǒmen dōu shì Yuènán rén.", "Chúng tôi đều là người Việt Nam."), ("他們都不喝咖啡。", "Tāmen dōu bù hē kāfēi.", "Họ đều không uống cà phê.")]),
+ "sui": ("Hỏi tuổi: 幾歲 / 多大", "Hỏi trẻ em dùng 幾歲, hỏi người lớn dùng 多大. Trả lời: số + 歲, không cần 是.",
+         [("你女兒幾歲？", "Nǐ nǚ'ér jǐ suì?", "Con gái bạn mấy tuổi?"), ("你今年多大？", "Nǐ jīnnián duō dà?", "Năm nay bạn bao nhiêu tuổi?")]),
+ "tai": ("太 + tính từ + 了: quá …", "Khen hoặc chê mạnh: 太貴了, 太好了. Phủ định 不太 = không … lắm, không cần 了.",
+         [("太好了！", "Tài hǎo le!", "Tốt quá!"), ("這個不太貴。", "Zhège bú tài guì.", "Cái này không đắt lắm.")]),
+ "yidian": ("Tính từ + 一點: hơn một chút", "Khi so sánh hay mặc cả, đặt 一點 sau tính từ: 便宜一點, 大一點. Không đặt trước tính từ.",
+         [("有大一點的嗎？", "Yǒu dà yìdiǎn de ma?", "Có cái to hơn chút không?"), ("請說慢一點。", "Qǐng shuō màn yìdiǎn.", "Xin nói chậm hơn một chút.")]),
+ "xihuan": ("喜歡 + danh từ / động từ: thích", "喜歡 đứng trước thứ mình thích: 喜歡茶, 喜歡跑步. Phủ định: 不喜歡.",
+         [("我不喜歡下雨。", "Wǒ bù xǐhuan xiàyǔ.", "Tôi không thích trời mưa."), ("你喜歡唱歌嗎？", "Nǐ xǐhuan chànggē ma?", "Bạn thích hát không?")]),
+ "zenmeyang": ("…怎麼樣？: … thế nào?", "Đặt 怎麼樣 cuối câu để hỏi ý kiến hay tình hình. Cũng dùng để rủ: 我們去吃飯，怎麼樣？",
+         [("你的工作怎麼樣？", "Nǐ de gōngzuò zěnmeyàng?", "Công việc của bạn thế nào?"), ("明天去游泳，怎麼樣？", "Míngtiān qù yóuyǒng, zěnmeyàng?", "Mai đi bơi, thấy sao?")]),
+})
+READINGS += [
+ ("Gia đình của A Minh", [
+   ("我叫阿明，我家有五口人。", "Wǒ jiào Āmíng, wǒ jiā yǒu wǔ kǒu rén.", "Tôi tên A Minh, nhà tôi có năm người."),
+   ("爸爸、媽媽、姐姐、妹妹和我。", "Bàba, māma, jiějie, mèimei hé wǒ.", "Bố, mẹ, chị gái, em gái và tôi."),
+   ("姐姐有一個兒子，他今年三歲。", "Jiějie yǒu yí ge érzi, tā jīnnián sān suì.", "Chị gái có một con trai, năm nay ba tuổi."),
+   ("我們都住在胡志明市。", "Wǒmen dōu zhù zài Húzhìmíng Shì.", "Chúng tôi đều sống ở TP. Hồ Chí Minh."),
+  ], [
+   ("Nhà A Minh có mấy người?", ["3 người", "4 người", "5 người", "6 người"], 2),
+   ("Con trai của chị gái bao nhiêu tuổi?", ["2 tuổi", "3 tuổi", "5 tuổi", "8 tuổi"], 1),
+   ("Họ sống ở đâu?", ["Hà Nội", "Đài Bắc", "TP. Hồ Chí Minh", "Đà Nẵng"], 2),
+  ], "l10"),
+ ("Đi mua áo", [
+   ("禮拜六，我和妹妹去商店買衣服。", "Lǐbàiliù, wǒ hé mèimei qù shāngdiàn mǎi yīfu.", "Thứ bảy, tôi và em gái đi cửa hàng mua quần áo."),
+   ("妹妹喜歡紅色的，我喜歡黑色的。", "Mèimei xǐhuan hóngsè de, wǒ xǐhuan hēisè de.", "Em gái thích màu đỏ, tôi thích màu đen."),
+   ("一件四百塊，太貴了。", "Yí jiàn sìbǎi kuài, tài guì le.", "Một cái bốn trăm đồng, đắt quá."),
+   ("老闆說兩件七百塊。", "Lǎobǎn shuō liǎng jiàn qībǎi kuài.", "Ông chủ nói hai cái bảy trăm đồng."),
+  ], [
+   ("Em gái thích màu gì?", ["Đỏ", "Đen", "Trắng", "Xanh"], 0),
+   ("Một cái áo giá bao nhiêu?", ["300 đồng", "400 đồng", "700 đồng", "100 đồng"], 1),
+   ("Ông chủ đề nghị gì?", ["Hai cái 700 đồng", "Một cái 300 đồng", "Tặng một cái", "Không giảm giá"], 0),
+  ], "l11"),
+ ("Một cuối tuần vui", [
+   ("這個週末天氣很好，不冷也不熱。", "Zhège zhōumò tiānqì hěn hǎo, bù lěng yě bú rè.", "Cuối tuần này thời tiết rất đẹp, không lạnh cũng không nóng."),
+   ("禮拜六早上，我和同事去跑步。", "Lǐbàiliù zǎoshang, wǒ hé tóngshì qù pǎobù.", "Sáng thứ bảy, tôi và đồng nghiệp đi chạy bộ."),
+   ("下午我們一起去看電影。", "Xiàwǔ wǒmen yìqǐ qù kàn diànyǐng.", "Buổi chiều chúng tôi cùng đi xem phim."),
+   ("電影很有意思，我很高興。", "Diànyǐng hěn yǒu yìsi, wǒ hěn gāoxìng.", "Phim rất thú vị, tôi rất vui."),
+  ], [
+   ("Thời tiết cuối tuần thế nào?", ["Rất nóng", "Rất lạnh", "Đẹp, không nóng không lạnh", "Mưa cả ngày"], 2),
+   ("Sáng thứ bảy họ làm gì?", ["Đi bơi", "Chạy bộ", "Xem phim", "Đi làm"], 1),
+   ("Bộ phim thế nào?", ["Chán", "Thú vị", "Quá dài", "Đáng sợ"], 1),
+  ], "l12"),
+]

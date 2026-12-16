@@ -37,7 +37,7 @@ const LEVELS = [{ name: 'Cấp 0 · Nhập môn', units: [
   { id: 'zp', name: 'Pinyin', goal: 'Đọc được phiên âm.', ls: [['ini', 'Phụ âm đầu'], ['fin', 'Vần']] },
   { id: 'zs', name: 'Nét chữ Hán', goal: 'Viết đúng thứ tự nét, hiểu bộ thủ.', ls: [['str', '8 nét cơ bản'], ['rule', 'Thứ tự nét'], ['rad', 'Bộ thủ']] },
 ].map(u => Object.assign(u, { ls: u.ls.map(([k, name]) => ({ key: 'z' + k, name, make: L0[k] })) })) }];
-[[1, 'Cấp 1 · Giao tiếp cơ bản'], [2, 'Cấp 2 · Cuộc sống hằng ngày']].forEach(([lv, name]) => LEVELS.push({ name, units: Z.lessons.filter(l => l.lv === lv).map(l => ({ id: l.id, name: l.name, goal: l.goal, ls: [
+[[1, 'Cấp 1 · Giao tiếp cơ bản'], [2, 'Cấp 2 · Cuộc sống hằng ngày'], [3, 'Cấp 3 · Gia đình, mua sắm, cuối tuần']].forEach(([lv, name]) => LEVELS.push({ name, units: Z.lessons.filter(l => l.lv === lv).map(l => ({ id: l.id, name: l.name, goal: l.goal, ls: [
   ...chunk(l.words).map((ws, i, a) => ({ key: `${l.id}w${i}`, name: a.length > 1 ? `Từ mới ${i + 1}` : 'Từ mới', make: () => mkWords(ws.map(id => W[id])) })),
   { key: `${l.id}s`, name: 'Mẫu câu và ngữ pháp', make: () => mkSents(l) },
   { key: `${l.id}r`, get name() { return tx('boss'); }, make: () => mkUnit(l) }] })) }));

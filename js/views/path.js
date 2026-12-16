@@ -28,5 +28,6 @@ function vLearn() {
    ${nx && nx === ALL[0] ? `<p class="small center"><button class="chipbtn" data-skip0>${tx('skip0')}</button></p>` : ''}
    <div class="map">${LEVELS.map(lv => { const [d, t] = realmPct(lv);
      return `<div class="realm r${lv.i}"><b>${lv.realm[0]}</b><span class="small">${lv.realm[1]}</span><span class="cnt">${d}/${t}</span></div>${lv.units.map(u => { const dn = u.ls.filter(x => st.done[x.key]).length;
-     return `<div class="uh ${nx && nx.u === u ? 'cur' : ''}">${av(u.s.npc)}<div style="flex:1"><b>${tx('unit')} ${u.no}: ${u.s.ai}</b><span class="small">${u.name}: ${u.goal}</span></div><span class="cnt">${dn}/${u.ls.length}</span></div><div class="nodes">${u.ls.map(node).join('')}</div>`; }).join('')}`; }).join('')}</div>`;
+     return `<div class="uh ${nx && nx.u === u ? 'cur' : ''}">${av(u.s.npc)}<div style="flex:1"><b>${tx('unit')} ${u.no}: ${u.s.ai}</b><span class="small">${u.name}: ${u.goal}</span></div><span class="cnt">${dn}/${u.ls.length}</span></div><div class="nodes">${u.ls.map(node).join('')}</div>`; }).join('')}`; }).join('')}</div>
+   <a class="card hskentry" href="#hsk"><span class="seal zh" aria-hidden="true">詞</span><span><b>${tx('more')}</b><span class="small mute">Kho từ HSK 1–9: 10.057 từ, học theo gói và thi thử từng cấp.</span></span>${ICON.go}</a>`;
 }

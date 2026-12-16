@@ -51,6 +51,9 @@ async function runAll(p, tag, shotAt = -1) {
     await p.click('#scBtn'); await p.waitForTimeout(200);
     await p.click('[data-sub=vocab]'); await p.click('section.on [data-word] >> nth=0'); await p.waitForTimeout(1500); await p.screenshot({ path: `${S}word-${w}.png` }); await p.click('#dlgClose');
     await p.click('#setBtn'); await p.screenshot({ path: `${S}set-${w}.png` }); await p.click('#dlgClose');
+    await p.goto(U + '#hsk'); await p.waitForTimeout(1000); await p.fill('#hQ', 'xue'); await p.screenshot({ path: `${S}hsk-${w}.png`, fullPage: true });
+    await p.click('[data-hpack]'); await runAll(p, `hsk-pack-${w}`, 2);
+    await p.click('[data-hsk="7"]'); await p.waitForTimeout(1500); await p.click('[data-htest]'); await p.waitForTimeout(300); await p.screenshot({ path: `${S}hsk-test-${w}.png` }); await p.click('#rClose');
     console.log(w, 'scrollW end', await p.evaluate(() => document.documentElement.scrollWidth));
     console.log(w, 'errors', errs);
   }

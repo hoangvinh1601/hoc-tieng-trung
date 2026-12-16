@@ -1,10 +1,10 @@
 'use strict';
 /* ---------- render + routing ---------- */
-const V = { hoc: vLearn, luyen: vPractice, on: vReview, 'so-tay': vBook };
+const V = { hoc: vLearn, luyen: vPractice, on: vReview, 'so-tay': vBook, hsk: vHsk };
 function route() {
   let h = location.hash.slice(1); if (!V[h]) h = 'hoc';
   $$('main section').forEach(s => s.classList.toggle('on', s.id === h));
-  $$('#tabs a').forEach(a => a.dataset.tab === h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $$('#tabs a').forEach(a => a.dataset.tab === (h === 'hsk' ? 'luyen' : h) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   return h;
 }
 function render() {
@@ -36,11 +36,17 @@ document.addEventListener('click', e => {
   else if (t.id === 'freeGo') { const c = [...($('#freeCh').value || '')].find(isHan); if (c) charDlg(c); else toast('Nhập một chữ Hán.'); }
   else if (d.sub) { sub = d.sub; render(); }
   else if (d.word) wordDlg(W[d.word]);
+  else if (d.hsk) { hskLv = +d.hsk; hskQ = ''; render(); }
+  else if (d.hpack) hskPack(hskLv, +d.hpack);
+  else if (t.id === 'hGo') hskPack(hskLv, +$('#hPk').value);
+  else if ('htest' in d) hskTest(hskLv);
+  else if ('hrev' in d) hskReview(hskLv);
   else if (d.anim) animate(t, d.anim);
   else if (d.snd) { const s = JSON.parse(d.snd); $$('.chip').forEach(c => c.setAttribute('aria-pressed', c === t)); say(s.c);
     $('#sndTip').innerHTML = `<div class="row"><b style="font-size:28px">${s.k}</b><span class="zh" style="font-size:30px">${sc() === 's' ? s.cs : s.c}</span><span class="t${tn(s.p)}" style="font-size:20px;font-weight:700">${s.p}</span>${playBtn(s.c, 'play sm')}</div><p style="margin:6px 0 0">${s.tip}</p>`; }
   else if (d.bank) { bank.scope = $('#bScope').value; bank.n = +$('#bN').value; bank.timed = $('#bT').checked; startBank(d.bank); }
 });
+document.addEventListener('input', e => { if (e.target.id === 'hQ') { hskQ = e.target.value; $('#hRes').innerHTML = hskList(); } });
 document.addEventListener('change', e => { if (e.target.id === 'bScope') bank.scope = e.target.value; });
 
 /* ---------- dialogs ---------- */
@@ -49,7 +55,7 @@ function closeDlg() { $('#dlg').classList.remove('on'); if (!R && OB == null) re
 $('#dlg').onclick = e => { if (e.target.id === 'dlg') closeDlg(); };
 function wordDlg(w) {
   const cs = [...txt(w)].filter(isHan);
-  openDlg(`<div class="row" style="justify-content:space-between"><span class="zh" style="font-size:44px;line-height:1.6">${rb(w)}</span>${playBtn(w.t)}</div><div><b>${w.v}</b> · Hán Việt: ${w.hv}</div>
+  openDlg(`<div class="row" style="justify-content:space-between"><span class="zh" style="font-size:44px;line-height:1.6">${rb(w)}</span>${playBtn(w.t)}</div><div><b>${w.v}</b>${hvTxt(w)}${w.lv ? ` · ${HSK_LV[w.lv - 1][1]}` : ''}</div>${autoNote(w)}
    <div class="row">${cs.map(c => `<div style="display:grid;gap:4px;justify-items:center"><button class="hw" data-anim="${c}" aria-label="Xem lại cách viết ${c}"></button><button class="btn alt" data-practice-ch="${c}" style="min-height:40px;font-size:14px">Tập viết</button></div>`).join('')}</div><p class="small mute">Bấm ô chữ để xem lại thứ tự nét.</p>`);
   $$('#dlgBody .hw').forEach(el => animate(el, el.dataset.anim));
   $$('#dlgBody [data-practice-ch]').forEach(b => b.onclick = () => charDlg(b.dataset.practiceCh));

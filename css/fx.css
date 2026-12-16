@@ -1,0 +1,96 @@
+/* ---------- look and motion per mode (html[data-mode=tt|vd]); transform/opacity only ---------- */
+/* Thế giới tu tiên: jade and gold, ink mountains, drifting mist */
+:root[data-mode=tt]{--pri:light-dark(#0e7c6b,#4fd1b5);--pri-d:light-dark(#08594c,#2a9c84);--pri-soft:light-dark(#e1f3ee,#15352f);--on-pri:light-dark(#fff,#0a1d19);--gold:light-dark(#b7791f,#f2c46b)}
+/* Hành trình vấn đạo: dawn blue and sunrise orange, trail map */
+:root[data-mode=vd]{--pri:light-dark(#3452cc,#8ea2ff);--pri-d:light-dark(#233b9e,#5d74e0);--pri-soft:light-dark(#e8ecff,#232a4a);--on-pri:light-dark(#fff,#111735);--gold:light-dark(#d9480f,#ff9a5c)}
+
+/* backdrop: fixed layer behind everything, never scrolls or catches taps */
+body::before{content:"";position:fixed;inset:auto 0 0;height:46vh;z-index:-1;pointer-events:none;opacity:.5}
+[data-mode=tt] body::before{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 300V170l90-60 70 40 120-110 90 80 80-50 130 120 110-90 120 70 90-60 150 110 150-70v170z' fill='%230e7c6b' fill-opacity='.10'/%3E%3Cpath d='M0 300V220l140-70 110 60 150-90 120 80 160-60 140 90 130-50 250 90v80z' fill='%230e7c6b' fill-opacity='.14'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+[data-mode=vd] body::before{height:100vh;opacity:.6;background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--pri) 22%,transparent) 1.2px,transparent 0) 0 0/22px 22px;
+  mask:linear-gradient(transparent,#000 70%)}
+/* mist (tu tiên) */
+[data-mode=tt] body::after{content:"";position:fixed;left:-50%;right:-50%;bottom:8vh;height:22vh;z-index:-1;pointer-events:none;opacity:.55;
+  background:radial-gradient(40% 50% at 30% 60%,color-mix(in srgb,var(--card) 90%,transparent),transparent 70%),radial-gradient(35% 45% at 75% 40%,color-mix(in srgb,var(--card) 80%,transparent),transparent 70%);
+  animation:mist 38s ease-in-out infinite alternate}
+@keyframes mist{to{transform:translateX(18%)}}
+
+/* brand seal */
+.brand b{position:relative;transition:transform .2s}
+[data-mode=tt] .brand b{background:linear-gradient(145deg,var(--pri),var(--pri-d));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gold) 70%,transparent)}
+[data-mode=vd] .brand b{background:linear-gradient(145deg,var(--gold),var(--pri));border-radius:50%}
+
+/* hero card of the path */
+.next{position:relative;overflow:hidden;isolation:isolate}
+[data-mode=tt] .next{background:linear-gradient(160deg,var(--pri) 10%,var(--pri-d) 90%)}
+[data-mode=tt] .next::before{content:"";position:absolute;inset:auto -10% -30% 30%;height:70%;z-index:-1;opacity:.22;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'%3E%3Cpath d='M0 80l40-46 22 20 36-42 30 30 22-16 50 54z' fill='%23fff'/%3E%3C/svg%3E") bottom right/contain no-repeat}
+[data-mode=tt] .next::after{content:"";position:absolute;inset:-40%;z-index:-1;opacity:.35;background:radial-gradient(circle,color-mix(in srgb,var(--gold) 80%,transparent) 0 2px,transparent 3px) 0 0/48px 56px;animation:qi 14s linear infinite}
+@keyframes qi{to{transform:translate3d(-48px,-112px,0)}}
+[data-mode=vd] .next{background:linear-gradient(135deg,var(--pri) 0%,var(--pri-d) 55%,color-mix(in srgb,var(--gold) 80%,var(--pri-d)) 130%)}
+[data-mode=vd] .next::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;z-index:-1;opacity:.35;
+  background:radial-gradient(circle,color-mix(in srgb,var(--gold) 90%,#fff) 0 30%,transparent 70%);animation:sun 6s ease-in-out infinite alternate}
+@keyframes sun{to{transform:scale(1.18)}}
+.next .btn{transition:transform .15s}
+
+/* realm / stage banners */
+.realm{position:relative;overflow:hidden}
+[data-mode=tt] .realm{border-left:5px solid var(--gold)}
+[data-mode=tt] .realm b::after{content:"";display:block;width:64px;height:4px;margin-top:6px;border-radius:4px;background:linear-gradient(90deg,var(--gold),transparent)}
+[data-mode=vd] .realm{padding-left:52px}
+[data-mode=vd] .realm::before{content:"";position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M7 20V5h10l-2 4 2 4H7'/%3E%3C/svg%3E") center/16px no-repeat}
+
+/* path nodes */
+.node i{transition:transform .15s}
+.node:not(.lock):active i{transform:translateY(3px) scale(.97)}
+[data-mode=tt] .node.cur i{box-shadow:0 5px 0 var(--pri-d),0 0 0 6px var(--pri-soft),0 0 26px 4px color-mix(in srgb,var(--gold) 45%,transparent)}
+[data-mode=tt] .node.done i{background:linear-gradient(150deg,var(--ok),color-mix(in srgb,var(--ok) 70%,var(--gold)))}
+[data-mode=tt] .nodes::before{border-left:3px dotted color-mix(in srgb,var(--gold) 55%,var(--line))}
+[data-mode=vd] .nodes::before{border-left:4px dashed color-mix(in srgb,var(--pri) 35%,var(--line))}
+[data-mode=vd] .node.done i{position:relative}
+[data-mode=vd] .node.done i::after{content:"";position:absolute;right:-4px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:0 0 0 2px var(--bg)}
+
+/* entry card to the HSK bank */
+.hskentry{display:flex;gap:14px;align-items:center;margin:16px 0;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.hskentry>svg{width:24px;height:24px;color:var(--pri);flex:none;margin-left:auto}
+.hskentry b{display:block;font-size:17px}
+.seal{width:52px;height:52px;flex:none;display:grid;place-items:center;font-size:28px;font-weight:700;border-radius:14px;color:var(--on-pri);background:linear-gradient(145deg,var(--pri),var(--pri-d));transform:rotate(-4deg)}
+[data-mode=vd] .seal{background:linear-gradient(145deg,var(--gold),var(--pri));border-radius:50%;transform:none}
+.hskc{display:grid;gap:12px}
+.rbar.soft{background:var(--soft)}.rbar.soft i{background:linear-gradient(90deg,var(--pri),var(--gold))}
+.tag{font-size:12px;font-weight:700;color:var(--mute);background:var(--soft);border-radius:8px;padding:2px 8px;flex:none}
+.btn[disabled]{opacity:.5;cursor:default}
+
+/* page and card entrance */
+main section.on>*{animation:rise .35s ease-out both}
+main section.on>:nth-child(2){animation-delay:.04s}main section.on>:nth-child(3){animation-delay:.08s}main section.on>:nth-child(4){animation-delay:.12s}main section.on>:nth-child(n+5){animation-delay:.16s}
+#rBody>*{animation:rise .3s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media (hover:hover){.btn:hover,.hskentry:hover,.opt:hover{transform:translateY(-2px)}.hskentry:hover{border-color:var(--pri)}.btn:active{transform:translateY(3px)}}
+.btn,.opt{transition:transform .12s,box-shadow .12s}
+
+/* answers: pop when right, shake when wrong, feedback bar slides up */
+.opt.ok{animation:pop .35s ease-out}
+.opt.no{animation:shake .4s ease-in-out}
+.rfoot.ok,.rfoot.no,.rfoot.mid{animation:slide .25s ease-out}
+.rfoot.ok .h svg{animation:pop .4s ease-out}
+@keyframes pop{40%{transform:scale(1.08)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes slide{from{transform:translateY(40%);opacity:.4}}
+#rProg{background:linear-gradient(90deg,var(--pri),var(--gold),var(--pri)) 0 0/200% 100%;transition:width .35s ease-out}
+
+/* end of a lesson: burst of sparks (tu tiên: gold seal; vấn đạo: confetti) */
+.done-art{position:relative;animation:stamp .5s cubic-bezier(.3,1.6,.5,1) both}
+.done-art::before,.done-art::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;pointer-events:none;opacity:0;animation:burst .9s .15s ease-out both}
+[data-mode=tt] .done-art::before,[data-mode=tt] .done-art::after{color:var(--gold);box-shadow:0 -80px,57px -57px,80px 0,57px 57px,0 80px,-57px 57px,-80px 0,-57px -57px}
+[data-mode=tt] .done-art::after{transform:rotate(22deg);animation-delay:.3s;color:var(--pri)}
+[data-mode=vd] .done-art::before,[data-mode=vd] .done-art::after{border-radius:2px;box-shadow:0 -84px var(--gold),60px -60px var(--pri),84px 0 var(--ok),60px 60px var(--t1),0 84px var(--gold),-60px 60px var(--t4),-84px 0 var(--pri),-60px -60px var(--ok)}
+[data-mode=vd] .done-art::after{transform:rotate(25deg) scale(.7);animation-delay:.25s}
+[data-mode=tt] .done-art.up{box-shadow:0 0 0 8px color-mix(in srgb,var(--gold) 25%,transparent),0 0 40px color-mix(in srgb,var(--gold) 50%,transparent)}
+@keyframes stamp{from{transform:scale(1.6) rotate(-8deg);opacity:0}}
+@keyframes burst{0%{opacity:1;transform:scale(.2)}70%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+.done-art::after{animation-name:burst2}
+@keyframes burst2{0%{opacity:1;transform:rotate(25deg) scale(.2)}70%{opacity:1}100%{opacity:0;transform:rotate(25deg) scale(1.1)}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

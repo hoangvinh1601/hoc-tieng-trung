@@ -2,7 +2,7 @@
 /* ---------- teaching cards ---------- */
 const T = {
   card: (kind, html, say, wid) => ({ type: 'teach', kind, html, say, wid }),
-  word: w => T.card('Từ mới', `<div class="big zh">${rb(w)}</div><div class="mean">${w.v}</div><div class="mute">Hán Việt: ${w.hv}</div><div class="row">${playBtn(w.t)}<button class="btn alt" data-word="${w.id}">${ICON.pen}Xem cách viết</button></div>`, w.t, w.id),
+  word: w => T.card('Từ mới', `<div class="big zh">${rb(w)}</div><div class="mean">${w.v}</div>${w.hv ? `<div class="mute">Hán Việt: ${w.hv}</div>` : `<div class="mute">${pyc(w.p)}</div>`}${autoNote(w)}<div class="row">${playBtn(w.t)}<button class="btn alt" data-word="${w.id}">${ICON.pen}Xem cách viết</button></div>`, w.t, w.id),
   sent: s => T.card('Mẫu câu', `<div class="zh" style="font-size:30px;line-height:2;font-weight:700">${rb(s)}</div><div class="mean" style="font-size:20px">${s.v}</div>${playBtn(s.t)}`, s.t),
   gram: g => T.card('Ngữ pháp', gramCard(g)),
   story: (k, text, s, kind = tx('story')) => T.card(kind, `<div class="story">${av(k, true)}<div class="who"><b>${NPC[k][0]}</b><span class="small mute">${NPC[k][3]}</span></div><p class="tale">${text}</p>

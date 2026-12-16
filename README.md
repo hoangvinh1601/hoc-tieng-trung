@@ -27,6 +27,7 @@ css/
   path.css              bản đồ hành trình, nhân vật, khung truyện
   pages.css             Luyện tập, Ôn tập, Sổ tay, thành tựu, banner chiến dịch
   runner.css            màn làm bài, phần giới thiệu ban đầu
+  fx.css                màu, trang trí, hiệu ứng riêng cho từng chế độ (tắt khi máy bật giảm chuyển động)
 js/
   config.js             cài đặt cho người biên tập: banner chiến dịch, quảng cáo
   core/
@@ -48,19 +49,24 @@ js/
     pools.js            chọn từ và câu cho bài luyện hằng ngày
     grade-pinyin.js     chấm pinyin gõ tay
     pinyin-input.js     ô gõ pinyin: số → dấu thanh (ni3 → nǐ), nút ā á ǎ à
+    hsk.js              kho từ HSK 1–9: tải từng cấp, gói 10 từ, thi thử, tìm từ
   ui/
     runner.js           chạy một bài: tiến độ, mạng, chấm, tổng kết
     exercise-views.js   giao diện từng dạng câu hỏi
     onboarding.js       các câu hỏi lần đầu (chọn chế độ, trình độ, mục tiêu, kiểu chữ)
-  views/                bốn tab: path (Hành trình), practice, review, handbook
+  views/                bốn tab: path (Hành trình), practice, review, handbook; trang Kho từ HSK nằm trong hsk.js
   app.js                điều hướng, sự kiện, hộp thoại, Cài đặt, đồng bộ tài khoản
   vendor/               hanzi-writer (thư viện vẽ chữ, giấy phép MIT)
 data/
   data.js               nội dung bài học (sinh tự động, đừng sửa tay)
   strokes.json          nét chữ cho mọi chữ trong bài (sinh tự động)
+  hsk/1.json … 7.json   kho từ HSK 3.0: cấp 1–6 và 7–9, mỗi dòng [giản, phồn, pinyin, nghĩa, nguồn nghĩa]
+  strokes/*.json        nét chữ cho mọi chữ HSK, chia theo mã chữ, chỉ tải khi cần
 tools/
   content.py            NỘI DUNG GỐC: bài học, từ, câu, ngữ pháp, bài đọc, âm, nét, bộ thủ
   build.py              kiểm tra pinyin, tạo giản thể, xuất data/
+  hsk.py                tạo data/hsk/ và data/strokes/ từ danh sách HSK và từ điển CVDICT
+  hsk_fix.py            nghĩa tiếng Việt đã rà tay, ghi đè nghĩa từ điển
 tests/
   smoke.js              kiểm tra tự động bằng Playwright
 ```
@@ -88,7 +94,22 @@ Các file JS là script thường (không dùng `import`), nạp theo thứ tự
 
 Thêm cả một cấp mới (ví dụ `"lv": 3`): thêm một dòng vào danh sách cấp trong `js/learn/lessons.js` (chỗ `[[1, 'Cấp 1 ...'], [2, 'Cấp 2 ...']]`) và thêm một mục vào `realm` của mỗi chế độ.
 
-## Thêm một chế độ (câu chuyện) mới
+## Kho từ HSK 1–9
+
+`data/hsk/` có 10.057 từ theo danh sách HSK 3.0 bản mới (2025): HSK 1 (294), 2 (197), 3 (487), 4 (972), 5 (1547), 6 (1684), 7–9 (4876). Mỗi từ có giản thể, phồn thể (Đài Loan), pinyin và nghĩa tiếng Việt. Cột cuối cho biết nguồn nghĩa: `2` đã rà tay (nghĩa trong bài học hoặc `tools/hsk_fix.py`), `0` lấy tự động từ CVDICT. App ghi “nghĩa tự động” cạnh các từ loại `0`.
+
+Sửa nghĩa: thêm vào `FIX` trong `tools/hsk_fix.py` (khóa là chữ giản thể), rồi tạo lại:
+
+```bash
+mkdir -p tools/sources && cd tools/sources
+curl -LO https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/main/complete.json
+curl -L https://raw.githubusercontent.com/ph0ngp/CVDICT/main/CVDICT.u8 -o CVDICT.u8
+cd ../.. && HWD=tools/hanzi-writer-data/package python3 tools/hsk.py
+```
+
+`tools/sources/` không đưa lên git.
+
+
 
 Chép `js/modes/van-dao.js` thành file mới, đổi `MODES.vd` thành khóa mới (ví dụ `MODES.kd`), viết lại `name`, `pitch`, `icon`, nhân vật `npc`, `realm`, `story`, chữ giao diện `w` và lời giới thiệu `ob`. Thêm một dòng `<script>` ngay sau hai file chế độ trong `index.html`. Chế độ mới tự hiện ở bước chọn đầu tiên và trong Cài đặt.
 
@@ -126,4 +147,6 @@ Tiến độ lưu trong `localStorage` (khóa `zh-hoc-v1`). Khi chạy trong Cla
 - Dữ liệu nét chữ: [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data) (từ Make Me a Hanzi, giấy phép Arphic Public License).
 - Thư viện vẽ chữ: [hanzi-writer](https://github.com/chanind/hanzi-writer) (MIT).
 - Chuyển phồn sang giản: OpenCC. Kiểm tra pinyin: pypinyin.
+- Danh sách từ HSK: [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) © Yanis Zafirópulos (MIT).
+- Nghĩa tiếng Việt cho kho từ HSK: [CVDICT](https://github.com/ph0ngp/CVDICT) của Phong Phan (CC BY-SA 4.0), dịch máy từ CC-CEDICT và được tác giả rà phần lớn. Vì vậy nội dung `data/hsk/*.json` cũng theo giấy phép CC BY-SA 4.0.
 - Cốt truyện và nhân vật của hai chế độ được viết riêng cho app này.
