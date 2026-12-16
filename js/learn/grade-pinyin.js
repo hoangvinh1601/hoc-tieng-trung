@@ -24,7 +24,7 @@ function gradePy(input, w) {
     if (got == null || got === 5 || got === 0) missing++; else if (got !== e.t && got !== alt) wrong++;
   });
   if (wrong) return { res: false, msg: 'Đúng âm nhưng sai thanh điệu.' };
-  if (missing) return { res: 'mid', msg: 'Đúng âm, còn thiếu thanh điệu. Gõ số 1–4 sau mỗi âm, vd: ni3 hao3.' };
+  if (missing) return { res: 'mid', msg: 'Đúng âm, còn thiếu thanh điệu. Gõ số 1–4 ngay sau mỗi âm (ni3 → nǐ) hoặc bấm nút dấu.' };
   return { res: true, msg: '' };
 }
 

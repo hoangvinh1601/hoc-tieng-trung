@@ -47,6 +47,7 @@ js/
     lessons.js          lộ trình: cấp, chặng, bài
     pools.js            chọn từ và câu cho bài luyện hằng ngày
     grade-pinyin.js     chấm pinyin gõ tay
+    pinyin-input.js     ô gõ pinyin: số → dấu thanh (ni3 → nǐ), nút ā á ǎ à
   ui/
     runner.js           chạy một bài: tiến độ, mạng, chấm, tổng kết
     exercise-views.js   giao diện từng dạng câu hỏi

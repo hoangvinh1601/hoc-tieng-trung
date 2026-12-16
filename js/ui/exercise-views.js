@@ -10,7 +10,7 @@ const VIEW = {
   },
   order: ex => `<p class="q">Sắp xếp thành câu</p><p style="font-size:20px;margin:0">${ex.s.v}</p><div class="tiles ans" id="ansT" aria-label="Câu của bạn"></div><div class="tiles" id="bankT">${shuffle(ex.toks.map((t, i) => i)).map(i => `<button class="tile zh" data-t="${i}">${rb(ex.toks[i])}</button>`).join('')}</div>`,
   pinyin: ex => `<p class="q">Gõ pinyin của từ này</p><div class="show"><div class="zh">${txt(ex.w)}</div><p>${ex.w.v}</p></div>
-    <label class="f">Pinyin (dùng số cho thanh, vd: ni3 hao3)<input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ni3 hao3"></label>`,
+    <label class="f">Pinyin: gõ số 1–4 sau mỗi âm, app tự thêm dấu (ni3 → nǐ)<input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vd: nǐ hǎo"></label>${toneKeys()}`,
   typeChar: ex => `<p class="q">Gõ chữ Hán cho từ này</p><div class="show"><p style="font-size:24px;margin:0">${pyc(ex.w.p)}</p><p>${ex.w.v} ${playBtn(ex.w.t, 'play sm')}</p></div>
     <label class="f">Chữ Hán<input type="text" id="ans" lang="zh" autocomplete="off" placeholder="Dùng bàn phím tiếng Trung"></label><p class="small mute">Bật bàn phím tiếng Trung (Pinyin) trên điện thoại, gõ pinyin rồi chọn chữ.</p>`,
   draw: ex => `<p class="q">${ex.label ? `Viết ${ex.label} theo đúng thứ tự nét` : `Viết chữ “${ex.w.v}” theo đúng thứ tự nét`}</p><p class="mute small">${ex.label ? '' : `Chữ thứ ${ex.i + 1} của từ <b>${pyc(ex.w.p)}</b>. `}Vẽ từng nét trong ô. Sai 3 lần sẽ hiện gợi ý.</p><div class="show"><div class="hw lg" id="hw" style="margin:auto"></div></div><p class="small mute" id="drawInfo" aria-live="polite"></p>`,
@@ -51,7 +51,7 @@ const MOUNT = {
     chk.onclick = check; $('#skip').onclick = () => finish(ex, false, `<div class="zh">${rb(ex.s)}</div><div>${ex.s.v}</div>`); upd();
   },
   pinyin: ex => {
-    const inp = $('#ans'); inp.focus();
+    const inp = $('#ans'); pinyinInput(inp, $('.tkeys')); inp.focus();
     const go = () => { const r = gradePy(inp.value, ex.w); finish(ex, r.res, `<div class="zh">${rb(ex.w)}</div><div>${pyc(ex.w.p)} · ${ex.w.v}</div><div class="small">${r.msg}</div>${playBtn(ex.w.t, 'play sm')}`); };
     inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) go(); };
     $('#chk').onclick = go; $('#skip').onclick = () => { inp.value = ''; go(); };
