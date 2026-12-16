@@ -1,0 +1,23 @@
+'use strict';
+/* ---------- audio ---------- */
+let tts = null, dict = null;
+const voices = () => ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(v => /^(zh|cmn)/i.test(v.lang));
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+function say(text) {
+  const want = st.set.voice, vs = voices();
+  const v = vs.find(v => v.lang.replace('_', '-') === want) || vs.find(v => (/TW|HK|Hant/i.test(v.lang)) === (want === 'zh-TW')) || vs[0];
+  if (v || !tts) {
+    if (!('speechSynthesis' in window)) return toast('Trình duyệt này không phát được âm thanh.');
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : want; u.rate = st.set.rate;
+    speechSynthesis.speak(u);
+    if (!v && !say.warned) say.warned = toast('Máy chưa có giọng đọc tiếng Trung, âm có thể không chuẩn. Có thể cài thêm giọng tiếng Trung trong cài đặt máy.');
+    return;
+  }
+  tts.speak(text, { language: want, rate: Math.min(1.5, Math.max(0.7, st.set.rate)) }).catch(() => toast('Chưa phát được âm thanh.'));
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) say(b.dataset.say); });
+let tT = 0;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(tT); tT = setTimeout(() => t.style.display = 'none', 3500); return true; }

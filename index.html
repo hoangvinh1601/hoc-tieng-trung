@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Học tiếng Trung mỗi ngày</title>
+<meta name="claude:search" content="Ứng dụng tự học tiếng Trung cho người Việt mới bắt đầu, học theo câu chuyện với hai chế độ: Thế giới tu tiên và Hành trình vấn đạo. Pinyin, thanh điệu, viết chữ phồn thể và giản thể, ngữ pháp, luyện nghe nói đọc viết, ôn tập ngắt quãng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/path.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/runner.css">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><b>學</b><span>Học tiếng Trung</span></div>
+ <span class="chipbtn streak" id="stk" title="Số ngày học liên tiếp"></span>
+ <button class="chipbtn" id="scBtn"></button>
+ <button class="ib" id="setBtn" aria-label="Cài đặt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div></header>
+<nav class="tabs" aria-label="Mục chính"><div class="wrap" id="tabs"></div></nav>
+<main class="wrap">
+ <section id="hoc"><p class="mute">Đang tải bài học…</p></section>
+ <section id="luyen"></section>
+ <section id="on"></section>
+ <section id="so-tay"></section>
+</main>
+<div id="run" role="dialog" aria-modal="true" aria-label="Bài học">
+ <div class="rtop"><button class="ib" id="rClose" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="prog"><i id="rProg"></i></div><span class="timer" id="rTime"></span></div>
+ <div class="tbar" id="rBar" style="width:0"></div>
+ <div class="rbody"><div class="rin" id="rBody"></div></div>
+ <div class="rfoot" id="rFootW"><div class="rin" id="rFoot"></div></div>
+</div>
+<div class="dlg" id="dlg"><div class="card" id="dlgBody"></div></div>
+<div id="toast" role="status"></div>
+<!-- load order matters: each file uses what the files above it define (see README.md) -->
+<script src="js/config.js"></script>
+<script src="data/data.js"></script>
+<script src="js/vendor/hanzi-writer.min.js"></script>
+<script src="js/core/base.js"></script>
+<script src="js/modes/tu-tien.js"></script>
+<script src="js/modes/van-dao.js"></script>
+<script src="js/core/text.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/mode.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/core/strokes.js"></script>
+<script src="js/core/random.js"></script>
+<script src="js/learn/exercises.js"></script>
+<script src="js/learn/cards.js"></script>
+<script src="js/learn/lessons.js"></script>
+<script src="js/learn/pools.js"></script>
+<script src="js/learn/grade-pinyin.js"></script>
+<script src="js/core/achievements.js"></script>
+<script src="js/ui/runner.js"></script>
+<script src="js/ui/exercise-views.js"></script>
+<script src="js/ui/onboarding.js"></script>
+<script src="js/views/path.js"></script>
+<script src="js/views/practice.js"></script>
+<script src="js/views/review.js"></script>
+<script src="js/views/handbook.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

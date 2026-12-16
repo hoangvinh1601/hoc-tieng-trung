@@ -1,0 +1,9 @@
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7fb,#12131a);--card:light-dark(#fff,#1c1e28);--soft:light-dark(#eef0f6,#242734);
+--ink:light-dark(#1f2433,#eceef5);--mute:light-dark(#5f677a,#9aa1b2);--line:light-dark(#e1e4ed,#2e3240);
+--pri:light-dark(#6d4aff,#9b84ff);--pri-d:light-dark(#5232d6,#6d4aff);--pri-soft:light-dark(#efeaff,#2a2547);--on-pri:light-dark(#fff,#14121f);
+--ok:light-dark(#1d8a4b,#4cc27a);--ok-soft:light-dark(#e4f6eb,#173323);--bad:light-dark(#cf2f3e,#ff7480);--bad-soft:light-dark(#fdebed,#3a1c22);
+--warm:light-dark(#c96a00,#ffb340);--warm-soft:light-dark(#fff2df,#3a2c16);
+--t1:light-dark(#e03131,#ff6b6b);--t2:light-dark(#e07800,#ffad4d);--t3:light-dark(#2b9a48,#5fcf73);--t4:light-dark(#1c6fd8,#6aa8ff);--t5:light-dark(#8a8fa0,#9aa0b0);
+--r:16px;--zh:"Noto Sans TC","Noto Sans SC","PingFang TC","Microsoft JhengHei",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
