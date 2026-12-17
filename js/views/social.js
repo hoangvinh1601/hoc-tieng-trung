@@ -20,8 +20,7 @@ function vSocial() {
 }
 function authHtml() {
   const inClaude = window.claude ? '<p class="small mute">Bản mở trong Claude có thể không kết nối được tài khoản. Hãy dùng bản tại hoangvinh1601.github.io/hoc-tieng-trung.</p>' : '';
-  return `<div class="card sbauth"><h2>Học cùng bạn bè</h2><p>Đăng nhập để tiến độ, cảnh giới và từ hay sai đi theo tài khoản, đổi máy vẫn còn. Khi có tài khoản bạn kết bạn, thi đua, đăng bài bằng tiếng Trung và vào lớp truyền đạo.</p>
-   <p class="small mute">Không đăng nhập vẫn học bình thường, tiến độ lưu trên máy này.</p>${inClaude}
+  return `<div class="card sbauth"><h2>Học cùng bạn bè</h2><p>Đăng nhập để tiến độ, cảnh giới và từ hay sai đi theo tài khoản, đổi máy vẫn còn. Khi có tài khoản bạn kết bạn, thi đua, đăng bài bằng tiếng Trung và vào lớp truyền đạo.</p>${inClaude}
    <div class="subnav" role="group" aria-label="Đăng nhập hoặc tạo tài khoản"><button data-s="auth" data-id="in" aria-pressed="${!sbAuthUp}">Đăng nhập</button><button data-s="auth" data-id="up" aria-pressed="${sbAuthUp}">Tạo tài khoản</button></div>
    ${sbAuthUp ? '<label class="f">Tên hiển thị<input id="aName" maxlength="24" autocomplete="nickname"></label>' : ''}
    <label class="f">Email<input id="aMail" type="email" autocomplete="email"></label>
