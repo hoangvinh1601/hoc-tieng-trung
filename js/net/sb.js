@@ -88,7 +88,7 @@ function askMove() {
     $('#mvNo').onclick = () => { $('#dlg').classList.remove('on'); ok(false); };
   });
 }
-const myStats = () => ({ realm: Math.min(30, st.cg || 0), lessons: lessonsDone(), words: known().length, xp: st.xp | 0, streak: streak(), mode: st.set.mode === 'vd' ? 'vd' : 'tt', last_seen: today() });
+const myStats = () => ({ realm: Math.min(30, st.cg || 0), lessons: lessonsDone(), words: known().length, xp: st.xp | 0, streak: streak(), mode: st.set.mode === 'vd' ? 'vd' : 'tt', last_seen: today(), ...(typeof boardStats === 'function' ? boardStats() : {}) }); // boardStats: js/views/boards.js
 async function pushNow() {
   if (!myId()) return;
   await ins('progress', { user_id: myId(), data: st, ts: st.ts }, 'resolution=merge-duplicates,return=minimal');

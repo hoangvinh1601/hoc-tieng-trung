@@ -35,3 +35,7 @@ html.gate header,html.gate nav.tabs,html.gate main{display:none}
 .sbgift{display:grid;gap:8px;margin:12px 0}
 .fun h3{margin:0 0 6px}.fun .big{font-size:1.6em}.fun .row .zh{font-size:1.4em;min-width:3em}
 .fwords{margin:6px 0 10px;padding-left:1.2em}.fwords li{margin:2px 0}
+.bdnav{flex-wrap:wrap}
+.board li.top1>div::after,.board li.top2>div::after,.board li.top3>div::after{content:"";position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;opacity:.35}
+.board li.top1>div::after{background:#f2c230}.board li.top2>div::after{background:#b8c2cc}.board li.top3>div::after{background:#cd8a4f}
+.bklist{display:grid;gap:6px;max-height:320px;overflow:auto;margin:8px 0}

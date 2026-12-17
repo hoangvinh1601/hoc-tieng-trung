@@ -67,7 +67,7 @@ function funPosted(body) {
 Object.assign(SACT, {
   bless(c) {
     if (fun().bless === today()) return;
-    const ok = c === ZT(todayOf(RIDDLES)[1]); fun().bless = today(); fun().blessOk = ok;
+    const ok = c === ZT(todayOf(RIDDLES)[1]); fun().bless = today(); fun().blessOk = ok; if (ok) fun().bn = (fun().bn | 0) + 1;
     ok ? funCoins(10, 'Đại năng ban phước') : (save(), toast('Chưa đúng. Mai đại năng lại ban phước.'));
     render();
   },
