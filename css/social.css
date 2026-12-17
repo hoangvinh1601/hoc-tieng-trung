@@ -32,3 +32,4 @@ html.gate header,html.gate nav.tabs,html.gate main{display:none}
 #gate .wrap{max-width:440px}
 .glogo{display:flex;align-items:center;gap:10px;font-size:20px;margin-bottom:18px}
 .glogo .zh{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--pri);color:var(--on-pri);font-size:24px}
+.sbgift{display:grid;gap:8px;margin:12px 0}

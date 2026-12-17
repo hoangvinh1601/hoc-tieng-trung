@@ -56,7 +56,7 @@ async function signIn(email, password) {
 }
 async function signOut() {
   await sbReq('/auth/v1/logout', { method: 'POST' }).catch(() => {});
-  setSession(null); SB.me = null; SB.admin = false;
+  setSession(null); SB.me = null; SB.admin = false; GIFT.send = null;
   let g = null; try { g = JSON.parse(localStorage.getItem(GKEY)); localStorage.removeItem(GKEY); localStorage.removeItem(OKEY); } catch (e) {}
   useState(g ? upgrade(g) : Object.assign(fresh(), { set: st.set }));
 }
@@ -71,11 +71,11 @@ const hasProgress = s => Object.keys(s.done).length + Object.keys(s.wd).length +
 function keepGuest() { if (localStorage.getItem(OKEY) !== myId() && hasProgress(st)) try { localStorage.setItem(GKEY, JSON.stringify(st)); } catch (e) {} }
 async function afterLogin() {
   const id = myId(), [row] = await rest(`progress?user_id=eq.${id}&select=data,ts`);
-  const mine = localStorage.getItem(OKEY) === id;
-  if (row) { if (!mine || row.ts > st.ts) { keepGuest(); useState(upgrade(row.data)); } }
+  const mine = localStorage.getItem(OKEY) === id, empty = !row || !hasProgress(upgrade(row.data)); // an account made on another device may hold nothing yet
+  if (!empty) { if (!mine || row.ts > st.ts) { keepGuest(); useState(upgrade(row.data)); } }
   else if (!mine && hasProgress(st) && !(await askMove())) { keepGuest(); useState(Object.assign(fresh(), { set: st.set })); }
   try { localStorage.setItem(OKEY, id); } catch (e) {}
-  if (!row || st.ts > row.ts) await pushNow();
+  if (empty || st.ts > row.ts) await pushNow();
   await loadMe();
 }
 function askMove() {
@@ -100,7 +100,7 @@ function sbSave() { if (!myId()) return; clearTimeout(pushT); pushT = setTimeout
 async function loadMe() {
   const [me] = await rest(`profiles?id=eq.${myId()}&select=*`); SB.me = me;
   SB.admin = (await rest(`admins?user_id=eq.${myId()}&select=user_id`)).length > 0;
-  checkNudges();
+  checkNudges(); checkGifts(); GIFT.send = sendGift;
 }
 
 /* ---------- friend nudges: shown once, then marked seen ---------- */
@@ -111,6 +111,29 @@ async function checkNudges() {
   toast(`${who.slice(0, 3).join(', ')} rủ bạn vào học hôm nay!`);
   if (typeof onFriendNudge === 'function') onFriendNudge(who);
   patch(`nudges?id=in.(${n.map(x => x.id)})`, { seen: true }).catch(() => {});
+}
+
+/* ---------- friend gifts (hook in js/core/items.js): send one item to a friend; picked up once on their next sign-in ---------- */
+async function checkGifts() {
+  const g = (await rest(`gifts?to_id=eq.${myId()}&claimed=eq.false&select=item,from:profiles!gifts_from_id_fkey(name)`,
+    { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ claimed: true }) }).catch(() => [])) || [];
+  g.forEach(x => giveItem(x.item, x.from && x.from.name));
+  if (g.length) render();
+}
+async function sendGift(item) {
+  const me = myId(), fr = (await rest('friends?status=eq.accepted&select=a,b')).map(f => f.a === me ? f.b : f.a);
+  if (!fr.length) { toast('Bạn chưa có bạn bè. Thêm bạn bằng mã kết bạn ở tab Bạn bè.'); return false; }
+  const ps = await rest(`profiles?id=in.(${fr})&select=id,name&order=name`);
+  const to = await new Promise(ok => {
+    openDlg(`<h3>Tặng ${escH(IT[item].name)} cho ai?</h3><p class="small mute">Bạn sẽ mất món này. Bạn kia nhận được ở lần mở app tới.</p>
+      <div class="sbgift">${ps.map(p => `<button class="btn alt wide" data-to="${p.id}">${escH(p.name)}</button>`).join('')}</div>`);
+    document.querySelectorAll('#dlg [data-to]').forEach(b => b.onclick = () => { closeDlg(); ok(ps.find(p => p.id === b.dataset.to)); });
+    $('#dlgClose').onclick = () => { closeDlg(); ok(null); };
+  });
+  if (!to) return false;
+  try { await ins('gifts', { from_id: me, to_id: to.id, item }); } catch (e) { toast(errMsg(e)); return false; }
+  toast(`Đã tặng ${IT[item].name} cho ${to.name}.`);
+  return true;
 }
 
 // "Nhờ bạn rủ học" (js/learn/motivate.js): ask every friend to study together today
