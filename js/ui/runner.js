@@ -54,6 +54,7 @@ function summary() {
   if (R.daily) st.days[today()] = Math.max(st.days[today()] || 0, pct);
   st.xp += gain; st.act[today()] = before + 1;
   if (R.onDone) R.onDone(pct);
+  const lt = loot(R.les ? (R.les.boss ? 'exam' : 'les') : R.daily ? 'daily' : R.hp != null ? 'exam' : 'rev', pct);
   if (R.les && R.les.boss && R.hp === 3) st.ach.flawless = st.ach.flawless || Date.now();
   save();
   const cgUp = cgSummary(rb0, R.les);
@@ -62,7 +63,7 @@ function summary() {
   const x = R.les, u = x && x.u, unitDone = x && x.boss, realmUp = unitDone && u === u.lv.units[u.lv.units.length - 1];
   const tale = unitDone ? `<div class="story" style="margin-top:12px">${av(u.s.npc)}<p class="tale">${u.s.out}</p></div>` : '';
   $('#rBody').innerHTML = `<div class="center"><div class="done-art${realmUp ? ' up' : ''}">${realmUp ? ICON.flame : unitDone ? ICON.flag : ICON.star}</div><h2>${realmUp ? tx('realmUp') : unitDone ? tx('passed')(u.s.ai) : x ? 'Hoàn thành bài!' : R.end ? R.end(pct) : `${R.title}: xong!`}</h2>${hitGoal ? `<p><b>${tx('hitGoal')}</b></p>` : ''}${cgUp}</div>${tale}
-    <div class="stats"><div class="stat"><b>+${gain}</b>${tx('pts')}</div>${n ? `<div class="stat"><b>${pct}%</b>đúng ${R.ok}/${n} câu</div>` : ''}<div class="stat"><b>${streak()}</b>ngày liên tiếp</div></div>
+    <div class="stats"><div class="stat"><b>+${gain}</b>${tx('pts')}</div>${n ? `<div class="stat"><b>${pct}%</b>đúng ${R.ok}/${n} câu</div>` : ''}<div class="stat"><b>${streak()}</b>ngày liên tiếp</div></div>${lt}
     ${bad.length ? `<h3>Từ sẽ được nhắc ôn sớm</h3>${bad.map(e => { const w = e.w || W[e.wid] || e.s; return `<div class="wl"><span class="zh">${rb(w)}</span><span style="flex:1">${w.v}</span>${playBtn(w.t, 'play sm')}</div>`; }).join('')}` : ''}`;
   foot((R.bad.length && !R.les ? `<button class="btn alt" id="again">Làm lại phần sai</button>` : '') + `<button class="btn" id="fin">Tiếp tục</button>`);
   $('#fin').onclick = closeRun;

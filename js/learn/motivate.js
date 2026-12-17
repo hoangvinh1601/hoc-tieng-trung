@@ -51,7 +51,7 @@ function backToNormal() {
 }
 function openChest() {
   const g = 5 + Math.floor(Math.random() * 16);
-  mo().chest = today(); st.xp += g; save(); render(); toast(`Rương thưởng: +${g} ${tx('pts')}`);
+  mo().chest = today(); st.xp += g; st.coin = coin() + 10; save(); render(); toast(`Rương thưởng: +${g} ${tx('pts')}, +10 xu`);
 }
 
 /* ---------- reminder: banner on the path, browser notification only after the learner allows it, only while the page is open ---------- */
@@ -126,8 +126,8 @@ function mgTones() {
 function mgEnd(k, v, msg, again, better) {
   const m = mo(), mg = m.mg || (m.mg = {}), rec = mg[k] == null || better(v, mg[k]);
   if (rec) mg[k] = v;
-  st.xp += 5; save();
-  $('#mgInfo').innerHTML = `<b>${msg(v, mg[k])}</b>${rec ? ' Kỷ lục mới!' : ''} +5 ${tx('pts')}. <button class="chipbtn" id="mgAgain">Chơi lại</button>`;
+  st.xp += 5; st.coin = coin() + 3; save();
+  $('#mgInfo').innerHTML = `<b>${msg(v, mg[k])}</b>${rec ? ' Kỷ lục mới!' : ''} +5 ${tx('pts')}, +3 xu. <button class="chipbtn" id="mgAgain">Chơi lại</button>`;
   $('#mgAgain').onclick = again;
 }
 

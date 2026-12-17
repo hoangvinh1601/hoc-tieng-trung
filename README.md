@@ -41,6 +41,7 @@ js/
     files.js            đọc file .docx, .xlsx, .csv, .txt ngay trên trình duyệt (không thư viện ngoài)
     cultivate.js        cảnh giới theo số bài, thi đột phá, độ thuần thục từng từ và từng bài, phạt khi sai nhiều, đấu tâm ma
     achievements.js     danh sách thành tựu
+    items.js            xu, vật phẩm (mũ, áo, phụ kiện, hào quang, uy hiệu), rương rơi đồ, nhân vật mặc đồ, chỗ nối quà tặng bạn bè
   modes/
     tu-tien.js          chế độ Thế giới tu tiên
     van-dao.js          chế độ Hành trình vấn đạo
@@ -55,6 +56,7 @@ js/
     hsk.js              kho từ HSK 1–9: tải từng cấp, gói 10 từ, thi thử, tìm từ
     tips.js             kho mẹo nhớ (thanh điệu, âm đầu, vần, chữ dễ nhầm, bộ thủ, ngữ pháp…), dùng chung cho bài học, phần giải thích lỗi và mục Mẹo
     explain.js          giải thích vì sao sai sau mỗi câu: sai thanh hay sai âm, chữ đồng âm, chữ na ná, nhầm nghĩa, sai trật tự câu
+    garden.js           thú nuôi và cây: mỗi ngày một từ động vật / thực vật, lớn nhanh hơn khi từ đó thuần thục hơn
     mine.js             Kho của tôi: lưu từ và đoạn văn người học tự thêm, tách từ, tự tạo câu hỏi ôn
   ui/
     runner.js           chạy một bài: tiến độ, mạng, chấm, tổng kết
@@ -175,6 +177,16 @@ Nằm trong `js/learn/motivate.js`, lưu ở `st.mo`.
 - **Thấy chán:** hai mini game (Ghép cặp chữ và nghĩa; Đua thanh điệu 30 giây, có kỷ lục riêng), rương thưởng sau khi xong bài hôm nay, giờ nhắc. Mini game cũng có ở tab Luyện tập cho mọi người.
 - **Giờ nhắc:** quá giờ mà chưa xong bài thì trang Hành trình hiện lời nhắc. Thông báo của trình duyệt chỉ bật khi người học bấm cho phép, và chỉ hiện khi trang đang mở (chưa có máy chủ gửi thông báo).
 - **Bạn bè rủ học:** để sẵn chỗ ở `APP.social` trong `js/config.js`. Khi có tài khoản và bạn bè, gán `social: { nudge() {...} }` thì nút “Nhờ bạn rủ học” hiện ra.
+
+## Trạng thái, cửa hàng, thú nuôi và cây
+
+- **Trang Trạng thái** (`#trang-thai`, nút hình nhân vật trên đầu trang, `js/views/status.js`): cảnh giới, xu, bí kíp đang tu luyện (từng bài và mức thuần thục), độ thuần thục từ vựng theo từng mức, uy hiệu (mỗi thành tựu mở một uy hiệu), toàn bộ thành tựu, trang phục và phụ kiện.
+- **Xu** (`st.coin`): mỗi lần xong bài được 2–6 xu theo % đúng, bài thi được gấp đôi; mini game +3, rương thưởng +10, cho thú ăn hoặc tưới cây +2.
+- **Rương rơi đồ** sau mỗi lần xong: thi (từ 80%) 50%, bài hôm nay 40%, bài học 25%, ôn tập 15%. Độ hiếm: Thường 60, Hiếm 28, Quý 10, Huyền thoại 2.
+- **Thêm vật phẩm:** thêm một dòng vào `ITEMS` trong `js/core/items.js`. `price: null` là chỉ có trong rương. Gói trả phí nằm ở `PAID`, hiện là "Sắp có", app không thu tiền.
+- **Quà tặng bạn bè:** phần bạn bè gán `GIFT.send = async itemId => true/false` để gửi, và gọi `giveItem(itemId, tenBan)` khi nhận. Khi `GIFT.send` có giá trị, nút "Tặng bạn" hiện ở túi đồ.
+- **Thú nuôi và cây** (`st.pet`, `st.tree`): mỗi ngày học một từ mới (24 con vật, 24 cây cỏ), qua 60% là cho ăn được. Điểm lớn = tổng (1 + mức thuần thục) của các từ đã cho ăn, mốc 0, 3, 8, 15, 25, 40.
+- Tất cả nằm trong `st`, nên đi theo tài khoản khi đã đăng nhập.
 
 ## Thêm thành tựu
 

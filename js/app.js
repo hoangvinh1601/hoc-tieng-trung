@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- render + routing ---------- */
-const V = { hoc: vLearn, luyen: vPractice, on: vReview, 'so-tay': vBook, hsk: vHsk, mine: vMine, ban: vSocial };
+const V = { hoc: vLearn, luyen: vPractice, on: vReview, 'so-tay': vBook, hsk: vHsk, mine: vMine, ban: vSocial, 'trang-thai': vStatus, shop: vShop };
 function route() {
   let h = location.hash.slice(1); if (!V[h]) h = 'hoc';
   $$('main section').forEach(s => s.classList.toggle('on', s.id === h));
@@ -12,7 +12,8 @@ function render() {
   document.documentElement.classList.toggle('nopy', !st.set.py);
   document.documentElement.classList.toggle('sc', sc() === 's');
   $('#stk').innerHTML = `${ICON.flame}${streak()}`;
-  $('#scBtn').innerHTML = sc() === 's' ? '<span class="zh">简</span> Giản thể' : '<span class="zh">繁</span> Phồn thể';
+  $('#scBtn').innerHTML = sc() === 's' ? '<span class="zh">简</span><span class="lbl">Giản thể</span>' : '<span class="zh">繁</span><span class="lbl">Phồn thể</span>';
+  $('#coin').innerHTML = `${COIN}${coin()}`; $('#meBtn').innerHTML = avatar();
   $('#scBtn').setAttribute('aria-label', `Kiểu chữ: ${sc() === 's' ? 'giản thể' : 'phồn thể'}. Bấm để đổi.`);
   $('#' + h).innerHTML = V[h]();
 }
@@ -38,6 +39,7 @@ document.addEventListener('click', e => {
   else if (d.word) wordDlg(W[d.word]);
   else if (d.cg) CG_ACT[d.cg]();
   else if (d.mo) MO_ACT[d.mo]();
+  else if (d.it) itAct(d.it);
   else if (d.hsk) { hskLv = +d.hsk; hskQ = ''; render(); }
   else if (d.hpack) hskPack(hskLv, +d.hpack);
   else if (t.id === 'hGo') hskPack(hskLv, +$('#hPk').value);
