@@ -34,9 +34,11 @@ MODES.tt = {
 },
   // cultivation ladder (js/core/cultivate.js): realms by lessons done, breakthrough exam, word mastery, mistakes
   cg: {
-    title: 'Cảnh giới', realms: ['Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần', 'Luyện Hư', 'Hợp Thể', 'Đại Thừa', 'Độ Kiếp'],
+    title: 'Cảnh giới', realms: ['Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần', 'Luyện Hư', 'Hợp Thể', 'Đại Thừa', 'Độ Kiếp',
+      'Chân Tiên', 'Huyền Tiên', 'Kim Tiên', 'Thái Ất', 'Đại La', 'Tiên Vương', 'Tiên Đế'],
+    worlds: [[0, 'Nhân giới'], [9, 'Tiên giới']],
     sub: ['Sơ kỳ', 'Trung kỳ', 'Hậu kỳ'], peak: 'Đỉnh phong', exam: 'Thi đột phá', bottle: 'Đã tới bình cảnh',
-    up: r => `Đột phá thành công! Bước vào ${r}.`, fail: 'Đột phá thất bại',
+    up: r => r === 'Chân Tiên' ? 'Độ kiếp thành công! Bạn đã phi thăng lên Tiên giới, bước vào Chân Tiên.' : `Đột phá thành công! Bước vào ${r}.`, fail: 'Đột phá thất bại',
     ladder: ['Chưa luyện', 'Nhập môn', 'Sơ khuy', 'Tiểu thành', 'Đại thành', 'Viên mãn', 'Xuất thần nhập hóa'],
     wrong: 'Luyện sai công pháp', mad: 'Tẩu hỏa nhập ma', fight: 'Đấu tâm ma', boost: 'Tăng cường luyện', foe: 'tâm ma',
     win: 'Tâm ma tan biến. Các từ này đã trở lại bình thường.', lose: 'Tâm ma còn đó',

@@ -1,7 +1,8 @@
 'use strict';
 /* ---------- cultivation: realm by lessons done, breakthrough exam, word and lesson mastery, mistake penalties ----------
    Names come from MODES[mode].cg, so each story tells the same rules in its own words. */
-const CG_AT = [0, 10, 25, 45, 70, 100, 140, 190, 250]; // lessons needed to reach each major realm
+const CG_AT = [0, 10, 25, 45, 70, 100, 140, 190, 250, 320, 400, 490, 590, 700, 820, 950]; // lessons needed to reach each major realm
+const worldOf = i => cgx().worlds.reduce((n, [at, w]) => i >= at ? w : n, '');
 const MW = [0, 3, 6, 10, 15, 20, 30]; // word mastery: rounds of study + right answers
 const ML = [0, 1, 2, 3, 5, 8];        // lesson mastery: times the lesson was finished
 const WRONG_DROP = 10, WRONG_MAD = 15, CURE = 3, EXAM_PASS = 80, FIGHT_PASS = 70;
@@ -47,7 +48,7 @@ function wordMastery(id) {
 function cgCard() {
   const r = realm(), c = cgx(), mad = madWords().length;
   const sub = r.exam ? `${c.bottle}. Vượt bài thi để lên ${c.realms[r.exam]}.` : r.left ? `Học thêm ${r.left} bài để lên ${c.realms[r.i + 1]}.` : `${c.title} cao nhất hiện có.`;
-  return `<div class="card cgcard"><span class="seal zh" aria-hidden="true">${st.set.mode === 'vd' ? '階' : '境'}</span><div class="cgmain"><span class="small mute">${c.title} · ${r.n} bài đã học</span><b>${r.name}</b>
+  return `<div class="card cgcard"><span class="seal zh" aria-hidden="true">${st.set.mode === 'vd' ? '階' : '境'}</span><div class="cgmain"><span class="small mute">${worldOf(r.i)} · ${c.title} · ${r.n} bài đã học</span><b>${r.name}</b>
     <div class="rbar soft" role="img" aria-label="Tiến độ ${Math.round(r.pct)}%"><i style="width:${r.pct}%"></i></div><span class="small">${sub}</span>
     <div class="row">${r.exam ? `<button class="btn" data-cg="exam">${c.exam}</button>` : ''}<button class="chipbtn" data-cg="info">Cách tính</button></div></div></div>
    ${mad ? `<div class="card madcard"><b>${c.mad}: ${mad} từ</b><span class="small">Những từ sai từ ${WRONG_MAD} lần trở lên. Luyện tăng cường hoặc vào trận để thoát.</span>
@@ -92,7 +93,7 @@ function cgInfo() {
   const c = cgx(), ks = known(), cnt = MW.map((_, i) => ks.filter(w => wLv(w.id) === i).length);
   openDlg(`<h3>${c.title} và độ thuần thục</h3>
    <p><b>${c.title}.</b> Mỗi bài trên Hành trình hoặc gói HSK học xong tính là 1 bài. Mỗi bậc chia ${c.sub.join(', ')}. Đủ bài thì ${c.bottle.toLowerCase()}: phải ${c.exam.toLowerCase()} (15 câu, có tính giờ, ${3} ${tx('life')}, đúng từ ${EXAM_PASS}%) mới lên bậc mới.</p>
-   <div class="cgtable">${c.realms.map((n, i) => `<span>${n}</span><span>${CG_AT[i]} bài</span>`).join('')}</div>
+   <div class="cgtable">${c.realms.map((n, i) => `${c.worlds.some(([at]) => at === i) ? `<b>${worldOf(i)}</b>` : ''}<span>${n}</span><span>${CG_AT[i]} bài</span>`).join('')}</div>
    <p><b>Độ thuần thục từng từ.</b> Mỗi lần học thẻ từ hoặc trả lời đúng là 1 lần luyện.</p>
    <div class="cgtable">${c.ladder.map((n, i) => `<span>${n}</span><span>${MW[i]}+ lần · ${cnt[i]} từ</span>`).join('')}</div>
    <p><b>Độ thuần thục từng bài.</b> Tính theo số lần học xong bài: ${c.ladder.slice(1, ML.length).map((n, i) => `${n} ${ML[i + 1]} lần`).join(', ')}.</p>

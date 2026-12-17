@@ -48,6 +48,7 @@ js/
     exercises.js        các dạng câu hỏi (nghe, chọn nghĩa, viết pinyin, vẽ chữ...)
     cards.js            thẻ dạy (từ mới, mẫu câu, ngữ pháp, truyện)
     lessons.js          lộ trình: cấp, chặng, bài
+    motivate.js         khi người học dừng lâu: hỏi bận hay chán, chế độ bận, mini game, rương thưởng, giờ nhắc
     pools.js            chọn từ và câu cho bài luyện hằng ngày
     grade-pinyin.js     chấm pinyin gõ tay
     pinyin-input.js     ô gõ pinyin: số → dấu thanh (ni3 → nǐ), nút ā á ǎ à
@@ -148,12 +149,22 @@ Thêm mẹo: thêm một dòng `[id, nhóm, tiêu đề, nội dung]` vào `TIPS
 
 Quy tắc nằm ở đầu `js/core/cultivate.js`, tên gọi theo từng chế độ nằm trong `cg` của `js/modes/*.js` (tu tiên: Luyện Khí, Trúc Cơ…; vấn đạo: Thực tập sinh, Nhân viên mới…). Các tầng trên bản đồ Hành trình giờ gọi là “Tầng” để không trùng với cảnh giới.
 
-- **Cảnh giới** theo số bài đã học (bài trên Hành trình và gói HSK): `CG_AT = [0, 10, 25, 45, 70, 100, 140, 190, 250]`. Mỗi cảnh giới chia sơ, trung, hậu kỳ. Đủ bài thì tới bình cảnh, phải thi đột phá (12 từ đã học + 3 câu thanh điệu, có tính giờ, 3 mạng, đúng từ 80%). Bậc đã qua lưu ở `st.cg`.
+- **Cảnh giới** theo số bài đã học (bài trên Hành trình và gói HSK): `CG_AT = [0, 10, 25, 45, 70, 100, 140, 190, 250, 320, 400, 490, 590, 700, 820, 950]`. 9 bậc đầu thuộc Nhân giới (Luyện Khí → Độ Kiếp), 7 bậc sau thuộc Tiên giới (Chân Tiên, Huyền Tiên, Kim Tiên, Thái Ất, Đại La, Tiên Vương, Tiên Đế); chế độ vấn đạo đi tiếp Chuyên gia cấp cao → Huyền thoại. Tên thế giới nằm ở `worlds` trong `cg`. Thêm bậc mới thì thêm một số vào `CG_AT` và một tên vào `realms` của cả hai chế độ. Mỗi cảnh giới chia sơ, trung, hậu kỳ. Đủ bài thì tới bình cảnh, phải thi đột phá (12 từ đã học + 3 câu thanh điệu, có tính giờ, 3 mạng, đúng từ 80%). Bậc đã qua lưu ở `st.cg`.
 - **Thuần thục từng từ** (`MW = [0, 3, 6, 10, 15, 20, 30]`): mỗi lần học thẻ từ hoặc trả lời đúng là 1 lần luyện. Lưu ở `st.wd[id].m`.
 - **Thuần thục từng bài** (`ML = [0, 1, 2, 3, 5, 8]`): số lần học xong bài, lưu ở `st.lc`.
 - **Sai nhiều**: sai 10 lần thì tụt một bậc (luyện sai công pháp). Sai 15 lần thì tẩu hỏa nhập ma: từ đó luôn có trong Ôn tập và thêm vào Bài hôm nay. Đúng 3 lần liền hoặc thắng Đấu tâm ma (các từ sai nhiều nhất, 3 mạng, đúng từ 70%) là thoát.
 
-Phần kết bạn, bảng xếp hạng, trang mạng xã hội và lớp truyền đạo cần tài khoản và máy chủ nên chưa có.
+Phần kết bạn, bảng xếp hạng, trang mạng xã hội và lớp truyền đạo cần tài khoản và máy chủ nên chưa có. Bản phác thảo bảng dữ liệu và quyền cho Supabase nằm ở `docs/supabase-plan.md` (chưa tạo gì).
+
+## Khi người học dừng lâu
+
+Nằm trong `js/learn/motivate.js`, lưu ở `st.mo`.
+
+- **Khi nào hỏi:** nghỉ từ 3 ngày (`STALL_GAP`) hoặc đứng yên một bậc cảnh giới từ 7 ngày (`STALL_STAY`). Trang Hành trình hỏi “Đang bận / Thấy hơi chán / Vẫn ổn”, mỗi lần cách nhau ít nhất 7 ngày.
+- **Đang bận:** mục tiêu tạm còn 1 bài mỗi ngày (mục tiêu cũ lưu lại), có bài nhanh 6 câu khoảng 3 phút và giờ nhắc. Bấm “Hết bận rồi” để trở lại.
+- **Thấy chán:** hai mini game (Ghép cặp chữ và nghĩa; Đua thanh điệu 30 giây, có kỷ lục riêng), rương thưởng sau khi xong bài hôm nay, giờ nhắc. Mini game cũng có ở tab Luyện tập cho mọi người.
+- **Giờ nhắc:** quá giờ mà chưa xong bài thì trang Hành trình hiện lời nhắc. Thông báo của trình duyệt chỉ bật khi người học bấm cho phép, và chỉ hiện khi trang đang mở (chưa có máy chủ gửi thông báo).
+- **Bạn bè rủ học:** để sẵn chỗ ở `APP.social` trong `js/config.js`. Khi có tài khoản và bạn bè, gán `social: { nudge() {...} }` thì nút “Nhờ bạn rủ học” hiện ra.
 
 ## Thêm thành tựu
 
@@ -182,7 +193,7 @@ Kết quả phải có chiều rộng trang bằng chiều rộng màn hình (kh
 
 ## Dữ liệu người học
 
-Tiến độ lưu trong `localStorage` (khóa `zh-hoc-v1`); từ và đoạn văn tự thêm lưu riêng ở khóa `zh-hoc-mine` và không đồng bộ. Khi chạy trong Claude, app đồng bộ thêm vào tài khoản người học (xem cuối `js/app.js`). Không có máy chủ riêng.
+Tiến độ lưu trong `localStorage` (khóa `zh-hoc-v1`); từ và đoạn văn tự thêm lưu riêng ở khóa `zh-hoc-mine` và không đồng bộ. Khi chạy trong Claude, app đồng bộ thêm vào tài khoản người học (xem cuối `js/app.js`), nên mỗi tài khoản có tiến độ, cảnh giới và chế độ học riêng. Trên GitHub Pages thì riêng theo từng trình duyệt. Không có máy chủ riêng.
 
 ## Nguồn và giấy phép bên thứ ba
 

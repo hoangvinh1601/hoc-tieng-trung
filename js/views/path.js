@@ -20,7 +20,7 @@ function vLearn() {
   const cur = nx ? nx.u.lv : LEVELS[LEVELS.length - 1], [rd, rt] = realmPct(cur);
   return `${campaignHtml()}<div class="hello"><div class="ring" style="--p:${Math.min(100, n / goal * 100)}"><span>${Math.min(n, goal)}/${goal}</span></div>
     <div><b>${n >= goal ? tx('todayDone') : tx('today')}</b><span class="small mute">${n >= goal ? 'Luyện thêm nếu bạn muốn.' : `Còn ${goal - n} bài nữa`} · ${st.xp} ${tx('pts')}</span></div>
-    ${due ? `<button class="duebtn" data-go="on">Ôn ${due} từ</button>` : ''}</div>${cgCard()}
+    ${due ? `<button class="duebtn" data-go="on">Ôn ${due} từ</button>` : ''}</div>${moCard()}${cgCard()}
    ${nx ? `<div class="next">${av(nx.u.s.npc, true)}<span class="lab">${cur.realm[0]} · ${tx('unit')} ${nx.u.s.ai}</span><h3>${nx.boss ? `${tx('boss')}: ${NPC[nx.u.s.npc][0]}` : nx.name}</h3>
      <div class="rbar" role="img" aria-label="${tx('bar')}: ${rd} trên ${rt} bài"><i style="width:${rd / rt * 100}%"></i></div><span class="small">${tx('bar')}: ${rd}/${rt} bài · mỗi bài 3–5 phút</span>
      <button class="btn wide" data-les="${nx.key}">${Object.keys(st.done).length ? tx('enter') : tx('start')}</button></div>`

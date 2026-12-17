@@ -37,6 +37,7 @@ document.addEventListener('click', e => {
   else if (d.sub) { sub = d.sub; render(); }
   else if (d.word) wordDlg(W[d.word]);
   else if (d.cg) CG_ACT[d.cg]();
+  else if (d.mo) MO_ACT[d.mo]();
   else if (d.hsk) { hskLv = +d.hsk; hskQ = ''; render(); }
   else if (d.hpack) hskPack(hskLv, +d.hpack);
   else if (t.id === 'hGo') hskPack(hskLv, +$('#hPk').value);

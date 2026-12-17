@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- state ---------- */
 const KEY = 'zh-hoc-v1';
-const fresh = () => ({ v: 2, ts: 0, done: {}, sr: {}, wd: {}, days: {}, act: {}, xp: 0, ach: {}, hsk: {}, cg: 0, lc: {}, set: { mode: 'tt', sc: 't', py: true, voice: 'zh-TW', rate: 0.85, goal: 2, onb: false } });
+const fresh = () => ({ v: 2, ts: 0, done: {}, sr: {}, wd: {}, days: {}, act: {}, xp: 0, ach: {}, hsk: {}, cg: 0, lc: {}, mo: {}, set: { mode: 'tt', sc: 't', py: true, voice: 'zh-TW', rate: 0.85, goal: 2, onb: false } });
 function upgrade(s) {
   const f = fresh();
   if (!s || !s.set) return f;

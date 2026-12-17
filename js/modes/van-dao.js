@@ -33,7 +33,9 @@ MODES.vd = {
     l12: ['Cuối tuần cùng đồng nghiệp', 'chau', 'Chị Châu rủ cả nhóm cuối tuần đi chơi. Trước tiên phải xem thời tiết và hỏi mỗi người thích làm gì.', 0, 'Mỗi người một ý, chị Châu hỏi bạn liên tục. Bạn có 3 lượt sai.', 'Cả nhóm có một cuối tuần vui. Chặng mới sẽ được thêm sau.'],
 },
   cg: {
-    title: 'Cấp bậc', realms: ['Thực tập sinh', 'Nhân viên mới', 'Nhân viên', 'Chuyên viên', 'Chuyên viên chính', 'Trưởng nhóm', 'Trưởng phòng', 'Giám đốc', 'Chuyên gia'],
+    title: 'Cấp bậc', realms: ['Thực tập sinh', 'Nhân viên mới', 'Nhân viên', 'Chuyên viên', 'Chuyên viên chính', 'Trưởng nhóm', 'Trưởng phòng', 'Giám đốc', 'Chuyên gia',
+      'Chuyên gia cấp cao', 'Giám đốc khối', 'Phó tổng giám đốc', 'Tổng giám đốc', 'Chủ tịch', 'Nhà sáng lập', 'Huyền thoại'],
+    worlds: [[0, 'Chặng nghề nghiệp'], [9, 'Chặng đỉnh cao']],
     sub: ['Bậc 1', 'Bậc 2', 'Bậc 3'], peak: 'Sẵn sàng thăng cấp', exam: 'Thi thăng cấp', bottle: 'Đủ bài để thăng cấp',
     up: r => `Thăng cấp thành công! Bạn đã là ${r}.`, fail: 'Chưa đạt kỳ thi thăng cấp',
     ladder: ['Chưa luyện', 'Làm quen', 'Biết', 'Thạo', 'Giỏi', 'Rất giỏi', 'Bậc thầy'],
