@@ -1,13 +1,12 @@
 'use strict';
 function vReview() {
-  const due = dueWords(), k = known().length, wk = weakWords(), tot = Object.values(st.wd).reduce((a, r) => [a[0] + r.r, a[1] + r.r + r.w], [0, 0]);
+  const due = dueWords(), k = known().length, wk = weakWords();
   const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); const kk = dkey(d); return [kk, st.act[kk] || 0]; });
   const mx = Math.max(1, ...days.map(d => d[1]));
-  return `${cgCard()}<div class="card duecard"><span class="small"><b>Từ cần ôn hôm nay</b></span><span class="big">${due.length}</span>
+  return `${madCard()}<div class="card duecard"><span class="small"><b>Từ cần ôn hôm nay</b></span><span class="big">${due.length}</span>
     ${due.length ? `<button class="btn" id="goDue">Ôn ngay (${Math.min(15, due.length)} từ)</button>` : `<p class="small" style="margin:0"><b>Không có từ nào đến hạn.</b> ${k ? 'Quay lại vào ngày mai nhé.' : 'Học bài đầu tiên ở tab Học để bắt đầu.'}</p>`}
     <p class="small mute" style="margin:0">Từ bạn nhớ sẽ quay lại sau 1, 2, 4, 7, 15 rồi 30 ngày. Từ trả lời sai sẽ quay lại ngay ngày mai. Ôn đúng lúc giúp nhớ lâu mà tốn ít thời gian.</p></div>
-   <div class="stats" style="margin-top:16px"><div class="stat"><b>${streak()}</b>ngày liên tiếp</div><div class="stat"><b>${st.xp}</b>${tx('pts')}</div><div class="stat"><b>${k}</b>từ đã học</div><div class="stat"><b>${tot[1] ? Math.round(tot[0] / tot[1] * 100) : 0}%</b>trả lời đúng</div></div>
-   <a class="wl" href="#trang-thai" style="margin-top:20px"><b style="flex:1">Thành tựu (${ACH.filter(a => st.ach[a[0]]).length}/${ACH.length}), uy hiệu, trang phục</b><span class="small mute">Xem ở trang Trạng thái</span></a>
+   ${learnedHtml()}
    <h3 style="margin-top:20px">Số bài mỗi ngày, 14 ngày qua</h3><div class="bars" role="img" aria-label="Số bài đã làm mỗi ngày trong 14 ngày qua">${days.map(([kk, v]) => `<div class="${v ? 'hit' : ''}" style="height:${v ? Math.max(10, v / mx * 100) : 4}%" title="${kk}: ${v} bài"></div>`).join('')}</div>
    <h3 style="margin-top:20px">Từ hay sai (${wk.length})</h3>${wk.length ? `<div class="row"><button class="btn alt" id="goWeak">${ICON.rev}Luyện riêng các từ này</button><button class="btn alt" data-cg="fight">${cgx().fight}</button></div>${wk.slice(0, 30).map(w => `<button class="wl" data-word="${w.id}"><span class="zh">${rb(w)}</span><span style="flex:1">${w.v}</span>${mTag(w.id)}<span class="small mute">sai ${st.wd[w.id].w}</span></button>`).join('')}` : '<p class="mute">Chưa có. Từ nào bạn trả lời sai sẽ hiện ở đây.</p>'}
    <p class="small mute" style="margin-top:24px">${dbReady ? 'Tiến độ được lưu vào tài khoản, mở trên điện thoại hay máy tính đều thấy.' : 'Tiến độ đang lưu trên trình duyệt này.'}</p>`;

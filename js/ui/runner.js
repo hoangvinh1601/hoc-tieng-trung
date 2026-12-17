@@ -5,7 +5,7 @@ function openRun() { $('#run').classList.add('on'); document.body.style.overflow
 function runSet(title, list, opt = {}) {
   list = list.filter(Boolean);
   if (!list.length) return toast('Chưa có bài phù hợp.');
-  OB = null;
+  OB = null; $('#dlg').classList.remove('on'); // a run never sits under a dialog
   R = { title, list, i: 0, ok: 0, n: list.filter(e => e.type !== 'teach').length, bad: [], timed: !!opt.timed, daily: opt.daily, les: opt.les, hp: opt.boss ? 3 : null, onDone: opt.onDone, end: opt.end, retry: opt.retry };
   openRun(); show();
 }

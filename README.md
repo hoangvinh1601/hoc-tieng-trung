@@ -182,7 +182,8 @@ Nằm trong `js/learn/motivate.js`, lưu ở `st.mo`.
 
 ## Trạng thái, cửa hàng, thú nuôi và cây
 
-- **Trang Trạng thái** (`#trang-thai`, nút hình nhân vật trên đầu trang, `js/views/status.js`): cảnh giới, xu, bí kíp đang tu luyện (từng bài và mức thuần thục), độ thuần thục từ vựng theo từng mức, uy hiệu (mỗi thành tựu mở một uy hiệu), toàn bộ thành tựu, trang phục và phụ kiện.
+- **Trạng thái nhân vật** (cửa sổ bật lên khi bấm hình nhân vật ở góc phải đầu trang, `openStatus()` trong `js/views/status.js`): cảnh giới, xu, thú nuôi và cây, uy hiệu, toàn bộ thành tựu, trang phục và phụ kiện. Cửa hàng mở từ ô xu (`#shop`). Trang **Ôn tập** giờ chứa bí kíp đang tu luyện (bài đã học, mức thuần thục) và từ đã học theo mức.
+- **Phát hành:** khi đổi file js/css, tăng số `?v=` của file đó trong `index.html` để trình duyệt không giữ bản cũ (GitHub Pages lưu bản cũ khoảng 10 phút).
 - **Xu** (`st.coin`): mỗi lần xong bài được 2–6 xu theo % đúng, bài thi được gấp đôi; mini game +3, rương thưởng +10, cho thú ăn hoặc tưới cây +2.
 - **Rương rơi đồ** sau mỗi lần xong: thi (từ 80%) 50%, bài hôm nay 40%, bài học 25%, ôn tập 15%. Độ hiếm: Thường 60, Hiếm 28, Quý 10, Huyền thoại 2.
 - **Thêm vật phẩm:** thêm một dòng vào `ITEMS` trong `js/core/items.js`. `price: null` là chỉ có trong rương. Gói trả phí nằm ở `PAID`, hiện là "Sắp có", app không thu tiền.

@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- render + routing ---------- */
-const V = { hoc: vLearn, luyen: vPractice, on: vReview, 'so-tay': vBook, hsk: vHsk, mine: vMine, ban: vSocial, 'trang-thai': vStatus, shop: vShop };
+const V = { hoc: vLearn, luyen: vPractice, on: vReview, 'so-tay': vBook, hsk: vHsk, mine: vMine, ban: vSocial, shop: vShop };
 function route() {
   let h = location.hash.slice(1); if (!V[h]) h = 'hoc';
   $$('main section').forEach(s => s.classList.toggle('on', s.id === h));
@@ -28,6 +28,7 @@ document.addEventListener('click', e => {
   else if (d.les) runLesson(BYKEY[d.les]);
   else if (t.id === 'scBtn') { st.set.sc = sc() === 's' ? 't' : 's'; save(); render(); if (R && R.list[R.i]) show(); toast(sc() === 's' ? 'Đã đổi sang chữ giản thể.' : 'Đã đổi sang chữ phồn thể.'); }
   else if (t.id === 'setBtn') settings();
+  else if (t.id === 'meBtn') openStatus();
   else if (d.go) location.hash = d.go;
   else if ('skip0' in d) { ALL.filter(x => x.key[0] === 'z').forEach(x => st.done[x.key] = Date.now()); save(); render(); }
   else if (t.id === 'goDaily') runSet('Bài hôm nay', daily(), { daily: true, timed: true });
@@ -54,7 +55,7 @@ document.addEventListener('input', e => { if (e.target.id === 'hQ') { hskQ = e.t
 document.addEventListener('change', e => { if (e.target.id === 'bScope') bank.scope = e.target.value; });
 
 /* ---------- dialogs ---------- */
-function openDlg(html) { $('#dlgBody').innerHTML = html + `<button class="btn alt" id="dlgClose">Đóng</button>`; $('#dlg').classList.add('on'); $('#dlgClose').onclick = closeDlg; $('#dlgClose').focus(); }
+function openDlg(html, cls = '') { $('#dlgBody').className = 'card ' + cls; $('#dlgBody').innerHTML = html + `<button class="btn alt" id="dlgClose">Đóng</button>`; $('#dlg').classList.add('on'); $('#dlgClose').onclick = closeDlg; $('#dlgClose').focus(); }
 function closeDlg() { $('#dlg').classList.remove('on'); if (!R && OB == null) render(); }
 $('#dlg').onclick = e => { if (e.target.id === 'dlg') closeDlg(); };
 function wordDlg(w) {

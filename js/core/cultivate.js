@@ -44,16 +44,20 @@ function wordMastery(id) {
   return `<p class="small">${mTag(id)} ${nx ? `Luyện thêm ${nx - pts} lần để lên ${cgx().ladder[l + 1]}.` : ''} Đúng ${r.r}, sai ${r.w}.</p>`;
 }
 
-// Realm card on the path and review pages.
-function cgCard() {
-  const r = realm(), c = cgx(), mad = madWords().length;
+// Realm card on the path page and in the character window; madCard on the review page.
+function realmCard() {
+  const r = realm(), c = cgx();
   const sub = r.exam ? `${c.bottle}. Vượt bài thi để lên ${c.realms[r.exam]}.` : r.left ? `Học thêm ${r.left} bài để lên ${c.realms[r.i + 1]}.` : `${c.title} cao nhất hiện có.`;
   return `<div class="card cgcard"><span class="seal zh" aria-hidden="true">${st.set.mode === 'vd' ? '階' : '境'}</span><div class="cgmain"><span class="small mute">${worldOf(r.i)} · ${c.title} · ${r.n} bài đã học</span><b>${r.name}</b>
     <div class="rbar soft" role="img" aria-label="Tiến độ ${Math.round(r.pct)}%"><i style="width:${r.pct}%"></i></div><span class="small">${sub}</span>
-    <div class="row">${r.exam ? `<button class="btn" data-cg="exam">${c.exam}</button>` : ''}<button class="chipbtn" data-cg="info">Cách tính</button></div></div></div>
-   ${mad ? `<div class="card madcard"><b>${c.mad}: ${mad} từ</b><span class="small">Những từ sai từ ${WRONG_MAD} lần trở lên. Luyện tăng cường hoặc vào trận để thoát.</span>
-    <div class="row"><button class="btn alt" data-cg="boost">${c.boost}</button><button class="btn" data-cg="fight">${c.fight}</button></div></div>` : ''}`;
+    <div class="row">${r.exam ? `<button class="btn" data-cg="exam">${c.exam}</button>` : ''}<button class="chipbtn" data-cg="info">Cách tính</button></div></div></div>`;
 }
+function madCard() {
+  const c = cgx(), mad = madWords().length;
+  return mad ? `<div class="card madcard"><b>${c.mad}: ${mad} từ</b><span class="small">Những từ sai từ ${WRONG_MAD} lần trở lên. Luyện tăng cường hoặc vào trận để thoát.</span>
+    <div class="row"><button class="btn alt" data-cg="boost">${c.boost}</button><button class="btn" data-cg="fight">${c.fight}</button></div></div>` : '';
+}
+const cgCard = () => realmCard() + madCard();
 
 // After a set: a line when the realm or the lesson mastery went up.
 function cgSummary(r0, les) {

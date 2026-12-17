@@ -37,7 +37,7 @@ function loot(kind, pct) {
   const odds = { exam: pct >= 80 ? 0.5 : 0, daily: 0.4, les: 0.25, rev: 0.15 }[kind];
   const it = Math.random() < odds ? rollItem() : null;
   if (it) addItem(it.id);
-  return `<div class="loot">${COIN}<b>+${c} xu</b>${it ? ` · Rương rơi ra: <b>${it.name}</b> ${itemTag(it)} <a href="#trang-thai">Mặc thử</a>` : ''}</div>`;
+  return `<div class="loot">${COIN}<b>+${c} xu</b>${it ? ` · Rương rơi ra: <b>${it.name}</b> ${itemTag(it)} <button class="chipbtn" data-it="me">Mặc thử</button>` : ''}</div>`;
 }
 // Friend gifts: the social code sets GIFT.send(itemId) → Promise<boolean> and calls giveItem when a gift arrives.
 const GIFT = { send: null };
@@ -80,15 +80,15 @@ function avatar() {
 function buy(id) {
   const i = IT[id]; if (!i || i.price == null) return;
   if (coin() < i.price) return toast(`Cần ${i.price} xu, bạn đang có ${coin()} xu.`);
-  st.coin -= i.price; addItem(id); save(); render(); toast(`Đã mua ${i.name}.`);
+  st.coin -= i.price; addItem(id); save(); toast(`Đã mua ${i.name}.`);
 }
 function buyBox() {
   if (coin() < BOX_PRICE) return toast(`Cần ${BOX_PRICE} xu, bạn đang có ${coin()} xu.`);
-  st.coin -= BOX_PRICE; const it = rollItem(); addItem(it.id); save(); render();
+  st.coin -= BOX_PRICE; const it = rollItem(); addItem(it.id); save();
   openDlg(`<div class="center"><div class="boxart">${COIN}</div><h3>Rương bí ẩn mở ra</h3><p><b>${it.name}</b> ${itemTag(it)}</p></div>`);
 }
-function wear(id) { const i = IT[id]; if (i && inv()[id]) { eq()[i.slot] = id; save(); render(); } }
+function wear(id) { const i = IT[id]; if (i && inv()[id]) { eq()[i.slot] = id; save(); } }
 async function gift(id) {
   if (!GIFT.send || !inv()[id]) return;
-  if (await GIFT.send(id)) { if (!--inv()[id]) { delete inv()[id]; if (eq()[IT[id].slot] === id) delete eq()[IT[id].slot]; } save(); render(); }
+  if (await GIFT.send(id)) { if (!--inv()[id]) { delete inv()[id]; if (eq()[IT[id].slot] === id) delete eq()[IT[id].slot]; } save(); refreshMe(); }
 }

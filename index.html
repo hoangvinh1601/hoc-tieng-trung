@@ -8,12 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/path.css">
-<link rel="stylesheet" href="css/pages.css">
-<link rel="stylesheet" href="css/runner.css">
-<link rel="stylesheet" href="css/fx.css">
+<link rel="stylesheet" href="css/tokens.css?v=11">
+<link rel="stylesheet" href="css/base.css?v=11">
+<link rel="stylesheet" href="css/path.css?v=11">
+<link rel="stylesheet" href="css/pages.css?v=11">
+<link rel="stylesheet" href="css/runner.css?v=11">
+<link rel="stylesheet" href="css/fx.css?v=11">
 <link rel="stylesheet" href="css/social.css?v=8">
 </head>
 <body>
@@ -23,7 +23,7 @@
  <span class="chipbtn streak" id="stk" title="Số ngày học liên tiếp"></span>
  <a class="chipbtn" id="coin" href="#shop" aria-label="Xu của bạn, mở cửa hàng"></a>
  <button class="chipbtn" id="scBtn"></button>
- <a class="ib me" id="meBtn" href="#trang-thai" aria-label="Trạng thái của bạn"></a>
+ <button class="ib me" id="meBtn" aria-label="Trạng thái nhân vật" aria-haspopup="dialog"></button>
  <button class="ib" id="setBtn" aria-label="Cài đặt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
 <nav class="tabs" aria-label="Mục chính"><div class="wrap" id="tabs"></div></nav>
@@ -35,7 +35,6 @@
  <section id="hsk"></section>
  <section id="mine"></section>
  <section id="ban"></section>
- <section id="trang-thai"></section>
  <section id="shop"></section>
 </main>
 <div id="run" role="dialog" aria-modal="true" aria-label="Bài học">
@@ -47,46 +46,46 @@
 <div class="dlg" id="dlg"><div class="card" id="dlgBody"></div></div>
 <div id="toast" role="status"></div>
 <!-- load order matters: each file uses what the files above it define (see README.md) -->
-<script src="js/config.js"></script>
-<script src="data/data.js"></script>
-<script src="js/vendor/hanzi-writer.min.js"></script>
-<script src="js/core/base.js"></script>
-<script src="js/modes/tu-tien.js"></script>
-<script src="js/modes/van-dao.js"></script>
-<script src="js/core/text.js"></script>
-<script src="js/core/state.js"></script>
-<script src="js/core/mode.js"></script>
-<script src="js/core/audio.js"></script>
-<script src="js/core/strokes.js"></script>
-<script src="js/core/random.js"></script>
-<script src="js/core/files.js"></script>
-<script src="js/learn/exercises.js"></script>
-<script src="js/learn/cards.js"></script>
-<script src="js/learn/lessons.js"></script>
-<script src="js/learn/pools.js"></script>
-<script src="js/learn/hsk.js"></script>
-<script src="js/learn/grade-pinyin.js"></script>
-<script src="js/learn/pinyin-input.js"></script>
-<script src="js/learn/tips.js"></script>
-<script src="js/learn/explain.js"></script>
-<script src="js/learn/mine.js"></script>
-<script src="js/learn/garden.js"></script>
-<script src="js/core/cultivate.js"></script>
-<script src="js/learn/motivate.js"></script>
-<script src="js/core/items.js"></script>
-<script src="js/core/achievements.js"></script>
+<script src="js/config.js?v=11"></script>
+<script src="data/data.js?v=11"></script>
+<script src="js/vendor/hanzi-writer.min.js?v=11"></script>
+<script src="js/core/base.js?v=11"></script>
+<script src="js/modes/tu-tien.js?v=11"></script>
+<script src="js/modes/van-dao.js?v=11"></script>
+<script src="js/core/text.js?v=11"></script>
+<script src="js/core/state.js?v=11"></script>
+<script src="js/core/mode.js?v=11"></script>
+<script src="js/core/audio.js?v=11"></script>
+<script src="js/core/strokes.js?v=11"></script>
+<script src="js/core/random.js?v=11"></script>
+<script src="js/core/files.js?v=11"></script>
+<script src="js/learn/exercises.js?v=11"></script>
+<script src="js/learn/cards.js?v=11"></script>
+<script src="js/learn/lessons.js?v=11"></script>
+<script src="js/learn/pools.js?v=11"></script>
+<script src="js/learn/hsk.js?v=11"></script>
+<script src="js/learn/grade-pinyin.js?v=11"></script>
+<script src="js/learn/pinyin-input.js?v=11"></script>
+<script src="js/learn/tips.js?v=11"></script>
+<script src="js/learn/explain.js?v=11"></script>
+<script src="js/learn/mine.js?v=11"></script>
+<script src="js/learn/garden.js?v=11"></script>
+<script src="js/core/cultivate.js?v=11"></script>
+<script src="js/learn/motivate.js?v=11"></script>
+<script src="js/core/items.js?v=11"></script>
+<script src="js/core/achievements.js?v=11"></script>
 <script src="js/net/sb.js?v=8"></script>
-<script src="js/ui/runner.js"></script>
-<script src="js/ui/exercise-views.js"></script>
-<script src="js/ui/onboarding.js"></script>
-<script src="js/views/path.js"></script>
-<script src="js/views/practice.js"></script>
-<script src="js/views/review.js"></script>
-<script src="js/views/handbook.js"></script>
-<script src="js/views/status.js"></script>
-<script src="js/views/mine.js"></script>
+<script src="js/ui/runner.js?v=11"></script>
+<script src="js/ui/exercise-views.js?v=11"></script>
+<script src="js/ui/onboarding.js?v=11"></script>
+<script src="js/views/path.js?v=11"></script>
+<script src="js/views/practice.js?v=11"></script>
+<script src="js/views/review.js?v=11"></script>
+<script src="js/views/handbook.js?v=11"></script>
+<script src="js/views/status.js?v=11"></script>
+<script src="js/views/mine.js?v=11"></script>
 <script src="js/views/social.js?v=8"></script>
 <script src="js/views/feed-fun.js?v=8"></script>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>
