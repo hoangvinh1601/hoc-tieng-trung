@@ -3,9 +3,8 @@
    Only the publishable key lives here. Every table is protected by row-level security (supabase/*.sql). */
 const SB = { url: 'https://jczdaxxvlivhmpllmowl.supabase.co', key: 'sb_publishable_ScDnbm5pEJhG8x7gTOQSnw_RuG8bvXm', s: null, me: null, admin: false, t: 0 };
 const AKEY = 'zh-hoc-auth', GKEY = 'zh-hoc-guest', OKEY = 'zh-hoc-acct'; // session, guest progress kept aside, owner of the cached progress
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const escH = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const myId = () => SB.s && SB.s.user && SB.s.user.id;
-ICON.users = sv('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>');
 try { SB.s = JSON.parse(localStorage.getItem(AKEY)); } catch (e) {}
 
 const ERR = [ // server message → what the learner reads

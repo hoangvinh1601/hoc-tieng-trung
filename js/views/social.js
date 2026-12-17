@@ -5,13 +5,17 @@ const SBT = [['friends', 'Bạn bè'], ['feed', 'Bảng tin'], ['class', 'Lớp 
 const TEACH_AT = 2; // realm index needed to open a class (server checks the same)
 const realmName = (i, m) => { const c = (MODES[m] || TH()).cg; return c ? c.realms[Math.min(i | 0, c.realms.length - 1)] : ''; };
 const when = t => new Date(t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
-const who = p => `<b>${esc(p.name)}</b> <span class="small mute">${esc(realmName(p.realm, p.mode))}</span>`;
-const sbtn = (act, label, id = '', cls = 'alt') => `<button class="btn ${cls} sm" data-s="${act}" data-id="${esc(id)}">${label}</button>`;
+const who = p => `<b>${escH(p.name)}</b> <span class="small mute">${escH(realmName(p.realm, p.mode))}</span>`;
+const sbtn = (act, label, id = '', cls = 'alt') => `<button class="btn ${cls} sm" data-s="${act}" data-id="${escH(id)}">${label}</button>`;
 
+// what each sub-tab holds, shown above the sign-in form while signed out
+const SBWHY = { friends: 'Kết bạn bằng mã 6 ký tự, xem bảng xếp hạng và rủ nhau học.', feed: 'Bảng tin như mạng xã hội, nhưng chỉ được viết chữ Hán và pinyin để luyện.', class: 'Người từ Kết Đan trở lên mở lớp truyền đạo có giờ học, đặt chỗ và link phòng họp.', chat: 'Nhắn riêng với bạn bè, hoặc giữa thầy và học viên.', me: '' };
 function vSocial() {
-  if (!myId()) return authHtml();
+  const inn = myId();
+  const nav = `<div class="subnav" role="group" aria-label="Mục bạn bè">${SBT.map(([k, n]) => `<button data-s="tab" data-id="${k}" aria-pressed="${k === sbTab}">${n}</button>`).join('')}</div>`;
+  if (!inn) return nav + (SBWHY[sbTab] ? `<p class="card">${SBWHY[sbTab]} Đăng nhập để dùng.</p>` : '') + authHtml();
   setTimeout(sbFill);
-  return `<div class="subnav" role="group" aria-label="Mục bạn bè">${SBT.map(([k, n]) => `<button data-s="tab" data-id="${k}" aria-pressed="${k === sbTab}">${n}</button>`).join('')}</div><div id="sbBody"><p class="mute">Đang tải…</p></div>`;
+  return nav + '<div id="sbBody"><p class="mute">Đang tải…</p></div>';
 }
 function authHtml() {
   const inClaude = window.claude ? '<p class="small mute">Bản mở trong Claude có thể không kết nối được tài khoản. Hãy dùng bản tại hoangvinh1601.github.io/hoc-tieng-trung.</p>' : '';
@@ -25,7 +29,7 @@ function authHtml() {
 }
 async function sbFill() {
   const el = $('#sbBody'); if (!el) return;
-  try { el.innerHTML = await PANE[sbTab](); if ($('#pTxt')) pinyinInput($('#pTxt'), $('#sbBody .tkeys')); } catch (e) { el.innerHTML = `<p class="card">${esc(errMsg(e))}</p>`; }
+  try { el.innerHTML = await PANE[sbTab](); if ($('#pTxt')) pinyinInput($('#pTxt'), $('#sbBody .tkeys')); } catch (e) { el.innerHTML = `<p class="card">${escH(errMsg(e))}</p>`; }
 }
 
 const PANE = {
@@ -39,10 +43,10 @@ const PANE = {
     const board = (sbRank === 'all' ? await rest('profiles?select=id,name,realm,lessons,words,streak,mode&order=realm.desc,lessons.desc,streak.desc&limit=50') : [P[me], ...pals])
       .filter(Boolean).sort((x, y) => y.realm - x.realm || y.lessons - x.lessons || y.streak - x.streak);
     const isPal = new Set(pals.map(p => p.id));
-    return `<div class="card"><h3>Thêm bạn</h3><p class="small mute">Mã kết bạn của bạn: <b class="code">${esc(SB.me && SB.me.code)}</b>. Gửi mã này cho bạn bè, hoặc nhập mã của họ.</p>
+    return `<div class="card"><h3>Thêm bạn</h3><p class="small mute">Mã kết bạn của bạn: <b class="code">${escH(SB.me && SB.me.code)}</b>. Gửi mã này cho bạn bè, hoặc nhập mã của họ.</p>
       <div class="row"><input id="fCode" maxlength="6" placeholder="Mã 6 ký tự" style="max-width:10em;text-transform:uppercase">${sbtn('addf', 'Gửi lời mời', '', '')}</div></div>
      ${inc.length ? `<div class="card"><h3>Lời mời kết bạn</h3>${inc.map(f => `<div class="sbrow">${who(other(f))}<span class="row">${sbtn('acc', 'Đồng ý', f.a, '')}${sbtn('unf', 'Từ chối', f.a)}</span></div>`).join('')}</div>` : ''}
-     ${out.length ? `<p class="small mute">Đang chờ: ${out.map(f => `${esc(other(f).name)} ${sbtn('unf', 'Hủy', f.b)}`).join(' ')}</p>` : ''}
+     ${out.length ? `<p class="small mute">Đang chờ: ${out.map(f => `${escH(other(f).name)} ${sbtn('unf', 'Hủy', f.b)}`).join(' ')}</p>` : ''}
      <div class="card"><h3>Bảng thi đua</h3><div class="subnav"><button data-s="rank" data-id="friends" aria-pressed="${sbRank === 'friends'}">Bạn bè</button><button data-s="rank" data-id="all" aria-pressed="${sbRank === 'all'}">Tất cả</button></div>
       <ol class="board">${board.map(p => `<li class="${p.id === me ? 'me' : ''}"><div>${who(p)}<div class="small mute">${p.lessons} bài · ${p.words} từ · ${ICON.flame}${p.streak} ngày</div></div>
        ${isPal.has(p.id) ? `<span class="row">${sbtn('nudge', 'Rủ học', p.id)}${sbtn('chat', 'Nhắn', p.id)}${sbtn('unf', 'Bỏ bạn', p.id)}</span>` : ''}</li>`).join('')}</ol>
@@ -62,20 +66,20 @@ const PANE = {
       <div class="row"><label class="f">Bắt đầu<input id="cS" type="datetime-local"></label><label class="f">Phút<input id="cM" type="number" min="15" max="180" value="30" style="width:6em"></label><label class="f">Số chỗ<input id="cN" type="number" min="1" max="50" value="5" style="width:6em"></label></label></div>
       <label class="f">Link phòng họp (Google Meet, Zoom...)<input id="cL" type="url" placeholder="https://meet.google.com/..."></label>
       <p class="small mute">Chỉ người đã đặt chỗ mới thấy link.</p><button class="btn" data-s="mkclass">Mở lớp</button></details>`
-      : `<p class="card small">Từ cảnh giới <b>${esc(realmName(TEACH_AT))}</b> trở lên bạn có thể mở lớp để giúp người mới. Bạn đang ở ${esc(realmName(r))}.</p>`;
+      : `<p class="card small">Từ cảnh giới <b>${escH(realmName(TEACH_AT))}</b> trở lên bạn có thể mở lớp để giúp người mới. Bạn đang ở ${escH(realmName(r))}.</p>`;
     return form + (cl.length ? cl.map(c => {
-      const full = c.taken >= c.seats, link = L[c.id] ? `<a class="btn ok sm" href="${esc(L[c.id])}" target="_blank" rel="noopener noreferrer">Vào lớp</a>` : '';
+      const full = c.taken >= c.seats, link = L[c.id] ? `<a class="btn ok sm" href="${escH(L[c.id])}" target="_blank" rel="noopener noreferrer">Vào lớp</a>` : '';
       const acts = c.mine ? `${link}${sbtn('studs', 'Học viên', c.id)}${sbtn('rmclass', 'Hủy lớp', c.id)}`
         : c.booked ? `${link}${sbtn('chat', 'Nhắn thầy', c.teacher_id)}${sbtn('unbook', 'Hủy chỗ', c.id)}`
         : full ? '<span class="small mute">Đã đủ chỗ</span>' : sbtn('book', 'Đặt chỗ', c.id, '');
-      return `<div class="card"><h3>${esc(c.title)}</h3><p class="small">${who({ name: c.teacher, realm: c.realm })} · ${when(c.starts_at)} · ${c.minutes} phút · ${c.taken}/${c.seats} chỗ</p>
-        ${c.about ? `<p class="small">${esc(c.about)}</p>` : ''}<div class="row">${acts}</div><div id="st${c.id}"></div></div>`;
+      return `<div class="card"><h3>${escH(c.title)}</h3><p class="small">${who({ name: c.teacher, realm: c.realm })} · ${when(c.starts_at)} · ${c.minutes} phút · ${c.taken}/${c.seats} chỗ</p>
+        ${c.about ? `<p class="small">${escH(c.about)}</p>` : ''}<div class="row">${acts}</div><div id="st${c.id}"></div></div>`;
     }).join('') : '<p class="mute">Chưa có lớp nào sắp diễn ra.</p>');
   },
   async chat() {
     const cs = await rpc('chat_list');
     cs.sort((a, b) => b.created_at.localeCompare(a.created_at));
-    return cs.length ? cs.map(c => `<button class="card sbrow chatrow" data-s="chat" data-id="${c.other}"><span>${who(c)}<span class="small mute" style="display:block">${esc(c.body.slice(0, 60))}</span></span>${c.unread ? `<b class="unread">${c.unread}</b>` : `<span class="small mute">${when(c.created_at)}</span>`}</button>`).join('')
+    return cs.length ? cs.map(c => `<button class="card sbrow chatrow" data-s="chat" data-id="${c.other}"><span>${who(c)}<span class="small mute" style="display:block">${escH(c.body.slice(0, 60))}</span></span>${c.unread ? `<b class="unread">${c.unread}</b>` : `<span class="small mute">${when(c.created_at)}</span>`}</button>`).join('')
       : '<p class="mute">Chưa có tin nhắn. Bạn nhắn được cho bạn bè, và giữa thầy với học viên của một lớp.</p>';
   },
   async me() {
@@ -85,11 +89,11 @@ const PANE = {
       const rs = await rest('reports?select=post_id,reason');
       const ids = [...new Set(rs.map(r => r.post_id))];
       const ps = ids.length ? await rest(`posts?id=in.(${ids})&select=id,body,hidden,author:profiles(name)`) : [];
-      rep = `<div class="card"><h3>Bài bị báo cáo</h3>${ps.length ? ps.map(p => `<div class="sbrow"><div><b>${esc(p.author.name)}</b>: <span class="zh">${esc(p.body)}</span><div class="small mute">${rs.filter(r => r.post_id === p.id).length} báo cáo${p.hidden ? ' · đang ẩn' : ''}</div></div>
+      rep = `<div class="card"><h3>Bài bị báo cáo</h3>${ps.length ? ps.map(p => `<div class="sbrow"><div><b>${escH(p.author.name)}</b>: <span class="zh">${escH(p.body)}</span><div class="small mute">${rs.filter(r => r.post_id === p.id).length} báo cáo${p.hidden ? ' · đang ẩn' : ''}</div></div>
         <span class="row">${sbtn('hide', p.hidden ? 'Hiện lại' : 'Ẩn', p.id)}${sbtn('rmpost', 'Xóa bài', p.id)}${sbtn('clearrep', 'Bỏ qua', p.id)}</span></div>`).join('') : '<p class="small mute">Không có bài nào bị báo cáo.</p>'}</div>`;
     }
-    return `<div class="card"><label class="f">Tên hiển thị<input id="mName" maxlength="24" value="${esc(m.name)}"></label>${sbtn('rename', 'Lưu tên')}
-      <p class="small">Email: ${esc(SB.s.user.email)} · Mã kết bạn: <b class="code">${esc(m.code)}</b></p>
+    return `<div class="card"><label class="f">Tên hiển thị<input id="mName" maxlength="24" value="${escH(m.name)}"></label>${sbtn('rename', 'Lưu tên')}
+      <p class="small">Email: ${escH(SB.s.user.email)} · Mã kết bạn: <b class="code">${escH(m.code)}</b></p>
       <p class="small mute">Tiến độ tự lưu lên tài khoản sau mỗi lần học${SB.t ? `, lần gần nhất lúc ${when(SB.t)}` : ''}.</p>
       <div class="row">${sbtn('sync', 'Lưu ngay')}${sbtn('signout', 'Đăng xuất')}</div></div>${rep}`;
   },
@@ -104,7 +108,7 @@ async function feedHtml(before) {
 function postHtml(p) {
   const mine = p.user_id === myId();
   return `<article class="card post" id="p${p.id}"><div class="small">${who(p)} · <span class="mute">${when(p.created_at)}</span>${p.hidden ? ' · <span class="bad">đang ẩn</span>' : ''}</div>
-    <p class="zh pbody">${esc(p.body)}</p><div class="row">
+    <p class="zh pbody">${escH(p.body)}</p><div class="row">
     <button class="btn alt sm" data-s="like" data-id="${p.id}" aria-pressed="${p.liked}">${ICON.heart}${p.likes}</button>
     ${!p.parent ? sbtn('cmts', `Bình luận (${p.comments})`, p.id) : ''}
     ${mine || SB.admin ? sbtn('rmpost', 'Xóa', p.id) : `${sbtn('report', 'Báo cáo', p.id)}${sbtn('block', 'Chặn', p.user_id)}`}</div><div id="c${p.id}"></div></article>`;
@@ -120,7 +124,7 @@ async function loadMsgs() {
   const me = myId(), o = chatWith;
   const ms = await rest(`messages?or=(and(from_id.eq.${me},to_id.eq.${o}),and(from_id.eq.${o},to_id.eq.${me}))&select=from_id,body,created_at,read_at&order=created_at.desc&limit=100`);
   const el = $('#msgs'); if (!el) return;
-  el.innerHTML = ms.reverse().map(m => `<p class="msg${m.from_id === me ? ' out' : ''}">${esc(m.body)}<small>${when(m.created_at)}</small></p>`).join('') || '<p class="small mute">Chưa có tin nhắn.</p>';
+  el.innerHTML = ms.reverse().map(m => `<p class="msg${m.from_id === me ? ' out' : ''}">${escH(m.body)}<small>${when(m.created_at)}</small></p>`).join('') || '<p class="small mute">Chưa có tin nhắn.</p>';
   el.scrollTop = el.scrollHeight;
   if (ms.some(m => m.from_id === o && !m.read_at)) patch(`messages?to_id=eq.${me}&from_id=eq.${o}&read_at=is.null`, { read_at: new Date().toISOString() }).catch(() => {});
 }
