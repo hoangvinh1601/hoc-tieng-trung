@@ -122,7 +122,7 @@ async function checkGifts() {
 }
 async function sendGift(item) {
   const me = myId(), fr = (await rest('friends?status=eq.accepted&select=a,b')).map(f => f.a === me ? f.b : f.a);
-  if (!fr.length) { toast('Bạn chưa có bạn bè. Thêm bạn bằng mã kết bạn ở tab Bạn bè.'); return false; }
+  if (!fr.length) { toast('Bạn chưa có bạn bè. Thêm bạn bằng mã kết bạn ở mục Giang hồ > Bạn bè.'); return false; }
   const ps = await rest(`profiles?id=in.(${fr})&select=id,name&order=name`);
   const to = await new Promise(ok => {
     openDlg(`<h3>Tặng ${escH(IT[item].name)} cho ai?</h3><p class="small mute">Bạn sẽ mất món này. Bạn kia nhận được ở lần mở app tới.</p>

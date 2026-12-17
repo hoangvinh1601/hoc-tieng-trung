@@ -5,7 +5,7 @@
 const NEWS = [ // newest first: [date, text]
   ['17/12', 'Tặng đồ cho bạn bè: mở Trạng thái, bấm "Tặng bạn" ở món muốn tặng.'],
   ['17/12', 'Có trang Trạng thái: xu, rương, trang phục, cửa hàng, thú nuôi và cây.'],
-  ['17/12', 'Có Bạn bè, bảng xếp hạng, bảng tin và lớp truyền đạo. Mời bạn bè bằng mã kết bạn.'],
+  ['17/12', 'Có mục Giang hồ: bạn bè, bảng xếp hạng, bảng tin và lớp truyền đạo. Mời bạn bè bằng mã kết bạn.'],
 ];
 const RIDDLES = [ // Đại năng ban phước: parts → character [answer, pinyin, meaning]
   ['日 + 月', '明', 'míng', 'sáng'], ['木 + 木', '林', 'lín', 'rừng'], ['人 + 木', '休', 'xiū', 'nghỉ ngơi'],

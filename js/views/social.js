@@ -1,5 +1,5 @@
 'use strict';
-/* ---------- Bạn bè tab: account, friends + ranking, feed (pinyin/Han only), "truyền đạo" classes, messages ---------- */
+/* ---------- Giang hồ tab: account, friends + ranking, feed (pinyin/Han only), "truyền đạo" classes, messages ---------- */
 let sbTab = 'friends', sbAuthUp = false, sbRank = 'friends', feedMore = null, chatWith = null, chatT = 0;
 const SBT = [['friends', 'Bạn bè'], ['feed', 'Bảng tin'], ['class', 'Lớp truyền đạo'], ['chat', 'Tin nhắn'], ['me', 'Tài khoản']];
 const TEACH_AT = 2; // realm index needed to open a class (server checks the same)
