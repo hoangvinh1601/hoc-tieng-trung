@@ -151,14 +151,10 @@ function zhCheck(s) { // '' when fine, else the reason
 })();
 
 /* ---------- sign-in screen on opening the app (Pages only; the Claude copy can't reach Supabase) ---------- */
-const GATE_SKIP = 'zh-hoc-gate-skip';
 function sbGate() {
-  let skip = false; try { skip = sessionStorage.getItem(GATE_SKIP) === '1'; } catch (e) {}
-  if (window.claude || myId() || skip || location.hash.includes('access_token')) return false;
+  if (window.claude || myId() || location.hash.includes('access_token')) return false;
   document.documentElement.classList.add('gate');
-  $('#gate').innerHTML = `<div class="wrap"><div class="glogo"><span class="zh">學</span><b>Học tiếng Trung</b></div>${authHtml()}
-    <button class="link small" id="gSkip">Học thử, chưa cần tài khoản</button></div>`;
-  $('#gSkip').onclick = () => { try { sessionStorage.setItem(GATE_SKIP, '1'); } catch (e) {} gateDone(); };
+  $('#gate').innerHTML = `<div class="wrap"><div class="glogo"><span class="zh">學</span><b>Học tiếng Trung</b></div>${authHtml()}</div>`;
   return true;
 }
 const gateOn = () => document.documentElement.classList.contains('gate');
