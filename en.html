@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Học tiếng Anh mỗi ngày</title>
+<meta name="claude:search" content="Ứng dụng tự học tiếng Anh cho người Việt, cùng phong cách tu tiên và hành trình vấn đạo: 44 âm IPA, 300 từ về công việc và cuộc sống, 20 điểm ngữ pháp, đề viết và nói kiểu IELTS có đếm giờ và bài mẫu, ôn tập ngắt quãng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css?v=11">
+<link rel="stylesheet" href="css/base.css?v=11">
+<link rel="stylesheet" href="css/path.css?v=11">
+<link rel="stylesheet" href="css/pages.css?v=11">
+<link rel="stylesheet" href="css/runner.css?v=14">
+<link rel="stylesheet" href="css/fx.css?v=11">
+<link rel="stylesheet" href="css/en.css?v=15">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><b>En</b><span>Học tiếng Anh</span></div>
+ <span class="chipbtn streak" id="stk" title="Số ngày học liên tiếp"></span>
+ <a class="chipbtn" id="coin" href="#shop" aria-label="Xu của bạn, mở cửa hàng"></a>
+ <a class="chipbtn" href="./" aria-label="Chuyển sang học tiếng Trung"><span class="zh">中</span><span class="lbl">Tiếng Trung</span></a>
+ <button class="ib me" id="meBtn" aria-label="Trạng thái nhân vật" aria-haspopup="dialog"></button>
+ <button class="ib" id="setBtn" aria-label="Cài đặt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div></header>
+<nav class="tabs" aria-label="Mục chính"><div class="wrap" id="tabs"></div></nav>
+<main class="wrap">
+ <section id="hoc"><p class="mute">Đang tải bài học…</p></section>
+ <section id="luyen"></section>
+ <section id="on"></section>
+ <section id="so-tay"></section>
+ <section id="hsk"></section>
+ <section id="mine"></section>
+ <section id="shop"></section>
+</main>
+<div id="run" role="dialog" aria-modal="true" aria-label="Bài học">
+ <div class="rtop"><button class="ib" id="rClose" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="prog"><i id="rProg"></i></div><span class="rnum" id="rNum"></span><span class="timer" id="rTime"></span></div>
+ <div class="tbar" id="rBar" style="width:0"></div>
+ <div class="rbody"><div class="rin" id="rBody"></div></div>
+ <div class="rfoot" id="rFootW"><div class="rin" id="rFoot"></div></div>
+</div>
+<div class="dlg" id="dlg"><div class="card" id="dlgBody"></div></div>
+<div id="toast" role="status"></div>
+<!-- load order matters: each file uses what the files above it define (see README.md) -->
+<script src="js/config.js?v=11"></script>
+<script src="data/en.js?v=15"></script>
+<script src="js/core/base.js?v=11"></script>
+<script src="js/lang/en.js?v=15"></script>
+<script src="js/modes/tu-tien.js?v=11"></script>
+<script src="js/modes/van-dao.js?v=11"></script>
+<script src="js/core/text.js?v=11"></script>
+<script src="js/core/state.js?v=15"></script>
+<script src="js/core/mode.js?v=11"></script>
+<script src="js/core/audio.js?v=15"></script>
+<script src="js/core/strokes.js?v=11"></script>
+<script src="js/core/random.js?v=15"></script>
+<script src="js/core/files.js?v=11"></script>
+<script src="js/learn/exercises.js?v=15"></script>
+<script src="js/learn/cards.js?v=11"></script>
+<script src="js/learn/lessons.js?v=15"></script>
+<script src="js/learn/pools.js?v=14"></script>
+<script src="js/learn/hsk.js?v=14"></script>
+<script src="js/learn/grade-pinyin.js?v=11"></script>
+<script src="js/learn/pinyin-input.js?v=11"></script>
+<script src="js/learn/tips.js?v=11"></script>
+<script src="js/learn/explain.js?v=14"></script>
+<script src="js/learn/mine.js?v=14"></script>
+<script src="js/learn/garden.js?v=15"></script>
+<script src="js/core/cultivate.js?v=14"></script>
+<script src="js/learn/motivate.js?v=15"></script>
+<script src="js/core/items.js?v=11"></script>
+<script src="js/core/achievements.js?v=11"></script>
+<script src="js/ui/runner.js?v=14"></script>
+<script src="js/ui/exercise-views.js?v=15"></script>
+<script src="js/ui/onboarding.js?v=14"></script>
+<script src="js/views/path.js?v=15"></script>
+<script src="js/views/practice.js?v=14"></script>
+<script src="js/views/review.js?v=14"></script>
+<script src="js/views/handbook.js?v=11"></script>
+<script src="js/views/status.js?v=11"></script>
+<script src="js/views/mine.js?v=14"></script>
+<script src="js/en/en-app.js?v=15"></script>
+<script src="js/app.js?v=15"></script>
+</body>
+</html>

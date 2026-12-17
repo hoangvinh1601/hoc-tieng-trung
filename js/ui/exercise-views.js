@@ -18,7 +18,7 @@ const VIEW = {
     <label class="f">Pinyin, không cần dấu thanh (ü gõ v)<input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vd: nihao" enterkeyhint="done"></label>
     <div class="cands" id="cands" aria-live="polite"></div>`,
   draw: ex => `<p class="q">${ex.label ? `Viết ${ex.label} theo đúng thứ tự nét` : `Viết chữ “${ex.w.v}” theo đúng thứ tự nét`}</p><p class="mute small">${ex.label ? '' : `Chữ thứ ${ex.i + 1} của từ <b>${pyc(ex.w.p)}</b>. `}Vẽ từng nét trong ô. Sai 3 lần sẽ hiện gợi ý.</p><div class="show"><div class="hw lg" id="hw" style="margin:auto"></div></div><p class="small mute" id="drawInfo" aria-live="polite"></p>`,
-  speak: ex => `<p class="q">${ex.mode === 'read' ? 'Đọc to câu này' : 'Nói câu này bằng tiếng Trung'}</p>
+  speak: ex => `<p class="q">${ex.mode === 'read' ? 'Đọc to câu này' : `Nói câu này bằng ${LANG.name.toLowerCase()}`}</p>
     <div class="show">${ex.mode === 'read' ? `<p class="zh" style="font-size:28px;line-height:2">${rb(ex.s)}</p>` : `<p style="font-size:22px;font-weight:700">${ex.s.v}</p>`}</div>
     <div class="row"><button class="btn alt" id="mic" hidden>${ICON.mic}Nói để máy nghe</button><label class="btn alt" id="recL">${ICON.mic}Ghi âm để tự nghe<input type="file" accept="audio/*" capture id="rec" hidden></label></div>
     <div class="heard" id="heard" aria-live="polite" hidden></div><audio id="myrec" controls hidden></audio>
@@ -101,12 +101,12 @@ const MOUNT = {
     const heard = $('#heard'), mic = $('#mic');
     let text = '';
     const end = () => { if (dict) dict.stop().catch(() => {}); clearInterval(timer);
-      const target = [...ex.s.t].filter(isHan), simp = [...ex.s.s].filter(isHan);
-      const got = text ? target.filter((c, i) => text.includes(c) || text.includes(simp[i])).length : 0;
+      const target = LANG.units(ex.s.t), simp = LANG.units(ex.s.s || ex.s.t), heardT = text.toLowerCase();
+      const got = text ? target.filter((c, i) => heardT.includes(c) || heardT.includes(simp[i])).length : 0;
       const pct = target.length ? Math.round(got / target.length * 100) : 0;
       foot(`<div class="fb"><div class="h">Câu mẫu</div><div class="zh">${rb(ex.s)}</div><div>${ex.s.v}</div><div class="row">${playBtn(ex.s.t)}<span class="small">Nghe mẫu rồi tự chấm</span></div>${text ? `<div class="small">Máy nghe được khớp khoảng ${pct}% chữ.</div>` : ''}</div><button class="btn alt" id="selfNo">Chưa được</button><button class="btn" id="selfOk">Nói được</button>`, 'mid');
       say(ex.s.t);
-      $('#selfNo').onclick = () => finish(ex, false, `<div class="zh">${rb(ex.s)}</div>${why(['Nghe mẫu thêm 2–3 lần, nói theo từng cụm từ, chú ý đường lên xuống của từng thanh.'], [ex.s.y && ex.s.y.some(y => tn(y) === 3) ? 't3' : 'l1'])}`);
+      $('#selfNo').onclick = () => finish(ex, false, `<div class="zh">${rb(ex.s)}</div>${why(['Nghe mẫu thêm 2–3 lần, nói theo từng cụm từ, chú ý đường lên xuống của từng thanh.'], [LANG.ime ? (ex.s.y && ex.s.y.some(y => tn(y) === 3) ? 't3' : 'l1') : 'e-say'])}`);
       $('#selfOk').onclick = () => finish(ex, true, `<div class="zh">${rb(ex.s)}</div>`);
     };
     if (dict) {

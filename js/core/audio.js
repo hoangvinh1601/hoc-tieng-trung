@@ -13,7 +13,7 @@ function say(text) {
     if (v) u.voice = v;
     u.lang = v ? v.lang : want; u.rate = st.set.rate;
     speechSynthesis.speak(u);
-    if (!v && !say.warned) say.warned = toast('Máy chưa có giọng đọc tiếng Trung, âm có thể không chuẩn. Có thể cài thêm giọng tiếng Trung trong cài đặt máy.');
+    if (!v && !say.warned) say.warned = toast(`Máy chưa có giọng đọc ${LANG.name.toLowerCase()}, âm có thể không chuẩn. Có thể cài thêm giọng này trong cài đặt máy.`);
     return;
   }
   tts.speak(text, { language: want, rate: Math.min(1.5, Math.max(0.7, st.set.rate)) }).catch(() => toast('Chưa phát được âm thanh.'));

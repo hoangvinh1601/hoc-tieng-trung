@@ -9,5 +9,9 @@ const LANG = {
   scripts: { t: 'Phồn thể', s: 'Giản thể' }, // word fields t / s; txt() shows the one chosen in settings
   sound: 'pinyin',                           // name of the sound spelling in word field p
   // what a learner types on a pinyin keyboard to find a word: no tones, no spaces, ü typed as v (or u)
+  voices: [['zh-TW', 'Đài Loan'], ['zh-CN', 'Đại lục']], // settings choices; the first is the default
+  sample: '你好，我叫阿明。', ime: true,          // ime: words are found by typing their sound (pinyin keyboard)
+  find: (w, s) => [...w.t].length > 1 && s.t.includes(w.t) && s.s.includes(w.s), // a lesson word inside sentence s (for Điền từ)
+  units: t => [...t].filter(isHan),           // the pieces a spoken answer is checked by
   key: p => String(p || '').toLowerCase().normalize('NFD').replace(/u\u0308|v/g, 'u').replace(/[^a-z]/g, ''),
 };

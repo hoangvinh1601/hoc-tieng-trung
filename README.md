@@ -251,3 +251,17 @@ Tiến độ lưu trong `localStorage` (khóa `zh-hoc-v1`); từ và đoạn vă
   - https://studycli.org/vi/learn-chinese/what-is-pinyin/
   - https://studycli.org/vi/learn-chinese/chinese-measure-words/
   - https://web.mit.edu/jinzhang/www/pinyin/spellingrules/
+
+## Gói tiếng Anh (`en.html`)
+
+Cùng bộ máy bài học, chạy với ngôn ngữ thứ hai. Mỗi ngôn ngữ là một cặp file:
+
+- `js/lang/<mã>.js`: cấu hình (`LANG`): giọng đọc, có gõ ký tự hay không (`ime`), loại bài tập thay thế (`ex`), các tab ẩn (`hide`), Level 0 (`l0`) và danh sách level.
+- `data/<mã>.js`: nội dung: từ, câu, bài học, ngữ pháp, bài đọc, âm, mẹo, đề viết và nói, câu chuyện của hai chế độ.
+- `js/en/en-app.js`: phần riêng của tiếng Anh (bảng IPA, bài chính tả, bài viết và bài nói có giờ, Sổ tay, tra từ). Nạp trước `js/app.js`.
+
+Nội dung bản đầu: 44 âm IPA chia 5 nhóm có hướng dẫn khẩu hình, 15 bài với 300 từ, 20 điểm ngữ pháp có giải thích khi sai, 8 bài đọc, 8 đề viết và 8 đề nói kiểu IELTS (có giờ, bài mẫu, bảng tự chấm). Bài nói tự ghi âm rồi so với bài mẫu, chưa chấm tự động.
+
+Tiến độ tiếng Anh lưu ở khóa `en-hoc-v1` trên máy, chưa đồng bộ tài khoản và chưa có phần Giang hồ.
+
+Toàn bộ nội dung tiếng Anh được viết riêng cho app. Cách chia bài và dạng bài có tham khảo cấu trúc của British Council LearnEnglish (https://learnenglish.britishcouncil.org/free-resources), forumflashstudy.com và Duolingo, không chép văn bản, bài tập, âm thanh hay hình ảnh của các trang này. Sổ tay có mục Tài liệu trỏ tới các trang miễn phí đó.

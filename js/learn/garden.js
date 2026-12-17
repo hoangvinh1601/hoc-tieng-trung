@@ -4,9 +4,9 @@
    so reviewing those words makes the pet or tree grow faster. Words join review like any other word. */
 const GW = (pre, rows) => rows.map(([t, s, p, v, hv], i) => {
   const old = Z.words.find(w => w.t === t); if (old) return old; // share mastery with a lesson word
-  const w = { id: pre + i, t, s, p, v, hv, y: p.split(' ') }; W[w.id] = w; ALLW.push(w); return w;
+  const w = { id: pre + i, t, s, p, v, hv, y: LANG.ime ? p.split(' ') : undefined }; W[w.id] = w; ALLW.push(w); return w;
 });
-const PET_W = GW('pa', [
+const PET_W = GW('pa', Z.pet || [
   ['狗', '狗', 'gǒu', 'con chó', 'cẩu'], ['貓', '猫', 'māo', 'con mèo', 'miêu'], ['鳥', '鸟', 'niǎo', 'con chim', 'điểu'], ['魚', '鱼', 'yú', 'con cá', 'ngư'],
   ['馬', '马', 'mǎ', 'con ngựa', 'mã'], ['牛', '牛', 'niú', 'con bò', 'ngưu'], ['羊', '羊', 'yáng', 'con dê, con cừu', 'dương'], ['豬', '猪', 'zhū', 'con lợn', 'trư'],
   ['雞', '鸡', 'jī', 'con gà', 'kê'], ['鴨子', '鸭子', 'yā zi', 'con vịt', 'áp tử'], ['兔子', '兔子', 'tù zi', 'con thỏ', 'thố tử'], ['老虎', '老虎', 'lǎo hǔ', 'con hổ', 'lão hổ'],
@@ -14,7 +14,7 @@ const PET_W = GW('pa', [
   ['龍', '龙', 'lóng', 'con rồng', 'long'], ['老鼠', '老鼠', 'lǎo shǔ', 'con chuột', 'lão thử'], ['熊', '熊', 'xióng', 'con gấu', 'hùng'], ['獅子', '狮子', 'shī zi', 'sư tử', 'sư tử'],
   ['蝴蝶', '蝴蝶', 'hú dié', 'con bướm', 'hồ điệp'], ['蜜蜂', '蜜蜂', 'mì fēng', 'con ong', 'mật phong'], ['烏龜', '乌龟', 'wū guī', 'con rùa', 'ô quy'], ['青蛙', '青蛙', 'qīng wā', 'con ếch', 'thanh oa'],
 ]);
-const PLANT_W = GW('pl', [
+const PLANT_W = GW('pl', Z.plant || [
   ['花', '花', 'huā', 'hoa', 'hoa'], ['樹', '树', 'shù', 'cây', 'thụ'], ['草', '草', 'cǎo', 'cỏ', 'thảo'], ['葉子', '叶子', 'yè zi', 'lá cây', 'diệp tử'],
   ['竹子', '竹子', 'zhú zi', 'cây tre, trúc', 'trúc tử'], ['茶', '茶', 'chá', 'trà', 'trà'], ['蘋果', '苹果', 'píng guǒ', 'quả táo', 'tần quả'], ['香蕉', '香蕉', 'xiāng jiāo', 'quả chuối', 'hương tiêu'],
   ['西瓜', '西瓜', 'xī guā', 'dưa hấu', 'tây qua'], ['玫瑰', '玫瑰', 'méi guī', 'hoa hồng', 'mai khôi'], ['菜', '菜', 'cài', 'rau', 'thái'], ['森林', '森林', 'sēn lín', 'rừng', 'sâm lâm'],

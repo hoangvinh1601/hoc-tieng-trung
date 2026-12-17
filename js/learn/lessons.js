@@ -34,12 +34,12 @@ function mkUnit(l) {
 
 /* ---------- path: levels → units → lessons ---------- */
 const chunk = a => { const k = Math.ceil(a.length / 7), n = Math.ceil(a.length / k); return Array.from({ length: k }, (_, i) => a.slice(i * n, i * n + n)); };
-const LEVELS = [{ name: 'Cấp 0 · Nhập môn', units: [
+const LEVELS = [{ name: 'Cấp 0 · Nhập môn', units: LANG.l0 || [
   { id: 'zt', name: 'Thanh điệu', goal: 'Nghe và nhận ra 4 thanh.', ls: [['tones', '4 thanh điệu'], ['ear', 'Nghe phân biệt thanh'], ['sandhi', 'Biến điệu']] },
   { id: 'zp', name: 'Pinyin', goal: 'Đọc được phiên âm.', ls: [['ini', 'Phụ âm đầu'], ['fin', 'Vần']] },
   { id: 'zs', name: 'Nét chữ Hán', goal: 'Viết đúng thứ tự nét, hiểu bộ thủ.', ls: [['str', '8 nét cơ bản'], ['rule', 'Thứ tự nét'], ['rad', 'Bộ thủ']] },
 ].map(u => Object.assign(u, { ls: u.ls.map(([k, name]) => ({ key: 'z' + k, name, make: L0[k] })) })) }];
-[[1, 'Cấp 1 · Giao tiếp cơ bản'], [2, 'Cấp 2 · Cuộc sống hằng ngày'], [3, 'Cấp 3 · Gia đình, mua sắm, cuối tuần']].forEach(([lv, name]) => LEVELS.push({ name, units: Z.lessons.filter(l => l.lv === lv).map(l => ({ id: l.id, name: l.name, goal: l.goal, ls: [
+(LANG.levels || [[1, 'Cấp 1 · Giao tiếp cơ bản'], [2, 'Cấp 2 · Cuộc sống hằng ngày'], [3, 'Cấp 3 · Gia đình, mua sắm, cuối tuần']]).forEach(([lv, name]) => LEVELS.push({ name, units: Z.lessons.filter(l => l.lv === lv).map(l => ({ id: l.id, name: l.name, goal: l.goal, ls: [
   ...chunk(l.words).map((ws, i, a) => ({ key: `${l.id}w${i}`, name: a.length > 1 ? `Từ mới ${i + 1}` : 'Từ mới', make: () => mkWords(ws.map(id => W[id])) })),
   { key: `${l.id}s`, name: 'Mẫu câu và ngữ pháp', make: () => mkSents(l) },
   { key: `${l.id}r`, get name() { return tx('boss'); }, make: () => mkUnit(l) }] })) }));

@@ -23,7 +23,7 @@ const G = {
     opts: shuffle(q.o.map((o, j) => ({ h: o, ok: j === q.a }))), ans: () => q.o[q.a] })),
   pinyin: w => ({ type: 'pinyin', kind: 'Pinyin có dấu', w, time: 60 }), // pronunciation drill: new words and the Viết skill only
   ime: w => ({ type: 'ime', kind: 'Gõ pinyin, chọn chữ', w, time: 60 }),
-  blank: s => { const c = Z.words.filter(w => [...w.t].length > 1 && s.t.includes(w.t) && s.s.includes(w.s)); return c.length ? { type: 'ime', kind: 'Điền từ', w: pick(c), s, time: 60 } : G.sentMeaning(s); },
+  blank: s => { const c = Z.words.filter(w => LANG.find(w, s)); return c.length ? { type: LANG.ime ? 'ime' : 'spell', kind: 'Điền từ', w: pick(c), s, time: 60 } : G.sentMeaning(s); },
   typeChar: w => ({ type: 'typeChar', kind: 'Gõ chữ Hán', w, time: 90 }),
   draw: w => ({ type: 'draw', kind: 'Viết chữ', w, i: Math.floor(rnd() * [...w.t].length), time: 90 }),
   drawC: (c, label) => ({ type: 'draw', kind: 'Viết chữ', w: { t: c, s: c, v: label, p: '', y: [] }, i: 0, label, time: 90 }),
@@ -31,4 +31,4 @@ const G = {
   order: s => ({ type: 'order', kind: 'Ghép câu', s, toks: tokens(s) }),
 };
 const QZ = ['meaning', 'listen', 'listenChar', 'ime', 'draw'];
-const quiz = (w, k) => (k === 'draw' || k === 'ime') && (![...w.t].some(isHan) || (k === 'ime' && !w.p)) ? G.meaning(w) : G[k](w);
+const quiz = (w, k) => (k = (LANG.ex || {})[k] || k) && (k === 'draw' || k === 'ime') && (![...w.t].some(isHan) || (k === 'ime' && !w.p)) ? G.meaning(w) : G[k](w);

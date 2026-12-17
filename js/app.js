@@ -12,9 +12,9 @@ function render() {
   document.documentElement.classList.toggle('nopy', !st.set.py);
   document.documentElement.classList.toggle('sc', sc() === 's');
   $('#stk').innerHTML = `${ICON.flame}${streak()}`;
-  $('#scBtn').innerHTML = sc() === 's' ? '<span class="zh">简</span><span class="lbl">Giản thể</span>' : '<span class="zh">繁</span><span class="lbl">Phồn thể</span>';
+  if (LANG.scripts) $('#scBtn').innerHTML = sc() === 's' ? '<span class="zh">简</span><span class="lbl">Giản thể</span>' : '<span class="zh">繁</span><span class="lbl">Phồn thể</span>';
   $('#coin').innerHTML = `${COIN}${coin()}`; $('#meBtn').innerHTML = avatar();
-  $('#scBtn').setAttribute('aria-label', `Kiểu chữ: ${sc() === 's' ? 'giản thể' : 'phồn thể'}. Bấm để đổi.`);
+  if (LANG.scripts) $('#scBtn').setAttribute('aria-label', `Kiểu chữ: ${sc() === 's' ? 'giản thể' : 'phồn thể'}. Bấm để đổi.`);
   $('#' + h).innerHTML = V[h]();
 }
 window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
@@ -76,19 +76,21 @@ async function charDlg(c) {
 function settings() {
   const hasZh = voices().length;
   openDlg(`<h3>Cài đặt</h3>
+   <label class="f">Ngôn ngữ đang học<select id="sL">${[['zh', 'Tiếng Trung', './'], ['en', 'Tiếng Anh', 'en.html']].map(([k, n, u]) => `<option value="${u}" ${LANG.id === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
    <label class="f">Câu chuyện<select id="sM">${Object.values(MODES).map(m => `<option value="${m.id}" ${TH() === m ? 'selected' : ''}>${m.name}</option>`).join('')}</select></label>
    <label class="f">Mục tiêu mỗi ngày<select id="sG">${[1, 2, 3].map(n => `<option value="${n}" ${st.set.goal === n ? 'selected' : ''}>${n} bài (khoảng ${n * 5} phút)</option>`).join('')}</select></label>
-   <label class="f" style="grid-auto-flow:column;justify-content:start;align-items:center;gap:8px"><input type="checkbox" id="sP" ${st.set.py ? 'checked' : ''} style="width:22px;height:22px"> Hiện pinyin trên chữ Hán</label>
-   <label class="f">Giọng đọc<select id="sV"><option value="zh-TW" ${st.set.voice === 'zh-TW' ? 'selected' : ''}>Đài Loan</option><option value="zh-CN" ${st.set.voice === 'zh-CN' ? 'selected' : ''}>Đại lục</option></select></label>
+   ${LANG.ime ? `<label class="f" style="grid-auto-flow:column;justify-content:start;align-items:center;gap:8px"><input type="checkbox" id="sP" ${st.set.py ? 'checked' : ''} style="width:22px;height:22px"> Hiện pinyin trên chữ Hán</label>` : ''}
+   <label class="f">Giọng đọc<select id="sV">${LANG.voices.map(([v, n]) => `<option value="${v}" ${st.set.voice === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
    <label class="f">Tốc độ đọc: <span id="sRv">${st.set.rate}</span><input type="range" id="sR" min="0.6" max="1.2" step="0.05" value="${st.set.rate}"></label>
-   <button class="btn alt" data-say="你好，我叫阿明。">${ICON.play}Nghe thử</button>
-   <p class="small mute">${hasZh ? `Máy có ${hasZh} giọng tiếng Trung.` : 'Trình duyệt chưa báo có giọng tiếng Trung. Nếu không nghe được, hãy cài giọng tiếng Trung trong cài đặt máy (iPhone: Trợ năng → Nội dung được đọc → Giọng nói; Android: Chuyển văn bản thành giọng nói).'}</p>
+   <button class="btn alt" data-say="${LANG.sample}">${ICON.play}Nghe thử</button>
+   <p class="small mute">${hasZh ? `Máy có ${hasZh} giọng ${LANG.name.toLowerCase()}.` : `Trình duyệt chưa báo có giọng ${LANG.name.toLowerCase()}. Nếu không nghe được, hãy cài giọng này trong cài đặt máy (iPhone: Trợ năng → Nội dung được đọc → Giọng nói; Android: Chuyển văn bản thành giọng nói).`}</p>
    <button class="btn alt" id="sOb">Xem lại phần giới thiệu</button>
    `);
   if (typeof sbSettings === 'function') sbSettings(); // account + reported posts: js/views/social.js
   $('#sM').onchange = e => { st.set.mode = e.target.value; applyMode(); save(); toast(`Đã chuyển sang ${TH().name}.`); };
   $('#sG').onchange = e => { st.set.goal = +e.target.value; save(); };
-  $('#sP').onchange = e => { st.set.py = e.target.checked; save(); render(); };
+  $('#sL').onchange = e => { location.href = e.target.value; };
+  if ($('#sP')) $('#sP').onchange = e => { st.set.py = e.target.checked; save(); render(); };
   $('#sV').onchange = e => { st.set.voice = e.target.value; save(); };
   $('#sR').oninput = e => { st.set.rate = +e.target.value; $('#sRv').textContent = st.set.rate; save(); };
   $('#sOb').onclick = () => { closeDlg(); onboard(0); };
@@ -104,7 +106,7 @@ if (window.claude && claude.use) {
   Promise.all([claude.use('db'), claude.use('user')]).then(async ([db, user]) => {
     if (!db || !user) return;
     const id = await user.id(); if (!id) return;
-    dbDoc = db.doc(`data/users/${id}/progress`);
+    dbDoc = db.doc(`data/users/${id}/progress${LANG.id === 'zh' ? '' : '-' + LANG.id}`);
     const to = new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 10000));
     const snap = await Promise.race([dbDoc.get(), to]);
     if (snap.exists) {

@@ -1,0 +1,8 @@
+/* English pack (en.html): Latin words need smaller sizes than Chinese characters */
+[data-lang=en] .zh,[data-lang=en] ruby{font-family:inherit}
+[data-lang=en] .show .zh{font-size:clamp(36px,10vw,64px);overflow-wrap:anywhere}
+[data-lang=en] .teach .big{font-size:clamp(40px,12vw,72px);overflow-wrap:anywhere}
+[data-lang=en] .wl .zh{font-size:20px;min-width:6em;overflow-wrap:anywhere}
+[data-lang=en] .gram .zh{font-size:18px;line-height:1.5}
+[data-lang=en] .tile.zh{font-size:18px}
+[data-lang=en] .pairs .pair span{font-size:20px;font-weight:700}

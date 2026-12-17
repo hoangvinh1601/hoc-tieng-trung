@@ -76,7 +76,7 @@ function moTick() {
   const m = mo(); if (!m.rem || !goalLeft() || hhmm() < m.rem || m.nt === today()) return;
   m.nt = today(); save();
   const body = `Còn ${goalLeft()} bài cho hôm nay. Mở app học vài phút nhé.`;
-  if (m.notif && canNotify() && Notification.permission === 'granted') { try { new Notification('Đến giờ học tiếng Trung', { body }); return; } catch (e) {} }
+  if (m.notif && canNotify() && Notification.permission === 'granted') { try { new Notification(`Đến giờ học ${LANG.name.toLowerCase()}`, { body }); return; } catch (e) {} }
   if (!document.hidden) toast(body);
 }
 setInterval(moTick, 60000);

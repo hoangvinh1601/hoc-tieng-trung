@@ -10,6 +10,7 @@ const others = (x, list, key, n = 3) => { const seen = new Set([x[key]]); return
 /* ---------- sentence tiles ---------- */
 const WT = Z.words.map(w => w.t).filter(t => [...t].every(isHan)).sort((a, b) => b.length - a.length);
 function tokens(s) {
+  if (!LANG.ime) return s.t.replace(/[.,!?;:"“”]/g, '').split(/\s+/).filter(Boolean).map(t => ({ t, s: t }));
   const cs = [...s.t], ss = [...s.s], out = []; let i = 0, k = 0;
   while (i < cs.length) {
     if (!isHan(cs[i])) { i++; continue; }
