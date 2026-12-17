@@ -72,7 +72,7 @@ const uniq = ws => [...new Map(ws.map(w => [w.id, w])).values()];
 function cgExam() {
   const r = realm(), c = cgx(); if (!r.exam) return;
   const k = known(), ws = uniq([...shuffle(weakWords().slice(0, 4)), ...shuffle(k.length >= 8 ? k : poolWords('learned'))]).slice(0, 12);
-  const kinds = ['meaning', 'listen', 'listenChar', 'pinyin', 'typeChar'];
+  const kinds = ['meaning', 'listen', 'listenChar', 'ime', 'typeChar'];
   runSet(`${c.exam}: ${c.realms[r.exam]}`, shuffle([...ws.map((w, i) => quiz(w, kinds[i % kinds.length])), G.tone(), G.tone(), G.tone()]), {
     boss: true, timed: true, retry: cgExam,
     onDone: pct => { if (pct >= EXAM_PASS) st.cg = r.exam; },
@@ -82,7 +82,7 @@ function cgExam() {
 function cgFight() {
   const c = cgx(), ws = uniq([...madWords(), ...weakWords()]).slice(0, 8);
   if (!ws.length) return toast(`Chưa có ${c.foe}. Từ nào sai nhiều sẽ hiện ở đây.`);
-  const k = ['meaning', 'listen', 'pinyin', 'listenChar'];
+  const k = ['meaning', 'listen', 'ime', 'listenChar'];
   runSet(c.fight, shuffle(ws.flatMap((w, i) => [quiz(w, k[i % 4]), quiz(w, k[(i + 2) % 4])])), {
     boss: true, retry: cgFight,
     onDone: pct => { if (pct < FIGHT_PASS) return; st.ach.tamma = st.ach.tamma || Date.now(); ws.forEach(w => Object.assign(st.wd[w.id], { th: 0, e: 0, dr: 0 })); },
@@ -91,7 +91,7 @@ function cgFight() {
 }
 function cgBoost() {
   const ws = madWords().slice(0, 8);
-  runSet(cgx().boost, shuffle(ws.flatMap(w => [quiz(w, 'meaning'), quiz(w, 'listen'), quiz(w, 'pinyin')])));
+  runSet(cgx().boost, shuffle(ws.flatMap(w => [quiz(w, 'meaning'), quiz(w, 'listen'), quiz(w, 'ime')])));
 }
 function cgInfo() {
   const c = cgx(), ks = known(), cnt = MW.map((_, i) => ks.filter(w => wLv(w.id) === i).length);

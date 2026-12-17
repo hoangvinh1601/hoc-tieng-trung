@@ -19,13 +19,13 @@ function mkWords(ws) {
     if (i % 2 || i === ws.length - 1) out.push((i % 4 < 2 ? G.meaning : G.listen)(ws[i - Math.floor(rnd() * (1 + i % 2))]));
   });
   const tid = charTip(ws.map(w => w.t).join('')); if (tid) out.push(tipCard(tid));
-  return out.concat(sample(ws, 5).map((w, j) => quiz(w, ['listenChar', 'meaning', 'pinyin', 'listen', 'draw'][j])));
+  return out.concat(sample(ws, 5).map((w, j) => quiz(w, ['listenChar', 'meaning', 'pinyin', 'ime', 'draw'][j])));
 }
 function mkSents(l) {
   const ss = l.sents.map(i => SN[i]);
   const tids = [...new Set(ss.flatMap(x => sentTips(x.t)))].slice(0, 2);
   return [...l.grammar.map(g => T.gram(Z.grammar[g])), ...ss.map(T.sent), ...(tids.length ? [tipCard(...tids)] : []),
-    ...shuffle([...sample(ss, 4).map(G.sentMeaning), ...sample(ss.filter(orderable), 2).map(G.order)]), G.speak(pick(ss), 'read')];
+    ...shuffle([...sample(ss, 3).map(G.sentMeaning), G.blank(pick(ss)), ...sample(ss.filter(orderable), 2).map(G.order)]), G.speak(pick(ss), 'read')];
 }
 function mkUnit(l) {
   const ws = l.words.map(i => W[i]), ss = l.sents.map(i => SN[i]), r = Z.readings.find(x => x.u === l.id);

@@ -46,7 +46,7 @@ js/
     tu-tien.js          chế độ Thế giới tu tiên
     van-dao.js          chế độ Hành trình vấn đạo
   learn/
-    exercises.js        các dạng câu hỏi (nghe, chọn nghĩa, viết pinyin, vẽ chữ...)
+    exercises.js        các dạng câu hỏi (nghe, chọn nghĩa, gõ pinyin chọn chữ, điền từ, vẽ chữ...)
     cards.js            thẻ dạy (từ mới, mẫu câu, ngữ pháp, truyện)
     lessons.js          lộ trình: cấp, chặng, bài
     motivate.js         khi người học dừng lâu: hỏi bận hay chán, chế độ bận, mini game, rương thưởng, giờ nhắc
@@ -146,6 +146,18 @@ Sau mỗi câu, app báo đúng hay sai và đáp án. Khi sai, khung bên dư�
 - Bài nói và bài viết tay do người học tự chấm nên chỉ có mẹo, không có giải thích chi tiết.
 
 Thêm mẹo: thêm một dòng `[id, nhóm, tiêu đề, nội dung]` vào `TIPS` trong `js/learn/tips.js`. Mẹo tự hiện trong mục Sổ tay › Mẹo. Muốn gắn mẹo vào bài học thì thêm `tipCard('id')` trong `js/learn/lessons.js`; muốn app nhắc khi sai thì nối vào bảng trong `js/learn/explain.js` (ví dụ `INI_TIP`, `LOOK`).
+
+## Gõ pinyin, chọn chữ và điền từ
+
+- **Gõ pinyin, chọn chữ** (`ime`): giống bàn phím tiếng Trung thật. Người học gõ pinyin (không cần dấu thanh, ü gõ v), app hiện danh sách chữ khớp, gồm cả từ đồng âm khác nghĩa, theo phồn hoặc giản thể đang chọn. Chọn bằng cách bấm hoặc bấm số, Enter chọn chữ đầu. Thứ tự chữ cố định trong mỗi câu và không để lộ đáp án. Chọn sai thì app giải thích: đồng âm khác nghĩa, hay gõ sai pinyin.
+- **Điền từ vào câu**: câu mẫu có một chỗ trống, người học gõ pinyin rồi chọn từ còn thiếu.
+- **Pinyin có dấu** (`pinyin`) chỉ còn ở bài Từ mới (lần đầu gặp từ, luyện phát âm) và trong Tự luyện > Viết. Mọi bài ôn, thi, bài hằng ngày, HSK, Kho của tôi dùng Gõ pinyin, chọn chữ.
+- Khi làm bài có thanh trên cùng hiện **Câu X/Y** cạnh đồng hồ đếm ngược.
+- Ý tưởng lấy từ ảnh chụp màn hình web forumflashstudy.com mà người dùng gửi (đếm giờ, số câu, giải thích khi sai, câu điền chỗ trống). Web đó chặn đọc tự động nên chỉ tham khảo qua ảnh; nội dung, câu hỏi và giao diện ở đây là của app.
+
+## Thêm ngôn ngữ
+
+Phần riêng của từng ngôn ngữ nằm trong `js/lang/zh.js` (biến `LANG`): tên, giọng đọc, các kiểu chữ (phồn/giản), tên phiên âm và cách tính "phím gõ" của một từ cho bài Gõ chọn chữ. Phần còn lại (chạy bài, ôn tập ngắt quãng, cảnh giới, cửa hàng) dùng chung. Để thêm ngôn ngữ: chép `zh.js` thành file mới, điền các trường, làm bộ dữ liệu cùng dạng `data/data.js` (từ có `t`, `p`, `v`), rồi nạp file đó thay cho `zh.js` trong `index.html`. Bài viết chữ theo nét và thanh điệu là riêng tiếng Trung.
 
 ## Cảnh giới và độ thuần thục
 

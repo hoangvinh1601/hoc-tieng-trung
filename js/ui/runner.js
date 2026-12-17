@@ -30,6 +30,7 @@ function show() {
   if (R.i >= R.list.length) return summary();
   $('#rProg').style.width = (R.i / R.list.length * 100) + '%';
   const ex = R.list[R.i]; ex.done = false;
+  $('#rNum').textContent = ex.type === 'teach' ? '' : `Câu ${R.list.slice(0, R.i + 1).filter(e => e.type !== 'teach').length}/${R.n}`;
   $('#rBody').innerHTML = `<div class="kind">${ex.kind}</div>` + VIEW[ex.type](ex);
   foot({ choice: '', teach: '<button class="btn wide" id="next">Tiếp tục</button>' }[ex.type] ?? '<button class="btn alt" id="skip">Bỏ qua</button><button class="btn" id="chk">Kiểm tra</button>');
   MOUNT[ex.type](ex, $('#rBody'));
@@ -47,7 +48,7 @@ function finish(ex, res, html) { // res: true | false | 'mid'
   $('#next').onclick = go; $('#next').focus();
 }
 function summary() {
-  $('#rProg').style.width = '100%'; foot('');
+  $('#rProg').style.width = '100%'; foot(''); $('#rNum').textContent = '';
   const n = R.n, pct = n ? Math.round(R.ok / n * 100) : 100, gain = R.les ? (R.les.boss ? 20 : 10) : 5;
   const before = st.act[today()] || 0, rb0 = realm();
   if (R.les) { const k = R.les.key; st.lc[k] = (st.lc[k] ?? (st.done[k] ? 1 : 0)) + 1; st.done[k] = Date.now(); }

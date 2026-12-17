@@ -131,3 +131,11 @@ function explainOrder(got, ex) {
   const first = got.findIndex((t, i) => t !== ex.toks[i].t);
   return why([got.length ? `Bạn xếp: <span class="zh">${got.join(' ')}</span>.` : '', first >= 0 ? `Từ thứ ${first + 1} phải là <span class="zh">${ex.toks[first].t}</span>.` : ''].filter(Boolean), tips);
 }
+function explainIme(x, w) {
+  const tw = `<span class="zh">${txt(w)}</span>`;
+  if (!x) return why([`Gõ <b>${LANG.key(w.p)}</b> (${pyc(w.p)}) rồi chọn ${tw}: ${w.v}.`], []);
+  const tx2 = `<span class="zh">${txt(x)}</span> (${pyc(x.p)})`;
+  return LANG.key(x.p) === LANG.key(w.p)
+    ? why([`${tx2} nghĩa là “${x.v}”: cùng cách gõ nhưng khác nghĩa.`, `Từ cần tìm là ${tw}: ${w.v}. Khi gõ tiếng Trung, luôn chọn chữ theo nghĩa.`], [])
+    : why([`Bạn chọn ${tx2}: ${x.v}.`, `${tw} gõ là <b>${LANG.key(w.p)}</b> (${pyc(w.p)}).`], []);
+}

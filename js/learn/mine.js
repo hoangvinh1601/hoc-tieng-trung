@@ -91,7 +91,7 @@ function passageSet(r) {
   const spk = [...new Set(r.lines.map(l => l.who).filter(Boolean))];
   if (spk.length >= 2) sample(r.lines.filter(l => l.who), 2).forEach(l => out.push({ type: 'choice', kind: 'Hội thoại', q: 'Ai nói câu này?', who: l.who, show: `<div class="zh" style="font-size:24px;line-height:2">${rb(l)}</div>`, cols: 1,
     opts: shuffle([l.who, ...sample(spk.filter(x => x !== l.who), 3)]).map(x => ({ h: x, ok: x === l.who, x })), ans: () => `${l.who}: <span class="zh">${rb(l)}</span>` }));
-  sample(vw, 2).forEach(w => out.push(G.pinyin(w)));
+  sample(vw, 2).forEach(w => out.push(quiz(w, 'ime')));
   return out.concat(r.qs.length ? G.read(r) : []);
 }
 

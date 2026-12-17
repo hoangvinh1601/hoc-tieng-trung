@@ -13,6 +13,10 @@ const VIEW = {
     <label class="f">Pinyin: gõ số 1–4 sau mỗi âm, app tự thêm dấu (ni3 → nǐ)<input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vd: nǐ hǎo"></label>${toneKeys()}`,
   typeChar: ex => `<p class="q">Gõ chữ Hán cho từ này</p><div class="show"><p style="font-size:24px;margin:0">${pyc(ex.w.p)}</p><p>${ex.w.v} ${playBtn(ex.w.t, 'play sm')}</p></div>
     <label class="f">Chữ Hán<input type="text" id="ans" lang="zh" autocomplete="off" placeholder="Dùng bàn phím tiếng Trung"></label><p class="small mute">Bật bàn phím tiếng Trung (Pinyin) trên điện thoại, gõ pinyin rồi chọn chữ.</p>`,
+  ime: ex => `<p class="q">${ex.s ? 'Điền từ còn thiếu: gõ pinyin rồi chọn chữ' : 'Gõ pinyin rồi chọn đúng chữ cho nghĩa này'}</p>
+    <div class="show">${ex.s ? `<p class="zh gapline">${txt(ex.s).replace(txt(ex.w), `<u class="gap">${'＿'.repeat([...txt(ex.w)].length)}</u>`)}</p><p>${ex.s.v}</p>` : `<p style="font-size:24px;font-weight:700;margin:0">${ex.w.v}</p>`}</div>
+    <label class="f">Pinyin, không cần dấu thanh (ü gõ v)<input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vd: nihao" enterkeyhint="done"></label>
+    <div class="cands" id="cands" aria-live="polite"></div>`,
   draw: ex => `<p class="q">${ex.label ? `Viết ${ex.label} theo đúng thứ tự nét` : `Viết chữ “${ex.w.v}” theo đúng thứ tự nét`}</p><p class="mute small">${ex.label ? '' : `Chữ thứ ${ex.i + 1} của từ <b>${pyc(ex.w.p)}</b>. `}Vẽ từng nét trong ô. Sai 3 lần sẽ hiện gợi ý.</p><div class="show"><div class="hw lg" id="hw" style="margin:auto"></div></div><p class="small mute" id="drawInfo" aria-live="polite"></p>`,
   speak: ex => `<p class="q">${ex.mode === 'read' ? 'Đọc to câu này' : 'Nói câu này bằng tiếng Trung'}</p>
     <div class="show">${ex.mode === 'read' ? `<p class="zh" style="font-size:28px;line-height:2">${rb(ex.s)}</p>` : `<p style="font-size:22px;font-weight:700">${ex.s.v}</p>`}</div>
@@ -65,6 +69,21 @@ const MOUNT = {
     $('#chk').onclick = go; $('#skip').onclick = () => { inp.value = ''; go(); };
     startTimer(ex.time, go);
   },
+  ime: ex => { // like a real pinyin keyboard: type the sound, then pick the word by its meaning
+    const inp = $('#ans'), box = $('#cands'); let list = [];
+    const draw = () => { list = imeFind(inp.value, ex.w);
+      box.innerHTML = !LANG.key(inp.value) ? '<p class="small mute">Gõ pinyin để hiện chữ. Bấm số để chọn nhanh.</p>' : list.length
+        ? list.map((x, i) => `<button class="opt cand" data-i="${i}"><small>${i + 1}</small><span class="zh">${txt(x)}</span></button>`).join('') : '<p class="small mute">Không có chữ nào khớp. Thử gõ lại pinyin.</p>'; };
+    const end = x => { if (ex.done) return; const ok = !!x && (x.t === ex.w.t || x.s === ex.w.s);
+      box.querySelectorAll('.cand').forEach((b, i) => { if (list[i] === x) b.classList.add(ok ? 'ok' : 'no'); else if (!ok && txt(list[i]) === txt(ex.w)) b.classList.add('ok'); });
+      finish(ex, ok, `<div class="zh">${rb(ex.s || ex.w)}</div><div>${ex.s ? ex.s.v : `${pyc(ex.w.p)} · ${ex.w.v}`}</div>${playBtn((ex.s || ex.w).t, 'play sm')}${ok ? '' : explainIme(x, ex.w)}`); };
+    inp.oninput = draw;
+    inp.onkeydown = e => { if (e.isComposing) return; const n = +e.key;
+      if (n >= 1 && n <= list.length) { e.preventDefault(); end(list[n - 1]); } else if (e.key === 'Enter' && list.length) { e.preventDefault(); end(list[0]); } };
+    box.onclick = e => { const b = e.target.closest('.cand'); if (b) end(list[+b.dataset.i]); };
+    $('#chk').remove(); $('#skip').onclick = () => end(null);
+    draw(); inp.focus(); startTimer(ex.time, () => end(null));
+  },
   draw: async ex => {
     const c = [...txt(ex.w)][ex.i], el = $('#hw');
     let miss = 0;
@@ -104,3 +123,21 @@ const MOUNT = {
     startTimer(ex.time, end);
   },
 };
+
+/* candidates for the IME step: every word whose typed key starts with what was typed. Exact matches (homophones) come first,
+   in an order fixed per exercise so the list does not jump while typing and the position never gives the answer away. */
+let imeIdx = null;
+const hsh = s => [...s].reduce((a, c) => (a * 31 + c.codePointAt(0)) >>> 0, 7);
+function imeFind(typed, w, max = 8) {
+  const k = LANG.key(typed); if (!k) return [];
+  if (!imeIdx || imeIdx.n !== ALLW.length) { imeIdx = ALLW.map(x => [LANG.key(x.p), x]); imeIdx.n = ALLW.length; }
+  const wk = LANG.key(w.p), seen = new Set(), exact = [], pre = [];
+  for (const [kk, x] of [[wk, w], ...imeIdx]) {
+    if (!kk.startsWith(k) || seen.has(txt(x))) continue; seen.add(txt(x)); (kk === k ? exact : pre).push(x);
+  }
+  const ord = x => hsh(txt(x) + w.id);
+  const out = [...exact.sort((a, b) => ord(a) - ord(b)), ...pre.sort((a, b) => (a.p || "").length - (b.p || "").length || ord(a) - ord(b))];
+  const at = out.findIndex(x => txt(x) === txt(w));
+  if (at >= max) { const j = ord(w) % Math.min(max, exact.length || max); [out[j], out[at]] = [out[at], out[j]]; }
+  return out.slice(0, max);
+}

@@ -2,7 +2,7 @@
 /* ---------- page "Kho của tôi" (#mine) ---------- */
 let upl = null, delAsk = null; // parsed file waiting for the learner's choice; item waiting for a second press to delete
 function mineQuiz(ws) {
-  return shuffle(ws).map((w, i) => quiz(w, w.v === NOV ? ['listenChar', 'pinyin'][i % 2] : ['meaning', 'listen', 'listenChar', 'pinyin'][i % 4]));
+  return shuffle(ws).map((w, i) => quiz(w, w.v === NOV ? ['listenChar', 'ime'][i % 2] : ['meaning', 'listen', 'listenChar', 'ime'][i % 4]));
 }
 const delBtn = (k, id) => `<button class="ib" data-mdel="${k}:${id}" aria-label="${delAsk === `${k}:${id}` ? 'Bấm lần nữa để xóa' : 'Xóa'}">${delAsk === `${k}:${id}` ? '<span class="small" style="color:var(--bad);font-weight:800">Xóa?</span>' : ICON.x}</button>`;
 function uplHtml() {

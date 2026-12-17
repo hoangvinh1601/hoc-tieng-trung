@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- audio ---------- */
 let tts = null, dict = null;
-const voices = () => ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(v => /^(zh|cmn)/i.test(v.lang));
+const voices = () => ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(v => LANG.voice.test(v.lang));
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 function say(text) {
   const want = st.set.voice, vs = voices();

@@ -12,7 +12,7 @@ const OBS = [
 ];
 function onboard(step) {
   R = null; OB = step; clearInterval(timer); openRun();
-  $('#rProg').style.width = (step / OBS.length * 100) + '%'; $('#rTime').textContent = ''; $('#rBar').style.width = '0';
+  $('#rProg').style.width = (step / OBS.length * 100) + '%'; $('#rTime').textContent = ''; $('#rNum').textContent = ''; $('#rBar').style.width = '0';
   const [body, ft] = OBS[step]();
   $('#rBody').innerHTML = body; foot(ft || '');
 }

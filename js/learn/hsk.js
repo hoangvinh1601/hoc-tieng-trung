@@ -26,7 +26,7 @@ function packRun(ws) {
     const g = ws.slice(i, i + 5);
     out.push(...g.map(T.word), ...shuffle(g).map((w, j) => quiz(w, ['meaning', 'listenChar', 'listen'][j % 3])));
   }
-  return out.concat(sample(ws, 3).map(w => G.pinyin(w)));
+  return out.concat(sample(ws, 3).map(w => quiz(w, 'ime')));
 }
 function hskPack(lv, i) {
   const ws = packOf(HSK[lv], i);
@@ -34,7 +34,7 @@ function hskPack(lv, i) {
 }
 function hskTest(lv) {
   const ws = HSK[lv];
-  runSet(`Thi thử ${HSK_LV[lv - 1][1]}`, sample(ws, 20).map((w, j) => quiz(w, ['meaning', 'listen', 'listenChar', 'meaning', 'pinyin'][j % 5])),
+  runSet(`Thi thử ${HSK_LV[lv - 1][1]}`, sample(ws, 20).map((w, j) => quiz(w, ['meaning', 'listen', 'listenChar', 'meaning', 'ime'][j % 5])),
     { timed: true, onDone: pct => { const s = hskSt(lv); s.best = Math.max(s.best || 0, pct); } });
 }
 function hskReview(lv) {

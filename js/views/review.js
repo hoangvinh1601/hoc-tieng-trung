@@ -11,4 +11,4 @@ function vReview() {
    <h3 style="margin-top:20px">Từ hay sai (${wk.length})</h3>${wk.length ? `<div class="row"><button class="btn alt" id="goWeak">${ICON.rev}Luyện riêng các từ này</button><button class="btn alt" data-cg="fight">${cgx().fight}</button></div>${wk.slice(0, 30).map(w => `<button class="wl" data-word="${w.id}"><span class="zh">${rb(w)}</span><span style="flex:1">${w.v}</span>${mTag(w.id)}<span class="small mute">sai ${st.wd[w.id].w}</span></button>`).join('')}` : '<p class="mute">Chưa có. Từ nào bạn trả lời sai sẽ hiện ở đây.</p>'}
    <p class="small mute" style="margin-top:24px">${dbReady ? 'Tiến độ được lưu vào tài khoản, mở trên điện thoại hay máy tính đều thấy.' : 'Tiến độ đang lưu trên trình duyệt này.'}</p>`;
 }
-const reviewSet = ws => shuffle(ws).map((w, i) => quiz(w, ['meaning', 'listen', 'listenChar', 'pinyin'][i % 4]));
+const reviewSet = ws => shuffle(ws).map((w, i) => quiz(w, ['meaning', 'listen', 'listenChar', 'ime'][i % 4]));

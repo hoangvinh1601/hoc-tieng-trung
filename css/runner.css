@@ -76,3 +76,7 @@
 .tip b{color:var(--pri)}
 .tips{display:grid;gap:10px;text-align:left}.tips .tip{font-size:16px;padding:12px 14px}
 .tipc b{color:var(--pri)}.tipc p{margin:6px 0 0}
+.rnum{font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cands{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}.cands .small{grid-column:1/-1;margin:0}
+.cand{position:relative;min-height:64px}.cand small{position:absolute;top:4px;left:8px;font-size:12px;color:var(--mute)}
+.show .gapline{font-size:clamp(24px,6vw,32px);line-height:1.8;margin:0}.gap{color:var(--pri);text-decoration:none;font-weight:700}
