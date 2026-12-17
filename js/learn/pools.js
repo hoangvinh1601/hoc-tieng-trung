@@ -17,5 +17,5 @@ function daily() {
   const p = poolWords('learned'), ss = poolSents('learned');
   const set = [G.tone(), G.tone(), G.listen(pick(p)), G.listenChar(pick(p)), G.meaning(pick(p)), ...G.read(pick(Z.readings)).slice(0, 2), G.pinyin(pick(p)), G.pinyin(pick(p)), G.draw(pick(hanPool(p))), G.speak(pick(ss), 'read'), G.speak(pick(ss), 'trans')];
   rnd = Math.random;
-  return set;
+  return [...set, ...madWords().slice(0, 3).map(w => quiz(w, 'meaning'))];
 }

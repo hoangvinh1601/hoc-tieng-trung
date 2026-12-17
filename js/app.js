@@ -36,6 +36,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'freeGo') { const c = [...($('#freeCh').value || '')].find(isHan); if (c) charDlg(c); else toast('Nhập một chữ Hán.'); }
   else if (d.sub) { sub = d.sub; render(); }
   else if (d.word) wordDlg(W[d.word]);
+  else if (d.cg) CG_ACT[d.cg]();
   else if (d.hsk) { hskLv = +d.hsk; hskQ = ''; render(); }
   else if (d.hpack) hskPack(hskLv, +d.hpack);
   else if (t.id === 'hGo') hskPack(hskLv, +$('#hPk').value);
@@ -55,7 +56,7 @@ function closeDlg() { $('#dlg').classList.remove('on'); if (!R && OB == null) re
 $('#dlg').onclick = e => { if (e.target.id === 'dlg') closeDlg(); };
 function wordDlg(w) {
   const cs = [...txt(w)].filter(isHan);
-  openDlg(`<div class="row" style="justify-content:space-between"><span class="zh" style="font-size:44px;line-height:1.6">${rb(w)}</span>${playBtn(w.t)}</div><div><b>${w.v}</b>${hvTxt(w)}${w.lv ? ` · ${HSK_LV[w.lv - 1][1]}` : ''}</div>${autoNote(w)}
+  openDlg(`<div class="row" style="justify-content:space-between"><span class="zh" style="font-size:44px;line-height:1.6">${rb(w)}</span>${playBtn(w.t)}</div><div><b>${w.v}</b>${hvTxt(w)}${w.lv ? ` · ${HSK_LV[w.lv - 1][1]}` : ''}</div>${wordMastery(w.id)}${autoNote(w)}
    <div class="row">${cs.map(c => `<div style="display:grid;gap:4px;justify-items:center"><button class="hw" data-anim="${c}" aria-label="Xem lại cách viết ${c}"></button><button class="btn alt" data-practice-ch="${c}" style="min-height:40px;font-size:14px">Tập viết</button></div>`).join('')}</div><p class="small mute">Bấm ô chữ để xem lại thứ tự nét.</p>`);
   $$('#dlgBody .hw').forEach(el => animate(el, el.dataset.anim));
   $$('#dlgBody [data-practice-ch]').forEach(b => b.onclick = () => charDlg(b.dataset.practiceCh));

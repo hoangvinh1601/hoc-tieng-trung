@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- state ---------- */
 const KEY = 'zh-hoc-v1';
-const fresh = () => ({ v: 2, ts: 0, done: {}, sr: {}, wd: {}, days: {}, act: {}, xp: 0, ach: {}, hsk: {}, set: { mode: 'tt', sc: 't', py: true, voice: 'zh-TW', rate: 0.85, goal: 2, onb: false } });
+const fresh = () => ({ v: 2, ts: 0, done: {}, sr: {}, wd: {}, days: {}, act: {}, xp: 0, ach: {}, hsk: {}, cg: 0, lc: {}, set: { mode: 'tt', sc: 't', py: true, voice: 'zh-TW', rate: 0.85, goal: 2, onb: false } });
 function upgrade(s) {
   const f = fresh();
   if (!s || !s.set) return f;
@@ -23,15 +23,21 @@ const today = () => dkey(new Date());
 const dayN = () => Math.round(Date.parse(today() + 'T00:00:00Z') / 864e5);
 const IV = [1, 2, 4, 7, 15, 30]; // spaced review: days until next review per box
 function rec(id, ok) {
-  if (!id) return;
+  if (!id) return '';
   const r = st.wd[id] || (st.wd[id] = { r: 0, w: 0 });
+  if (r.m == null) r.m = r.r;
   ok ? r.r++ : r.w++;
   const s = st.sr[id] || (st.sr[id] = { b: 0 });
   s.b = ok ? Math.min(5, s.b + 1) : 0; s.due = dayN() + IV[s.b];
+  return train(id, r, ok); // js/core/cultivate.js: mastery and mistake penalties
 }
-const learn = id => { if (id && !st.sr[id]) st.sr[id] = { b: 0, due: dayN() + 1 }; };
+function learn(id) { // a word card shown or a pack finished counts as one round of study
+  if (!id) return;
+  if (!st.sr[id]) st.sr[id] = { b: 0, due: dayN() + 1 };
+  const r = st.wd[id] || (st.wd[id] = { r: 0, w: 0 }); r.m = (r.m ?? r.r) + 1;
+}
 const known = () => ALLW.filter(w => st.sr[w.id]);
-const dueWords = () => ALLW.filter(w => st.sr[w.id] && st.sr[w.id].due <= dayN());
+const dueWords = () => ALLW.filter(w => st.sr[w.id] && (st.sr[w.id].due <= dayN() || (st.wd[w.id] || {}).th));
 const weakWords = () => ALLW.filter(w => st.wd[w.id] && st.wd[w.id].w > 0 && st.wd[w.id].w >= st.wd[w.id].r * 0.5).sort((a, b) => (st.wd[b.id].w - st.wd[b.id].r) - (st.wd[a.id].w - st.wd[a.id].r));
 const active = k => !!st.act[k] || st.days[k] != null;
 function streak() {

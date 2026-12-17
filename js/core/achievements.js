@@ -12,6 +12,8 @@ const ACH = [
   ['w50', '50 từ', 'Học được 50 từ', () => known().length >= 50],
   ['w100', '100 từ', 'Học được 100 từ', () => known().length >= 100],
   ['daily', 'Điểm tuyệt đối', 'Đạt 100% bài luyện hôm nay', () => Object.values(st.days).some(v => v === 100)],
+  ['break1', () => `${cgx().exam} lần đầu`, () => `Vượt ${cgx().exam.toLowerCase()} lên ${cgx().realms[1]}`, () => st.cg >= 1],
+  ['tamma', () => `Thắng ${cgx().foe}`, () => `Thắng trận ${cgx().fight.toLowerCase()} lần đầu`, () => st.ach.tamma],
   ...[0, 1, 2].map(i => [`realm${i}`, () => `Xong ${TH().realm[i][0].split(' · ')[0].toLowerCase()}`, () => TH().realm[i][0], () => realmDone(i)]),
 ];
 const achText = v => typeof v === 'function' ? v() : v;

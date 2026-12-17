@@ -39,6 +39,7 @@ js/
     strokes.js          dữ liệu nét chữ và khung luyện viết
     random.js           ngẫu nhiên có hạt giống, tách câu thành thẻ
     files.js            đọc file .docx, .xlsx, .csv, .txt ngay trên trình duyệt (không thư viện ngoài)
+    cultivate.js        cảnh giới theo số bài, thi đột phá, độ thuần thục từng từ và từng bài, phạt khi sai nhiều, đấu tâm ma
     achievements.js     danh sách thành tựu
   modes/
     tu-tien.js          chế độ Thế giới tu tiên
@@ -142,6 +143,17 @@ Sau mỗi câu, app báo đúng hay sai và đáp án. Khi sai, khung bên dư�
 - Bài nói và bài viết tay do người học tự chấm nên chỉ có mẹo, không có giải thích chi tiết.
 
 Thêm mẹo: thêm một dòng `[id, nhóm, tiêu đề, nội dung]` vào `TIPS` trong `js/learn/tips.js`. Mẹo tự hiện trong mục Sổ tay › Mẹo. Muốn gắn mẹo vào bài học thì thêm `tipCard('id')` trong `js/learn/lessons.js`; muốn app nhắc khi sai thì nối vào bảng trong `js/learn/explain.js` (ví dụ `INI_TIP`, `LOOK`).
+
+## Cảnh giới và độ thuần thục
+
+Quy tắc nằm ở đầu `js/core/cultivate.js`, tên gọi theo từng chế độ nằm trong `cg` của `js/modes/*.js` (tu tiên: Luyện Khí, Trúc Cơ…; vấn đạo: Thực tập sinh, Nhân viên mới…). Các tầng trên bản đồ Hành trình giờ gọi là “Tầng” để không trùng với cảnh giới.
+
+- **Cảnh giới** theo số bài đã học (bài trên Hành trình và gói HSK): `CG_AT = [0, 10, 25, 45, 70, 100, 140, 190, 250]`. Mỗi cảnh giới chia sơ, trung, hậu kỳ. Đủ bài thì tới bình cảnh, phải thi đột phá (12 từ đã học + 3 câu thanh điệu, có tính giờ, 3 mạng, đúng từ 80%). Bậc đã qua lưu ở `st.cg`.
+- **Thuần thục từng từ** (`MW = [0, 3, 6, 10, 15, 20, 30]`): mỗi lần học thẻ từ hoặc trả lời đúng là 1 lần luyện. Lưu ở `st.wd[id].m`.
+- **Thuần thục từng bài** (`ML = [0, 1, 2, 3, 5, 8]`): số lần học xong bài, lưu ở `st.lc`.
+- **Sai nhiều**: sai 10 lần thì tụt một bậc (luyện sai công pháp). Sai 15 lần thì tẩu hỏa nhập ma: từ đó luôn có trong Ôn tập và thêm vào Bài hôm nay. Đúng 3 lần liền hoặc thắng Đấu tâm ma (các từ sai nhiều nhất, 3 mạng, đúng từ 70%) là thoát.
+
+Phần kết bạn, bảng xếp hạng, trang mạng xã hội và lớp truyền đạo cần tài khoản và máy chủ nên chưa có.
 
 ## Thêm thành tựu
 

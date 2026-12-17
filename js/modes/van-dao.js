@@ -32,6 +32,14 @@ MODES.vd = {
     l11: ['Mua áo cho buổi gặp khách', 'ba', 'Tuần sau có khách Đài Loan đến thăm, bạn cần một chiếc áo sơ mi mới. Bà Tư dẫn bạn tới tiệm quần áo quen.', 0, 'Người bán chỉ bớt giá nếu bạn mặc cả trôi chảy. Bạn có 3 lượt sai.', 'Bạn mua được chiếc áo vừa ý với giá tốt, kịp cho buổi gặp khách.'],
     l12: ['Cuối tuần cùng đồng nghiệp', 'chau', 'Chị Châu rủ cả nhóm cuối tuần đi chơi. Trước tiên phải xem thời tiết và hỏi mỗi người thích làm gì.', 0, 'Mỗi người một ý, chị Châu hỏi bạn liên tục. Bạn có 3 lượt sai.', 'Cả nhóm có một cuối tuần vui. Chặng mới sẽ được thêm sau.'],
 },
+  cg: {
+    title: 'Cấp bậc', realms: ['Thực tập sinh', 'Nhân viên mới', 'Nhân viên', 'Chuyên viên', 'Chuyên viên chính', 'Trưởng nhóm', 'Trưởng phòng', 'Giám đốc', 'Chuyên gia'],
+    sub: ['Bậc 1', 'Bậc 2', 'Bậc 3'], peak: 'Sẵn sàng thăng cấp', exam: 'Thi thăng cấp', bottle: 'Đủ bài để thăng cấp',
+    up: r => `Thăng cấp thành công! Bạn đã là ${r}.`, fail: 'Chưa đạt kỳ thi thăng cấp',
+    ladder: ['Chưa luyện', 'Làm quen', 'Biết', 'Thạo', 'Giỏi', 'Rất giỏi', 'Bậc thầy'],
+    wrong: 'Học lệch', mad: 'Điểm mù', fight: 'Vượt điểm yếu', boost: 'Luyện tăng cường', foe: 'điểm yếu',
+    win: 'Bạn đã vượt qua các điểm yếu này.', lose: 'Điểm yếu vẫn còn',
+  },
   w: {
     me: 'bạn', pts: 'điểm kinh nghiệm', unit: 'Chặng', boss: 'Thử thách', story: 'Câu chuyện', life: 'lượt',
     today: 'Mục tiêu hôm nay', todayDone: 'Đã xong mục tiêu hôm nay', hitGoal: 'Bạn đã đạt mục tiêu hôm nay.',

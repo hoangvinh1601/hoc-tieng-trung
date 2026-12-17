@@ -6,7 +6,7 @@ function runSet(title, list, opt = {}) {
   list = list.filter(Boolean);
   if (!list.length) return toast('Chưa có bài phù hợp.');
   OB = null;
-  R = { title, list, i: 0, ok: 0, n: list.filter(e => e.type !== 'teach').length, bad: [], timed: !!opt.timed, daily: opt.daily, les: opt.les, hp: opt.boss ? 3 : null, onDone: opt.onDone };
+  R = { title, list, i: 0, ok: 0, n: list.filter(e => e.type !== 'teach').length, bad: [], timed: !!opt.timed, daily: opt.daily, les: opt.les, hp: opt.boss ? 3 : null, onDone: opt.onDone, end: opt.end, retry: opt.retry };
   openRun(); show();
 }
 function closeRun() {
@@ -40,27 +40,28 @@ function finish(ex, res, html) { // res: true | false | 'mid'
   if (ex.done) return; ex.done = true; clearInterval(timer);
   if (res === true) R.ok++; else R.bad.push(ex);
   const hurt = res === false && R.hp > 0; if (hurt) { R.hp--; drawHp(); }
-  if (res !== 'mid') rec(ex.wid || (ex.w && ex.w.id), res === true);
+  const cg = res !== 'mid' ? rec(ex.wid || (ex.w && ex.w.id), res === true) : '';
   save();
   const k = res === true ? 'ok' : res === 'mid' ? 'mid' : 'no';
-  foot(`<div class="fb" aria-live="polite"><div class="h">${res === true ? ICON.check + 'Chính xác!' : res === 'mid' ? 'Gần đúng' : ICON.x + 'Chưa đúng'}</div>${html || ''}${hurt ? `<div class="small"><b>Mất 1 ${tx('life')}.</b> ${R.hp ? `Còn ${R.hp} ${tx('life')}.` : `Hết ${tx('life')} rồi.`}</div>` : ''}</div><button class="btn wide ${k === 'mid' ? '' : k}" id="next">Tiếp tục</button>`, k);
+  foot(`<div class="fb" aria-live="polite"><div class="h">${res === true ? ICON.check + 'Chính xác!' : res === 'mid' ? 'Gần đúng' : ICON.x + 'Chưa đúng'}</div>${html || ''}${cg}${hurt ? `<div class="small"><b>Mất 1 ${tx('life')}.</b> ${R.hp ? `Còn ${R.hp} ${tx('life')}.` : `Hết ${tx('life')} rồi.`}</div>` : ''}</div><button class="btn wide ${k === 'mid' ? '' : k}" id="next">Tiếp tục</button>`, k);
   $('#next').onclick = go; $('#next').focus();
 }
 function summary() {
   $('#rProg').style.width = '100%'; foot('');
   const n = R.n, pct = n ? Math.round(R.ok / n * 100) : 100, gain = R.les ? (R.les.boss ? 20 : 10) : 5;
-  const before = st.act[today()] || 0;
-  if (R.les) st.done[R.les.key] = Date.now();
+  const before = st.act[today()] || 0, rb0 = realm();
+  if (R.les) { const k = R.les.key; st.lc[k] = (st.lc[k] ?? (st.done[k] ? 1 : 0)) + 1; st.done[k] = Date.now(); }
   if (R.daily) st.days[today()] = Math.max(st.days[today()] || 0, pct);
   st.xp += gain; st.act[today()] = before + 1;
   if (R.onDone) R.onDone(pct);
   if (R.les && R.les.boss && R.hp === 3) st.ach.flawless = st.ach.flawless || Date.now();
   save();
+  const cgUp = cgSummary(rb0, R.les);
   const hitGoal = before < st.set.goal && before + 1 >= st.set.goal;
   const bad = R.bad.filter(e => !e.passage && (e.w || e.wid || e.s));
   const x = R.les, u = x && x.u, unitDone = x && x.boss, realmUp = unitDone && u === u.lv.units[u.lv.units.length - 1];
   const tale = unitDone ? `<div class="story" style="margin-top:12px">${av(u.s.npc)}<p class="tale">${u.s.out}</p></div>` : '';
-  $('#rBody').innerHTML = `<div class="center"><div class="done-art${realmUp ? ' up' : ''}">${realmUp ? ICON.flame : unitDone ? ICON.flag : ICON.star}</div><h2>${realmUp ? tx('realmUp') : unitDone ? tx('passed')(u.s.ai) : x ? 'Hoàn thành bài!' : `${R.title}: xong!`}</h2>${hitGoal ? `<p><b>${tx('hitGoal')}</b></p>` : ''}</div>${tale}
+  $('#rBody').innerHTML = `<div class="center"><div class="done-art${realmUp ? ' up' : ''}">${realmUp ? ICON.flame : unitDone ? ICON.flag : ICON.star}</div><h2>${realmUp ? tx('realmUp') : unitDone ? tx('passed')(u.s.ai) : x ? 'Hoàn thành bài!' : R.end ? R.end(pct) : `${R.title}: xong!`}</h2>${hitGoal ? `<p><b>${tx('hitGoal')}</b></p>` : ''}${cgUp}</div>${tale}
     <div class="stats"><div class="stat"><b>+${gain}</b>${tx('pts')}</div>${n ? `<div class="stat"><b>${pct}%</b>đúng ${R.ok}/${n} câu</div>` : ''}<div class="stat"><b>${streak()}</b>ngày liên tiếp</div></div>
     ${bad.length ? `<h3>Từ sẽ được nhắc ôn sớm</h3>${bad.map(e => { const w = e.w || W[e.wid] || e.s; return `<div class="wl"><span class="zh">${rb(w)}</span><span style="flex:1">${w.v}</span>${playBtn(w.t, 'play sm')}</div>`; }).join('')}` : ''}`;
   foot((R.bad.length && !R.les ? `<button class="btn alt" id="again">Làm lại phần sai</button>` : '') + `<button class="btn" id="fin">Tiếp tục</button>`);
@@ -69,9 +70,9 @@ function summary() {
   if ($('#again')) $('#again').onclick = () => runSet('Làm lại phần sai', R.bad.map(e => Object.assign({}, e, { done: false })), { timed: R.timed });
 }
 function failed() {
-  const x = R.les; $('#rProg').style.width = '100%';
-  $('#rBody').innerHTML = `<div class="center"><div class="done-art" style="background:var(--warm-soft);color:var(--warm)">${ICON.heart}</div><h2>${tx('failTitle')}</h2></div>
-    <div class="story">${av(x.u.s.npc)}<p class="tale">${tx('failText')}</p></div>`;
-  foot(`<button class="btn alt" id="fin">${tx('back')}</button><button class="btn" id="retry">Thử lại</button>`);
-  $('#fin').onclick = closeRun; $('#retry').onclick = () => runLesson(x);
+  const x = R.les, retry = x ? () => runLesson(x) : R.retry; $('#rProg').style.width = '100%';
+  $('#rBody').innerHTML = `<div class="center"><div class="done-art" style="background:var(--warm-soft);color:var(--warm)">${ICON.heart}</div><h2>${R.end ? R.end(0) : tx('failTitle')}</h2></div>
+    <div class="story">${av(x ? x.u.s.npc : 'mac')}<p class="tale">${tx('failText')}</p></div>`;
+  foot(`<button class="btn alt" id="fin">${tx('back')}</button>${retry ? '<button class="btn" id="retry">Thử lại</button>' : ''}`);
+  $('#fin').onclick = closeRun; if (retry) $('#retry').onclick = retry;
 }
