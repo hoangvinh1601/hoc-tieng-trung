@@ -161,6 +161,8 @@ Tab **Bạn bè** (`#ban`) cần tài khoản, dữ liệu nằm ở Supabase (d
 - **Tài khoản:** đăng ký bằng email và mật khẩu. Không đăng nhập vẫn học như cũ trên máy. Lần đầu đăng nhập, app hỏi có đưa tiến độ trên máy vào tài khoản không. Tiến độ tự lưu lên tài khoản sau mỗi lần lưu (chờ 2,5 giây), nên học trên máy khác vẫn tiếp được. Đăng xuất thì máy quay về tiến độ khách cũ.
 - **Bạn bè:** kết bạn bằng mã 6 ký tự, bảng xếp hạng bạn bè và toàn bộ, nút Rủ học (mỗi người một lần một ngày). Nút "Nhờ bạn rủ học" khi dừng lâu gửi lời rủ cho mọi bạn.
 - **Bảng tin:** chỉ cho viết chữ Hán (phồn hoặc giản) và pinyin, gõ số thanh tự đổi thành dấu. Kiểm ở cả máy (`zhCheck` trong `js/net/sb.js`) lẫn máy chủ (`private.zh_only`). Thích, bình luận, báo cáo, chặn. Bài bị 3 người báo cáo tự ẩn; người trong bảng `admins` ẩn, hiện lại hoặc xóa bài.
+- **Hoạt động trên bảng tin** (`js/views/feed-fun.js`): mỗi ngày một câu đố ghép chữ (Đại năng ban phước, đúng lần đầu +10 xu), một bộ từ để đặt câu (Vấn đạo, đăng câu đủ từ +5 xu), một mẩu chuyện tiên giới có nghe và câu hỏi bàn luận, và tin của app. Thêm nội dung bằng cách thêm dòng vào các mảng ở đầu file.
+- **Tặng bạn:** bảng `gifts` (`supabase/05_gifts.sql`): chỉ tặng bạn đã kết, không bị chặn, 5 món/phút, 20 món/ngày; người nhận lấy một lần khi mở app. Kho đồ nằm trong tiến độ của từng người nên máy chủ không kiểm người tặng có món đó hay không.
 - **Lớp truyền đạo:** từ Kết Đan (cảnh giới 2) trở lên được mở lớp có giờ, số chỗ và link phòng họp ngoài (Meet, Zoom). Link chỉ hiện cho thầy và người đã đặt chỗ.
 - **Tin nhắn:** nhắn riêng giữa bạn bè, hoặc giữa thầy và học viên của lớp.
 

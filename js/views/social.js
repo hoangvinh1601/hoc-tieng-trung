@@ -54,7 +54,7 @@ const PANE = {
   },
   async feed() {
     feedMore = null;
-    return `<div class="card"><label class="f">Viết bằng pinyin hoặc chữ Hán<textarea id="pTxt" rows="3" maxlength="500" placeholder="Wǒ jīntiān xuéle 十個字 (gõ ni3 hao3 sẽ thành nǐ hǎo)"></textarea></label>${toneKeys()}
+    return funHtml() + `<div class="card"><label class="f">Viết bằng pinyin hoặc chữ Hán<textarea id="pTxt" rows="3" maxlength="500" placeholder="Wǒ jīntiān xuéle 十個字 (gõ ni3 hao3 sẽ thành nǐ hǎo)"></textarea></label>${toneKeys()}
       <p class="small" id="pHint" role="status"></p><button class="btn" data-s="post">Đăng</button></div><div id="feed">${await feedHtml()}</div>`;
   },
   async class() {
@@ -160,7 +160,7 @@ const SACT = {
   async post() {
     const t = val('#pTxt').trim(), bad = t ? zhCheck(t) : 'Hãy viết gì đó.';
     if (bad) return ($('#pHint').textContent = bad);
-    await ins('posts', { body: t }); toast('Đã đăng.'); sbFill();
+    await ins('posts', { body: t }); toast('Đã đăng.'); funPosted(t); sbFill(); // funPosted: js/views/feed-fun.js
   },
   async more() { $('[data-s=more]').remove(); $('#feed').insertAdjacentHTML('beforeend', await feedHtml(feedMore)); },
   async like(id, b) {
