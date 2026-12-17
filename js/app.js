@@ -30,6 +30,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'scBtn') { st.set.sc = sc() === 's' ? 't' : 's'; save(); render(); if (R && R.list[R.i]) show(); toast(sc() === 's' ? 'Đã đổi sang chữ giản thể.' : 'Đã đổi sang chữ phồn thể.'); }
   else if (t.id === 'setBtn') settings();
   else if (t.id === 'meBtn') openStatus();
+  else if (t.id === 'langBtn') langDlg();
   else if (d.go) location.hash = d.go;
   else if ('skip0' in d) { ALL.filter(x => x.key[0] === 'z').forEach(x => st.done[x.key] = Date.now()); save(); render(); }
   else if (t.id === 'goDaily') runSet('Bài hôm nay', daily(), { daily: true, timed: true });
@@ -56,8 +57,28 @@ document.addEventListener('input', e => { if (e.target.id === 'hQ') { hskQ = e.t
 document.addEventListener('change', e => { if (e.target.id === 'bScope') bank.scope = e.target.value; });
 
 /* ---------- dialogs ---------- */
-function openDlg(html, cls = '') { $('#dlgBody').className = 'card ' + cls; $('#dlgBody').innerHTML = html + `<button class="btn alt" id="dlgClose">Đóng</button>`; $('#dlg').classList.add('on'); $('#dlgClose').onclick = closeDlg; $('#dlgClose').focus(); }
-function closeDlg() { $('#dlg').classList.remove('on'); if (!R && OB == null) render(); }
+let dlgBack = null; // where the page was before a pop-up opened, so closing returns there
+function openDlg(html, cls = '') {
+  if (!$('#dlg').classList.contains('on')) dlgBack = { y: scrollY, el: document.activeElement };
+  $('#dlgBody').className = 'card ' + cls;
+  $('#dlgBody').innerHTML = `<button class="dlgx" id="dlgX" aria-label="Đóng">×</button>${html}<button class="btn alt" id="dlgClose">Đóng</button>`;
+  $('#dlg').classList.add('on');
+  $('#dlgClose').onclick = closeDlg; $('#dlgX').onclick = () => ($('#dlgClose') ? $('#dlgClose').click() : closeDlg());
+  $('#dlgX').focus({ preventScroll: true }); $('#dlgBody').scrollTop = 0;
+}
+function closeDlg() {
+  $('#dlg').classList.remove('on');
+  if (!R && OB == null) render();
+  const b = dlgBack; dlgBack = null;
+  if (b) { scrollTo(0, b.y); if (b.el && b.el.isConnected) b.el.focus({ preventScroll: true }); }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#dlg').classList.contains('on') && $('#dlgClose')) $('#dlgClose').click(); });
+$('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg' && $('#dlgClose')) $('#dlgClose').click(); });
+function langDlg() {
+  openDlg(`<h3>Bạn muốn học tiếng gì?</h3><div class="langs">${[['zh', '中', 'Tiếng Trung', './'], ['en', 'En', 'Tiếng Anh', 'en.html']].map(([k, b, n, u]) => LANG.id === k
+    ? `<span class="btn alt wide" aria-current="true"><b>${b}</b> ${n} · đang học</span>` : `<a class="btn wide" href="${u}"><b>${b}</b> Chuyển sang ${n}</a>`).join('')}</div>
+    <p class="small mute">Mỗi tiếng có tiến độ riêng, đổi qua lại không mất bài đã học. Tài khoản và ${ghName()} hiện chỉ có ở tiếng Trung; tiếng Anh lưu trên máy này.</p>`);
+}
 $('#dlg').onclick = e => { if (e.target.id === 'dlg') closeDlg(); };
 function wordDlg(w) {
   const cs = [...txt(w)].filter(isHan);
@@ -82,9 +103,10 @@ function settings() {
    <label class="f">Mục tiêu mỗi ngày<select id="sG">${[1, 2, 3].map(n => `<option value="${n}" ${st.set.goal === n ? 'selected' : ''}>${n} bài (khoảng ${n * 5} phút)</option>`).join('')}</select></label>
    ${LANG.ime ? `<label class="f" style="grid-auto-flow:column;justify-content:start;align-items:center;gap:8px"><input type="checkbox" id="sP" ${st.set.py ? 'checked' : ''} style="width:22px;height:22px"> Hiện pinyin trên chữ Hán</label>` : ''}
    <label class="f">Giọng đọc<select id="sV">${LANG.voices.map(([v, n]) => `<option value="${v}" ${st.set.voice === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+   <label class="f">Giọng đọc cụ thể<select id="sVn"><option value="">Tự chọn giọng rõ nhất</option>${voices().map(v => `<option value="${v.name.replace(/["<>&]/g, "")}" ${st.set.vname === v.name ? 'selected' : ''}>${v.name.replace(/[<>&]/g, "")} · ${region(v)}${VQ(v) >= 3 ? ' (rõ)' : ''}</option>`).join('')}</select></label>
    <label class="f">Tốc độ đọc: <span id="sRv">${st.set.rate}</span><input type="range" id="sR" min="0.6" max="1.2" step="0.05" value="${st.set.rate}"></label>
    <button class="btn alt" data-say="${LANG.sample}">${ICON.play}Nghe thử</button>
-   <p class="small mute">${hasZh ? `Máy có ${hasZh} giọng ${LANG.name.toLowerCase()}.` : `Trình duyệt chưa báo có giọng ${LANG.name.toLowerCase()}. Nếu không nghe được, hãy cài giọng này trong cài đặt máy (iPhone: Trợ năng → Nội dung được đọc → Giọng nói; Android: Chuyển văn bản thành giọng nói).`}</p>
+   <p class="small mute">${hasZh ? `Máy có ${hasZh} giọng ${LANG.name.toLowerCase()}. Muốn giọng rõ như từ điển: iPhone vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → ${LANG.id === 'zh' ? 'Tiếng Trung → Mei-Jia (Đài Loan) hoặc Tingting (Đại lục)' : 'Tiếng Anh → Samantha hoặc Daniel'}, tải bản Nâng cao hoặc Cao cấp, rồi chọn ở ô Giọng đọc cụ thể.` : `Trình duyệt chưa báo có giọng ${LANG.name.toLowerCase()}. Nếu không nghe được, hãy cài giọng này trong cài đặt máy (iPhone: Trợ năng → Nội dung được đọc → Giọng nói; Android: Chuyển văn bản thành giọng nói).`}</p>
    <button class="btn alt" id="sOb">Xem lại phần giới thiệu</button>
    `);
   if (typeof sbSettings === 'function') sbSettings(); // account + reported posts: js/views/social.js
@@ -92,7 +114,8 @@ function settings() {
   $('#sG').onchange = e => { st.set.goal = +e.target.value; save(); };
   $('#sL').onchange = e => { location.href = e.target.value; };
   if ($('#sP')) $('#sP').onchange = e => { st.set.py = e.target.checked; save(); render(); };
-  $('#sV').onchange = e => { st.set.voice = e.target.value; save(); };
+  $('#sV').onchange = e => { st.set.voice = e.target.value; st.set.vname = ''; $('#sVn').value = ''; save(); };
+  $('#sVn').onchange = e => { st.set.vname = e.target.value; save(); say(LANG.sample); };
   $('#sR').oninput = e => { st.set.rate = +e.target.value; $('#sRv').textContent = st.set.rate; save(); };
   $('#sOb').onclick = () => { closeDlg(); onboard(0); };
 }

@@ -39,3 +39,6 @@ ruby{ruby-position:over}rt{font-family:"Be Vietnam Pro",sans-serif;font-size:.42
 .t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t5{color:var(--t5)}
 .play{width:44px;display:inline-grid;place-items:center;background:var(--pri-soft);color:var(--pri);border-radius:50%;flex:none}
 .play.sm{width:38px;min-height:38px}
+button.brand{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:800;font-size:17px;cursor:pointer;text-align:left}
+.brand .caret{font-style:normal;font-size:12px;color:var(--mute);margin-left:-4px}
+.langs{display:grid;gap:8px}.langs b{font-family:var(--zh);margin-right:6px}

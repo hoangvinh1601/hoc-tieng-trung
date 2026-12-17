@@ -1,11 +1,21 @@
 'use strict';
 /* ---------- audio ---------- */
 let tts = null, dict = null;
-const voices = () => ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(v => LANG.voice.test(v.lang));
+// voices for this language, best first: downloaded "Enhanced/Premium" and online neural voices, then known clear ones.
+// Cantonese (zh-HK, yue) is left out because the app teaches Mandarin.
+const VQ = v => (/premium|enhanced|natural|neural|nâng cao|cao cấp/i.test(v.name) ? 6 : 0) + (/google|online/i.test(v.name) ? 4 : 0)
+  + (/mei-?jia|ting-?ting|li-?li|yu-?shu|hsiao|xiao|yun|samantha|daniel|serena|karen|ava|zoe/i.test(v.name) ? 3 : 0)
+  - (/compact|eloquence|grand|rocko|shelley|flo\b|reed|sandy|bad news|bells|bubbles|whisper|zarvox|trinoids|organ|jester|cellos|albert|boing|superstar|wobble/i.test(v.name) ? 8 : 0);
+const voices = () => ('speechSynthesis' in window ? speechSynthesis.getVoices() : [])
+  .filter(v => LANG.voice.test(v.lang) && !/zh[-_]HK|yue/i.test(v.lang)).sort((a, b) => VQ(b) - VQ(a));
+const region = v => v.lang.replace('_', '-');
+function pickVoice() {
+  const vs = voices(), want = st.set.voice;
+  return vs.find(v => v.name === st.set.vname) || vs.find(v => region(v) === want) || vs.find(v => (/TW|Hant/i.test(v.lang)) === (want === 'zh-TW')) || vs[0];
+}
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 function say(text) {
-  const want = st.set.voice, vs = voices();
-  const v = vs.find(v => v.lang.replace('_', '-') === want) || vs.find(v => (/TW|HK|Hant/i.test(v.lang)) === (want === 'zh-TW')) || vs[0];
+  const want = st.set.voice, v = pickVoice();
   if (v || !tts) {
     if (!('speechSynthesis' in window)) return toast('Trình duyệt này không phát được âm thanh.');
     speechSynthesis.cancel();

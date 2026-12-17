@@ -83,7 +83,7 @@ function askMove() {
     openDlg(`<h3>Đưa tiến độ vào tài khoản?</h3><p>Máy này đang có ${lessonsDone()} bài đã học và ${Object.keys(st.wd).length} từ đã gặp.</p>
      <p class="small mute">Chọn "Đưa vào" để tiến độ này đi theo tài khoản. Chọn "Bắt đầu mới" thì tài khoản bắt đầu từ đầu, còn tiến độ cũ vẫn giữ trên máy và quay lại khi bạn đăng xuất.</p>
      <div class="row"><button class="btn" id="mvYes">Đưa vào</button><button class="btn alt" id="mvNo">Bắt đầu mới</button></div>`);
-    $('#dlgClose').remove();
+    $('#dlgClose').remove(); $('#dlgX').remove();
     $('#mvYes').onclick = () => { $('#dlg').classList.remove('on'); ok(true); };
     $('#mvNo').onclick = () => { $('#dlg').classList.remove('on'); ok(false); };
   });
