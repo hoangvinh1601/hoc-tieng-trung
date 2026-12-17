@@ -135,7 +135,7 @@ const SACT = {
   auth: id => { sbAuthUp = id === 'up'; gateOn() ? sbGate() : render(); },
   async signin() { await signIn(val('#aMail').trim(), val('#aPw')); toast('Đã đăng nhập.'); gateOn() ? gateDone() : render(); },
   async signup() {
-    const n = val('#aName').trim(); if (n.length < 2) return toast('Tên cần ít nhất 2 ký tự.');
+    const n = val('#aName').trim(); if (n.length < 2) return void ($('#aMsg').textContent = 'Tên cần ít nhất 2 ký tự.');
     if (await signUp(n, val('#aMail').trim(), val('#aPw'))) { toast('Đã tạo tài khoản.'); gateOn() ? gateDone() : render(); }
     else $('#aMsg').textContent = 'Đã gửi thư xác nhận. Mở email, bấm link trong thư, app sẽ tự đăng nhập.';
   },
