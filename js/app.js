@@ -13,6 +13,7 @@ function render() {
   document.documentElement.classList.toggle('sc', sc() === 's');
   $('#stk').innerHTML = `${ICON.flame}${streak()}`;
   if (LANG.scripts) $('#scBtn').innerHTML = sc() === 's' ? '<span class="zh">简</span><span class="lbl">Giản thể</span>' : '<span class="zh">繁</span><span class="lbl">Phồn thể</span>';
+  const gh = $('#tabs [data-tab=ban] span'); if (gh) gh.textContent = ghName();
   $('#coin').innerHTML = `${COIN}${coin()}`; $('#meBtn').innerHTML = avatar();
   if (LANG.scripts) $('#scBtn').setAttribute('aria-label', `Kiểu chữ: ${sc() === 's' ? 'giản thể' : 'phồn thể'}. Bấm để đổi.`);
   $('#' + h).innerHTML = V[h]();

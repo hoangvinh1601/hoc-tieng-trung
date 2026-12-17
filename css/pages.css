@@ -125,3 +125,5 @@ details.card summary{cursor:pointer;font-weight:800}
 .loot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center;margin-top:12px}
 .boxbuy{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px}
 .boxart .coin{width:64px;height:64px;margin:auto}
+.mixl { display: grid; gap: 6px; max-height: 260px; overflow: auto; margin: 8px 0; }
+.mixl label { display: flex; gap: 8px; align-items: center; }

@@ -6,7 +6,7 @@ function runSet(title, list, opt = {}) {
   list = list.filter(Boolean);
   if (!list.length) return toast('Chưa có bài phù hợp.');
   OB = null; $('#dlg').classList.remove('on'); // a run never sits under a dialog
-  R = { title, list, i: 0, ok: 0, n: list.filter(e => e.type !== 'teach').length, bad: [], timed: !!opt.timed, daily: opt.daily, les: opt.les, hp: opt.boss ? 3 : null, onDone: opt.onDone, end: opt.end, retry: opt.retry };
+  R = { title, list, i: 0, ok: 0, n: list.filter(e => e.type !== 'teach').length, bad: [], timed: !!opt.timed, daily: opt.daily, les: opt.les, hp: opt.boss ? 3 : null, onDone: opt.onDone, end: opt.end, retry: opt.retry, multi: opt.multi, garden: opt.garden };
   openRun(); show();
 }
 function closeRun() {
@@ -52,6 +52,7 @@ function summary() {
   const n = R.n, pct = n ? Math.round(R.ok / n * 100) : 100, gain = R.les ? (R.les.boss ? 20 : 10) : 5;
   const before = st.act[today()] || 0, rb0 = realm();
   if (R.les) { const k = R.les.key; st.lc[k] = (st.lc[k] ?? (st.done[k] ? 1 : 0)) + 1; st.done[k] = Date.now(); }
+  const old = credit(pct), gb = !R.garden && pct >= 70 && n >= 5 ? gardenBonus() : 0; // credit: below; gardenBonus: js/learn/garden.js
   if (R.daily) st.days[today()] = Math.max(st.days[today()] || 0, pct);
   st.xp += gain; st.act[today()] = before + 1;
   if (R.onDone) R.onDone(pct);
@@ -63,13 +64,27 @@ function summary() {
   const bad = R.bad.filter(e => !e.passage && (e.w || e.wid || e.s));
   const x = R.les, u = x && x.u, unitDone = x && x.boss, realmUp = unitDone && u === u.lv.units[u.lv.units.length - 1];
   const tale = unitDone ? `<div class="story" style="margin-top:12px">${av(u.s.npc)}<p class="tale">${u.s.out}</p></div>` : '';
-  $('#rBody').innerHTML = `<div class="center"><div class="done-art${realmUp ? ' up' : ''}">${realmUp ? ICON.flame : unitDone ? ICON.flag : ICON.star}</div><h2>${realmUp ? tx('realmUp') : unitDone ? tx('passed')(u.s.ai) : x ? 'Hoàn thành bài!' : R.end ? R.end(pct) : `${R.title}: xong!`}</h2>${hitGoal ? `<p><b>${tx('hitGoal')}</b></p>` : ''}${cgUp}</div>${tale}
+  $('#rBody').innerHTML = `<div class="center"><div class="done-art${realmUp ? ' up' : ''}">${realmUp ? ICON.flame : unitDone ? ICON.flag : ICON.star}</div><h2>${realmUp ? tx('realmUp') : unitDone ? tx('passed')(u.s.ai) : x ? 'Hoàn thành bài!' : R.end ? R.end(pct) : `${R.title}: xong!`}</h2>${hitGoal ? `<p><b>${tx('hitGoal')}</b></p>` : ''}${cgUp}${old.length ? `<p class="small">Ôn lại bài cũ, mỗi bài được tính thêm 1 lần học: ${old.map(k => `<b>${BYKEY[k].u.name} · ${BYKEY[k].name}</b>`).join(', ')}.</p>` : ''}${gb ? `<p class="small">${GD.pet.name} và ${GD.tree.name.toLowerCase()} được thêm linh lực nhờ bài này.</p>` : ''}</div>${tale}
     <div class="stats"><div class="stat"><b>+${gain}</b>${tx('pts')}</div>${n ? `<div class="stat"><b>${pct}%</b>đúng ${R.ok}/${n} câu</div>` : ''}<div class="stat"><b>${streak()}</b>ngày liên tiếp</div></div>${lt}
     ${bad.length ? `<h3>Từ sẽ được nhắc ôn sớm</h3>${bad.map(e => { const w = e.w || W[e.wid] || e.s; return `<div class="wl"><span class="zh">${rb(w)}</span><span style="flex:1">${w.v}</span>${playBtn(w.t, 'play sm')}</div>`; }).join('')}` : ''}`;
   foot((R.bad.length && !R.les ? `<button class="btn alt" id="again">Làm lại phần sai</button>` : '') + `<button class="btn" id="fin">Tiếp tục</button>`);
   $('#fin').onclick = closeRun;
   setTimeout(checkAch, 600);
   if ($('#again')) $('#again').onclick = () => runSet('Làm lại phần sai', R.bad.map(e => Object.assign({}, e, { done: false })), { timed: R.timed });
+}
+// Lessons whose words or sentences were answered right here count as one more completion:
+// all picked lessons of a mixed set (60%+), and any other learned lesson with 2+ right answers, once a day each.
+function credit(pct) {
+  if (pct < 60) return [];
+  const hit = {}, own = R.les && R.les.key, mk = (R.multi || []).map(x => x.key);
+  R.list.filter(e => e.done && e.type !== 'teach' && !R.bad.includes(e)).forEach(e => {
+    const w = e.w || W[e.wid], s = e.sent || e.s;
+    [w && WKEY[w.id], s && s.l && `${s.l}s`].forEach(k => { if (k) hit[k] = (hit[k] || 0) + 1; });
+  });
+  const lr = st.lr || (st.lr = {});
+  const ks = [...new Set([...mk, ...Object.keys(hit).filter(k => hit[k] >= 2 && lr[k] !== today())])].filter(k => k !== own && st.done[k] && BYKEY[k]);
+  ks.forEach(k => { st.lc[k] = (st.lc[k] || 1) + 1; lr[k] = today(); });
+  return ks;
 }
 function failed() {
   const x = R.les, retry = x ? () => runLesson(x) : R.retry; $('#rProg').style.width = '100%';

@@ -1,6 +1,7 @@
 'use strict';
 /* ---------- views ---------- */
 const TABS = [['hoc', 'Hành trình', 'path'], ['luyen', 'Luyện tập', 'dumb'], ['on', 'Ôn tập', 'rev'], ['so-tay', 'Sổ tay', 'book'], ['ban', 'Giang hồ', 'users']];
+const ghName = () => st.set.mode === 'vd' ? 'Đồng hành' : 'Giang hồ'; // the social tab's name follows the story mode
 $('#tabs').innerHTML = TABS.map(([id, n, ic]) => `<a href="#${id}" data-tab="${id}">${ICON[ic]}<span>${n}</span></a>`).join('');
 const OFF = [0, 52, 0, -52];
 // first running campaign from js/config.js that the learner has not hidden

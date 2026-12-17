@@ -33,6 +33,7 @@ function mkUnit(l) {
 }
 
 /* ---------- path: levels → units → lessons ---------- */
+const WKEY = {}; // word id → key of the lesson that teaches it (a later lesson re-testing it counts for that one too)
 const chunk = a => { const k = Math.ceil(a.length / 7), n = Math.ceil(a.length / k); return Array.from({ length: k }, (_, i) => a.slice(i * n, i * n + n)); };
 const LEVELS = [{ name: 'Cấp 0 · Nhập môn', units: LANG.l0 || [
   { id: 'zt', name: 'Thanh điệu', goal: 'Nghe và nhận ra 4 thanh.', ls: [['tones', '4 thanh điệu'], ['ear', 'Nghe phân biệt thanh'], ['sandhi', 'Biến điệu']] },
@@ -40,7 +41,7 @@ const LEVELS = [{ name: 'Cấp 0 · Nhập môn', units: LANG.l0 || [
   { id: 'zs', name: 'Nét chữ Hán', goal: 'Viết đúng thứ tự nét, hiểu bộ thủ.', ls: [['str', '8 nét cơ bản'], ['rule', 'Thứ tự nét'], ['rad', 'Bộ thủ']] },
 ].map(u => Object.assign(u, { ls: u.ls.map(([k, name]) => ({ key: 'z' + k, name, make: L0[k] })) })) }];
 (LANG.levels || [[1, 'Cấp 1 · Giao tiếp cơ bản'], [2, 'Cấp 2 · Cuộc sống hằng ngày'], [3, 'Cấp 3 · Gia đình, mua sắm, cuối tuần']]).forEach(([lv, name]) => LEVELS.push({ name, units: Z.lessons.filter(l => l.lv === lv).map(l => ({ id: l.id, name: l.name, goal: l.goal, ls: [
-  ...chunk(l.words).map((ws, i, a) => ({ key: `${l.id}w${i}`, name: a.length > 1 ? `Từ mới ${i + 1}` : 'Từ mới', make: () => mkWords(ws.map(id => W[id])) })),
+  ...chunk(l.words).map((ws, i, a) => (ws.forEach(id => { WKEY[id] = WKEY[id] || `${l.id}w${i}`; }), { key: `${l.id}w${i}`, name: a.length > 1 ? `Từ mới ${i + 1}` : 'Từ mới', make: () => mkWords(ws.map(id => W[id])) })),
   { key: `${l.id}s`, name: 'Mẫu câu và ngữ pháp', make: () => mkSents(l) },
   { key: `${l.id}r`, get name() { return tx('boss'); }, make: () => mkUnit(l) }] })) }));
 let uNo = 0;
@@ -52,12 +53,27 @@ const ALL = LEVELS.flatMap(lv => lv.units.flatMap(u => {
 const BYKEY = Object.fromEntries(ALL.map(x => [x.key, x]));
 const firstOpen = () => ALL.find(x => !st.done[x.key]);
 const isOpen = x => { const f = firstOpen(); return !f || !!st.done[x.key] || ALL.indexOf(x) <= ALL.indexOf(f); };
-function runLesson(x) {
+function runLesson(x, full) {
   if (!isOpen(x)) return toast('Học xong bài trước để mở bài này.');
   rnd = Math.random;
+  const n = st.lc[x.key] ?? (st.done[x.key] ? 1 : 0);
+  if (n && !full) return runSet(`${x.name} · ôn lần ${n + 1}`, [T.card(`Ôn lần ${n + 1}`, `<p class="txt">Lần này ngắn hơn: chỉ hỏi lại từ và câu của bài, ưu tiên chỗ bạn hay sai, dạng câu hỏi đổi theo mỗi lần ôn.</p><button class="btn alt sm" data-full="${x.key}">Học lại đầy đủ từ đầu</button>`), ...reSet([x], n)], { les: x, boss: x.boss });
   const s = x.u.s, pre = [];
   if (x === x.u.ls[0]) pre.push(T.story(s.npc, s.intro, s.say));
   if (x.boss) pre.push(T.story(s.npc, s.boss, null, tx('boss')));
   runSet(x.name, [...pre, ...x.make()], { les: x, boss: x.boss });
 }
+// short, varied set from lessons already learned: weak words first, question type rotates with n
+function reSet(xs, n = 0, per = 8) {
+  const qs = xs.flatMap(x => x.make()).filter(e => e.type !== 'teach');
+  const bad = w => { const r = st.wd[w.id] || {}; return (r.w | 0) * 2 - (r.r | 0) - wLv(w.id) * 2 + rnd(); };
+  const ws = uniq(qs.map(e => e.w || W[e.wid]).filter(w => w && w.id)).sort((a, b) => bad(b) - bad(a));
+  const ss = [...new Set(qs.map(e => e.sent || e.s).filter(s => s && s.t && s.v))];
+  const k = n % QZ.length, kinds = [...QZ.slice(k), ...QZ.slice(0, k)];
+  let out = ws.slice(0, Math.max(4, per - 2)).map((w, i) => quiz(w, kinds[i % kinds.length]))
+    .concat(shuffle(ss).slice(0, 2).map((s, i) => (i + n) % 2 ? G.blank(s) : orderable(s) ? G.order(s) : G.sentMeaning(s)));
+  if (out.length < 3) out = qs; // Level 0 lessons have no words: reuse their own drills
+  return shuffle(out).slice(0, per);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-full]'); if (b) runLesson(BYKEY[b.dataset.full], true); });
 applyMode();

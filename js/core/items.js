@@ -42,6 +42,7 @@ function loot(kind, pct) {
 // Friend gifts: the social code sets GIFT.send(itemId) → Promise<boolean> and calls giveItem when a gift arrives.
 const GIFT = { send: null };
 function giveItem(id, from) {
+  if (id === 'fl') { st.flw = (st.flw | 0) + 1; save(); toast(`${from || 'Một người bạn'} tặng bạn một đóa hoa.`); return true; } // flowers: a count, not an item
   if (!IT[id]) return false;
   addItem(id); save(); toast(`${from || 'Một người bạn'} tặng bạn ${IT[id].name}.`);
   return true;

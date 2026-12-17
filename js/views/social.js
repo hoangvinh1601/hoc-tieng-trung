@@ -5,7 +5,8 @@ const SBT = [['friends', 'Bạn bè'], ['feed', 'Bảng tin'], ['class', 'Lớp 
 const TEACH_AT = 2; // realm index needed to open a class (server checks the same)
 const realmName = (i, m) => { const c = (MODES[m] || TH()).cg; return c ? c.realms[Math.min(i | 0, c.realms.length - 1)] : ''; };
 const when = t => new Date(t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
-const who = p => `<b>${escH(p.name)}</b> <span class="small mute">${escH(realmName(p.realm, p.mode))}</span>`;
+// ranks always show in the viewer's own world (tu tiên realms or vấn đạo job titles); tap = small profile with actions
+const who = (p, id) => `${id && id !== myId() ? `<button class="linkbtn" data-s="prof" data-id="${escH(id)}">${escH(p.name)}</button>` : `<b>${escH(p.name)}</b>`} <span class="small mute">${escH(realmName(p.realm))}</span>`;
 const sbtn = (act, label, id = '', cls = 'alt') => `<button class="btn ${cls} sm" data-s="${act}" data-id="${escH(id)}">${label}</button>`;
 
 // what each sub-tab holds, shown above the sign-in form while signed out
@@ -46,10 +47,10 @@ const PANE = {
     const isPal = new Set(pals.map(p => p.id));
     return `<div class="card"><h3>Thêm bạn</h3><p class="small mute">Mã kết bạn của bạn: <b class="code">${escH(SB.me && SB.me.code)}</b>. Gửi mã này cho bạn bè, hoặc nhập mã của họ.</p>
       <div class="row"><input id="fCode" maxlength="6" placeholder="Mã 6 ký tự" style="max-width:10em;text-transform:uppercase">${sbtn('addf', 'Gửi lời mời', '', '')}</div></div>
-     ${inc.length ? `<div class="card"><h3>Lời mời kết bạn</h3>${inc.map(f => `<div class="sbrow">${who(other(f))}<span class="row">${sbtn('acc', 'Đồng ý', f.a, '')}${sbtn('unf', 'Từ chối', f.a)}</span></div>`).join('')}</div>` : ''}
+     ${inc.length ? `<div class="card"><h3>Lời mời kết bạn</h3>${inc.map(f => `<div class="sbrow">${who(other(f), f.a)}<span class="row">${sbtn('acc', 'Đồng ý', f.a, '')}${sbtn('unf', 'Từ chối', f.a)}</span></div>`).join('')}</div>` : ''}
      ${out.length ? `<p class="small mute">Đang chờ: ${out.map(f => `${escH(other(f).name)} ${sbtn('unf', 'Hủy', f.b)}`).join(' ')}</p>` : ''}
      <div class="card"><h3>Bảng thi đua</h3><div class="subnav"><button data-s="rank" data-id="friends" aria-pressed="${sbRank === 'friends'}">Bạn bè</button><button data-s="rank" data-id="all" aria-pressed="${sbRank === 'all'}">Tất cả</button></div>
-      <ol class="board">${board.map(p => `<li class="${p.id === me ? 'me' : ''}"><div>${who(p)}<div class="small mute">${p.lessons} bài · ${p.words} từ · ${ICON.flame}${p.streak} ngày</div></div>
+      <ol class="board">${board.map(p => `<li class="${p.id === me ? 'me' : ''}"><div>${who(p, p.id)}<div class="small mute">${p.lessons} bài · ${p.words} từ · ${ICON.flame}${p.streak} ngày</div></div>
        ${isPal.has(p.id) ? `<span class="row">${sbtn('nudge', 'Rủ học', p.id)}${sbtn('chat', 'Nhắn', p.id)}${sbtn('unf', 'Bỏ bạn', p.id)}</span>` : ''}</li>`).join('')}</ol>
       ${sbRank === 'friends' && !pals.length ? '<p class="small mute">Chưa có bạn nào. Gửi mã của bạn để bắt đầu thi đua.</p>' : ''}</div>`;
   },
@@ -89,7 +90,7 @@ const PANE = {
 function sbSettings() { const c = $('#dlgClose'); if (!c || $('#sbSet')) return; c.insertAdjacentHTML('beforebegin', '<div id="sbSet" class="sbset"></div>'); sbSetFill(); }
 async function sbSetFill() {
   const el = $('#sbSet'); if (!el) return;
-  if (!myId()) return void (el.innerHTML = '<h3>Tài khoản</h3><p class="small mute">Chưa đăng nhập. Vào mục Giang hồ để đăng nhập hoặc tạo tài khoản.</p>');
+  if (!myId()) return void (el.innerHTML = `<h3>Tài khoản</h3><p class="small mute">Chưa đăng nhập. Vào mục ${ghName()} để đăng nhập hoặc tạo tài khoản.</p>`);
   try { el.innerHTML = await acctHtml(); } catch (e) { el.innerHTML = `<p class="small">${escH(errMsg(e))}</p>`; }
 }
 async function acctHtml() {
@@ -116,7 +117,7 @@ async function feedHtml(before) {
 }
 function postHtml(p) {
   const mine = p.user_id === myId();
-  return `<article class="card post" id="p${p.id}"><div class="small">${who(p)} · <span class="mute">${when(p.created_at)}</span>${p.hidden ? ' · <span class="bad">đang ẩn</span>' : ''}</div>
+  return `<article class="card post" id="p${p.id}"><div class="small">${who(p, p.user_id)} · <span class="mute">${when(p.created_at)}</span>${p.hidden ? ' · <span class="bad">đang ẩn</span>' : ''}</div>
     <p class="zh pbody">${escH(p.body)}</p><div class="row">
     <button class="btn alt sm" data-s="like" data-id="${p.id}" aria-pressed="${p.liked}">${ICON.heart}${p.likes}</button>
     ${!p.parent ? sbtn('cmts', `Bình luận (${p.comments})`, p.id) : ''}
@@ -138,6 +139,16 @@ async function loadMsgs() {
   if (ms.some(m => m.from_id === o && !m.read_at)) patch(`messages?to_id=eq.${me}&from_id=eq.${o}&read_at=is.null`, { read_at: new Date().toISOString() }).catch(() => {});
 }
 
+async function openProf(id) {
+  const me = myId(), [[p], fr] = await Promise.all([rest(`profiles?id=eq.${id}&select=id,name,realm,lessons,words,streak`), rest(`friends?or=(and(a.eq.${me},b.eq.${id}),and(a.eq.${id},b.eq.${me}))&select=a,b,status`)]);
+  if (!p) return toast('Không tìm thấy người này.');
+  const f = fr[0], pal = f && f.status === 'accepted', gifts = ITEMS.filter(i => i.gift && inv()[i.id]);
+  const acts = pal ? `${sbtn('flower', `Tặng hoa (${FLOWER} xu)`, id, '')}${gifts.length ? sbtn('giftto', 'Tặng quà', id) : ''}${sbtn('nudge', 'Rủ học', id)}${sbtn('chat', 'Nhắn', id)}`
+    : !f ? sbtn('addid', 'Kết bạn', id, '') : f.a === me ? '<span class="small mute">Đã gửi lời mời kết bạn, đang chờ.</span>' : sbtn('acc', 'Đồng ý kết bạn', id, '');
+  openDlg(`<h3>${escH(p.name)}</h3><p class="small mute">${escH(realmName(p.realm))} · ${p.lessons | 0} bài · ${p.words | 0} từ · ${p.streak | 0} ngày liên tiếp</p>
+    <div class="row">${acts}</div>${pal ? '' : '<p class="small mute">Tặng hoa, tặng quà và rủ học dùng được khi hai người là bạn bè.</p>'}<div id="profGift"></div>`);
+}
+const FLOWER = 5; // coins for one flower; the server counts it like any gift (5 gifts per 20 minutes at most)
 const val = s => ($(s) || {}).value || '';
 const SACT = {
   tab: id => { sbTab = id; render(); },
@@ -157,9 +168,22 @@ const SACT = {
     if (p.id === myId()) return toast('Đây là mã của bạn.');
     await ins('friends', { b: p.id }); toast(`Đã gửi lời mời tới ${p.name}.`); sbFill();
   },
-  async acc(id) { await patch(`friends?a=eq.${id}&b=eq.${myId()}`, { status: 'accepted' }); toast('Đã thành bạn bè.'); sbFill(); },
+  async acc(id) { await patch(`friends?a=eq.${id}&b=eq.${myId()}`, { status: 'accepted' }); toast('Đã thành bạn bè.'); $('#dlg').classList.contains('on') && $('#profGift') ? openProf(id) : sbFill(); },
   async unf(id) { const me = myId(); await del(`friends?or=(and(a.eq.${me},b.eq.${id}),and(a.eq.${id},b.eq.${me}))`); sbFill(); },
   rank: id => { sbRank = id; sbFill(); },
+  prof: id => openProf(id),
+  async addid(id) { await ins('friends', { b: id }); toast('Đã gửi lời mời kết bạn.'); openProf(id); },
+  async flower(id) {
+    if (coin() < FLOWER) return toast(`Cần ${FLOWER} xu, bạn đang có ${coin()} xu.`);
+    await ins('gifts', { from_id: myId(), to_id: id, item: 'fl' }); st.coin -= FLOWER; save(); refreshMe(); toast('Đã tặng một đóa hoa.');
+  },
+  giftto: id => { $('#profGift').innerHTML = `<p class="small">Chọn món trong túi để tặng (bạn sẽ mất món này):</p><div class="row">${ITEMS.filter(i => i.gift && inv()[i.id]).map(i => `<button class="btn alt sm" data-s="give" data-id="${id}|${i.id}">${escH(i.name)}</button>`).join('')}</div>`; },
+  async give(v) {
+    const [id, it] = v.split('|'); if (!inv()[it]) return;
+    await ins('gifts', { from_id: myId(), to_id: id, item: it });
+    if (!--inv()[it]) { delete inv()[it]; if (eq()[IT[it].slot] === it) delete eq()[IT[it].slot]; }
+    save(); refreshMe(); toast(`Đã tặng ${IT[it].name}.`); $('#profGift').innerHTML = '';
+  },
   async nudge(id) { await ins('nudges', { to_id: id }).catch(e => { throw /duplicate|unique/.test(e.message) ? new Error('Hôm nay bạn đã rủ người này rồi.') : e; }); toast('Đã rủ bạn vào học.'); },
   chat: id => openChat(id),
   async send(id) {

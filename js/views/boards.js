@@ -48,7 +48,7 @@ PANE.board = async () => {
   const madOpt = bdKey === 'mad' ? `<label class="small"><input type="checkbox" id="bdMad"${SB.me && SB.me.show_mad ? ' checked' : ''}> Cho mọi người thấy tâm ma của tôi trên bảng này</label>` : '';
   return `<div class="card"><h3>Bảng vàng</h3><p class="small mute">Mỗi tuần, ai đứng top 3 một bảng được nhận thưởng một lần: hạng 1 được ${PRIZE[1]} xu và uy hiệu ${IT.tb.name}, hạng 2 được ${PRIZE[2]} xu, hạng 3 được ${PRIZE[3]} xu.</p>${nav}</div>
    <div class="card"><h3>${b[1]}</h3><p class="small mute">${b[4]}</p>${SB.me && SB.me.test ? '<p class="small">Tài khoản thử không có tên trên bảng và không nhận thưởng.</p>' : ''}${realmSel}${madOpt}
-    ${rows.length ? `<ol class="board">${rows.map((p, i) => `<li class="${p.id === me ? 'me' : ''}${i < 3 ? ' top' + (i + 1) : ''}"><div>${who(p)}<div class="small mute">${p[b[2]]} ${b[3]}</div></div></li>`).join('')}</ol>` : '<p class="small mute">Chưa có ai trên bảng này.</p>'}
+    ${rows.length ? `<ol class="board">${rows.map((p, i) => `<li class="${p.id === me ? 'me' : ''}${i < 3 ? ' top' + (i + 1) : ''}"><div>${who(p, p.id)}<div class="small mute">${p[b[2]]} ${b[3]}</div></div></li>`).join('')}</ol>` : '<p class="small mute">Chưa có ai trên bảng này.</p>'}
     <p class="small">${mine ? `Bạn đang đứng hạng ${mine}.` : 'Bạn chưa vào top 20 của bảng này.'}${got ? ` Tuần này bạn đã nhận thưởng hạng ${got.rank}.` : ''}</p>
     ${canClaim ? sbtn('claim', `Nhận thưởng hạng ${mine}`, String(mine), '') : ''}</div>`;
 };

@@ -1,7 +1,7 @@
 'use strict';
-/* ---------- pet and tree: one animal word / one plant word a day ----------
-   st.pet / st.tree = { fed: {wordId: day} }. Growth = sum over fed words of (1 + that word's mastery level),
-   so reviewing those words makes the pet or tree grow faster. Words join review like any other word. */
+/* ---------- pet and tree: three animal words / three plant words a day ----------
+   st.pet / st.tree = { fed: {wordId: day}, bx: bonus, bd: {day: n} }. Growth = sum over fed words of (1 + that word's mastery level)
+   + bonus from finished tests, exams, reviews and practice (70%+, up to 3 a day). Words join review like any other word. */
 const GW = (pre, rows) => rows.map(([t, s, p, v, hv], i) => {
   const old = Z.words.find(w => w.t === t); if (old) return old; // share mastery with a lesson word
   const w = { id: pre + i, t, s, p, v, hv, y: LANG.ime ? p.split(' ') : undefined }; W[w.id] = w; ALLW.push(w); return w;
@@ -30,11 +30,19 @@ const GD = {
 };
 const gd = k => st[k] || (st[k] = { fed: {} });
 function grow(k) {
-  const fed = Object.keys(gd(k).fed), pts = fed.reduce((a, id) => a + 1 + wLv(id), 0);
+  const fed = Object.keys(gd(k).fed), pts = fed.reduce((a, id) => a + 1 + wLv(id), 0) + (gd(k).bx | 0);
   const s = GROW_AT.reduce((n, t, i) => pts >= t ? i : n, 0);
   return { fed, pts, s, next: GROW_AT[s + 1], today: Object.values(gd(k).fed).includes(today()) };
 }
-const nextWord = k => GD[k].words.find(w => !gd(k).fed[w.id]);
+const FEED_N = 3;
+const nextWords = k => GD[k].words.filter(w => !gd(k).fed[w.id]).slice(0, FEED_N);
+function gardenBonus() { // a good test or practice also feeds the pet and waters the tree, 3 times a day at most
+  const d = today(), b = gd('pet').bd || (gd('pet').bd = {});
+  if ((b[d] | 0) >= 3) return 0;
+  Object.keys(b).forEach(x => x !== d && delete b[x]); b[d] = (b[d] | 0) + 1;
+  ['pet', 'tree'].forEach(k => { gd(k).bx = (gd(k).bx | 0) + 1; });
+  return 1;
+}
 
 function petSvg(s) {
   if (!s) return '<ellipse cx="50" cy="60" rx="20" ry="26" fill="#f4ead2" stroke="#c9a25e" stroke-width="2"/><path d="M36 56l6 4 6-5 6 5 6-4" fill="none" stroke="#c9a25e" stroke-width="2"/>';
@@ -53,18 +61,21 @@ function treeSvg(s) {
   return `${soil}<path d="M50 86v-${h}" stroke="#7a5a2f" stroke-width="${3 + s}"/><circle cx="50" cy="${86 - h - 4}" r="${cr}" fill="#4caf6e"/><circle cx="${50 - cr * .5}" cy="${86 - h + 2}" r="${cr * .6}" fill="#5cc17d"/><circle cx="${50 + cr * .5}" cy="${86 - h + 2}" r="${cr * .6}" fill="#5cc17d"/>${s === 4 ? dots('#f7a8c4', 7) : s === 5 ? dots('#e8503a', 7) : ''}`;
 }
 function gardenCard(k) {
-  const g = GD[k], r = grow(k), w = nextWord(k);
+  const g = GD[k], r = grow(k), ws = nextWords(k);
   const bar = r.next ? `<div class="bar"><i style="width:${(r.pts - GROW_AT[r.s]) / (r.next - GROW_AT[r.s]) * 100}%"></i></div><p class="small mute">Còn ${r.next - r.pts} điểm để lên ${g.stages[r.s + 1]}.</p>` : '<p class="small">Đã trưởng thành hoàn toàn.</p>';
   return `<div class="card gcard"><svg viewBox="0 0 100 100" aria-hidden="true">${k === 'pet' ? petSvg(r.s) : treeSvg(r.s)}</svg><div style="flex:1;min-width:0">
-    <h3>${g.name} · ${g.stages[r.s]}</h3><p class="small mute" style="margin:0">${r.fed.length}/${g.words.length} từ ${g.done}. Từ nào thuần thục hơn thì ${k === 'pet' ? 'thú' : 'cây'} lớn nhanh hơn.</p>${bar}
-    <div class="row">${r.today ? `<span class="small"><b>Hôm nay ${g.done} rồi.</b></span>` : w ? `<button class="btn" data-it="feed:${k}">${g.verb}: <span class="zh">${txt(w)}</span></button>` : ''}${r.fed.length ? `<button class="btn alt" data-it="train:${k}">Ôn từ ${k === 'pet' ? 'con vật' : 'cây cỏ'}</button>` : ''}</div></div></div>`;
+    <h3>${g.name} · ${g.stages[r.s]}</h3><p class="small mute" style="margin:0">${r.fed.length}/${g.words.length} từ ${g.done}. Mỗi lần học ${FEED_N} từ mới. Làm bài kiểm tra, thi, ôn tập hay luyện tập đạt 70% trở lên cũng giúp ${k === 'pet' ? 'thú' : 'cây'} lớn (tối đa 3 lần mỗi ngày).</p>${bar}
+    <div class="row">${r.today ? `<span class="small"><b>Hôm nay ${g.done} rồi.</b></span>` : ws.length ? `<button class="btn" data-it="feed:${k}">${g.verb}: <span class="zh">${ws.map(txt).join(' · ')}</span></button>` : ''}${r.fed.length ? `<button class="btn alt" data-it="train:${k}">Ôn từ ${k === 'pet' ? 'con vật' : 'cây cỏ'}</button>` : ''}</div></div></div>`;
 }
 function feed(k) {
-  const w = nextWord(k); if (!w || grow(k).today) return;
-  runSet(`${GD[k].verb}: ${w.v}`, [...mkWords([w]), G.meaning(w), G.listenChar(w)], { onDone: pct => {
-    if (pct < 60) return toast('Chưa đủ 60%, thử lại nhé.');
-    learn(w.id); gd(k).fed[w.id] = today(); st.coin = coin() + 2;
-  }, end: pct => pct < 60 ? 'Chưa đủ 60%, thử lại nhé' : `${GD[k].name} ${GD[k].done}: +2 xu` });
+  const ws = nextWords(k); if (!ws.length || grow(k).today) return;
+  // teach the new words, then a check mixed with words fed before; options come from the same topic
+  const old = shuffle(grow(k).fed.map(id => W[id]).filter(Boolean)).slice(0, 2);
+  const check = shuffle([...ws.flatMap((w, i) => [quiz(w, QZ[i % 3]), quiz(w, QZ[(i + 1) % 3 + 1])]), ...old.map(w => quiz(w, pick(QZ)))]);
+  runSet(`${GD[k].verb}: ${ws.map(w => w.v).join(', ')}`, [...ws.map(w => T.word(w)), ...check], { garden: 1, onDone: pct => {
+    if (pct < 70) return toast('Chưa đủ 70%, thử lại nhé.');
+    ws.forEach(w => { learn(w.id); gd(k).fed[w.id] = today(); }); st.coin = coin() + 3;
+  }, end: pct => pct < 70 ? 'Chưa đủ 70%, thử lại nhé' : `${GD[k].name} ${GD[k].done}: +3 xu` });
 }
 function trainGarden(k) {
   const ws = shuffle(grow(k).fed.map(id => W[id]).filter(Boolean)).slice(0, 8);
