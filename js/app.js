@@ -84,7 +84,7 @@ function settings() {
    <button class="btn alt" data-say="你好，我叫阿明。">${ICON.play}Nghe thử</button>
    <p class="small mute">${hasZh ? `Máy có ${hasZh} giọng tiếng Trung.` : 'Trình duyệt chưa báo có giọng tiếng Trung. Nếu không nghe được, hãy cài giọng tiếng Trung trong cài đặt máy (iPhone: Trợ năng → Nội dung được đọc → Giọng nói; Android: Chuyển văn bản thành giọng nói).'}</p>
    <button class="btn alt" id="sOb">Xem lại phần giới thiệu</button>
-   <div id="rst"><button class="btn alt" id="sReset">Xóa toàn bộ tiến độ</button></div>`);
+   `);
   if (typeof sbSettings === 'function') sbSettings(); // account + reported posts: js/views/social.js
   $('#sM').onchange = e => { st.set.mode = e.target.value; applyMode(); save(); toast(`Đã chuyển sang ${TH().name}.`); };
   $('#sG').onchange = e => { st.set.goal = +e.target.value; save(); };
@@ -92,8 +92,6 @@ function settings() {
   $('#sV').onchange = e => { st.set.voice = e.target.value; save(); };
   $('#sR').oninput = e => { st.set.rate = +e.target.value; $('#sRv').textContent = st.set.rate; save(); };
   $('#sOb').onclick = () => { closeDlg(); onboard(0); };
-  $('#sReset').onclick = () => { $('#rst').innerHTML = `<p class="small">Xóa hết bài đã học, điểm và lịch ôn? Không thể hoàn tác.</p><div class="row"><button class="btn alt" id="rNo">Giữ lại</button><button class="btn no" id="rYes">Xóa</button></div>`;
-    $('#rNo').onclick = settings; $('#rYes').onclick = () => { const s = st.set; st = fresh(); st.set = s; save(); closeDlg(); toast('Đã xóa tiến độ.'); }; };
 }
 
 render();
