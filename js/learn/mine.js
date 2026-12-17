@@ -80,17 +80,17 @@ function passageSet(r) {
   const out = [T.card('Đọc bài', passageHtml(r, r.lines.some(l => l.v)), r.lines.map(l => l.t).join(''))];
   const cloze = r.lines.filter(l => l.toks.filter(x => x.w && x.v && [...x.t].some(isHan)).length >= 2);
   sample(cloze, 4).forEach(l => { const keys = l.toks.filter(x => x.w && x.v && [...x.t].some(isHan)), k = pick(keys), ans = vw.find(w => w.t === k.w.t) || k.w;
-    out.push({ type: 'choice', kind: `Điền chỗ trống · ${r.title}`, q: 'Chọn từ còn thiếu trong câu', wid: ans.id,
+    out.push({ type: 'choice', kind: `Điền chỗ trống · ${r.title}`, gap: 1, w: ans, q: 'Chọn từ còn thiếu trong câu', wid: ans.id,
       show: `<div class="zh" style="font-size:24px;line-height:2">${l.toks.map(x => x === k ? '<span class="gap">＿＿</span>' : rb(x)).join('')}</div>`,
-      opts: shuffle([ans, ...others(ans, pool.filter(x => !x.t.includes(ans.t) && !ans.t.includes(x.t)), 't')]).map(x => ({ h: `<span class="zh">${txt(x)}</span>`, ok: x.t === ans.t })), ans: () => `<span class="zh">${rb(l)}</span> ${ans.v}` }); });
+      opts: shuffle([ans, ...others(ans, pool.filter(x => !x.t.includes(ans.t) && !ans.t.includes(x.t)), 't')]).map(x => ({ h: `<span class="zh">${txt(x)}</span>`, ok: x.t === ans.t, x })), ans: () => `<span class="zh">${rb(l)}</span> ${ans.v}` }); });
   sample(vw, 3).forEach(w => out.push(G.meaning(w)));
-  if (r.lines.length >= 3) sample(r.lines, 2).forEach(l => out.push({ type: 'choice', kind: 'Nghe câu', q: 'Nghe rồi chọn câu đúng', say: l.t, cols: 1,
-    opts: shuffle([l, ...others(l, r.lines, 't')]).map(x => ({ h: `<span class="zh">${txt(x)}</span>`, ok: x === l })), ans: () => `<span class="zh">${rb(l)}</span>` }));
+  if (r.lines.length >= 3) sample(r.lines, 2).forEach(l => out.push({ type: 'choice', kind: 'Nghe câu', q: 'Nghe rồi chọn câu đúng', say: l.t, cols: 1, sent: l,
+    opts: shuffle([l, ...others(l, r.lines, 't')]).map(x => ({ h: `<span class="zh">${txt(x)}</span>`, ok: x === l, x })), ans: () => `<span class="zh">${rb(l)}</span>` }));
   const ord = r.lines.filter(l => { const n = l.toks.filter(x => [...x.t].some(isHan)).length; return n >= 3 && n <= 8; });
   sample(ord, 2).forEach(l => { const s = Object.assign({}, l, { v: l.v || `Một câu trong “${r.title}”` }); out.push({ type: 'order', kind: 'Ghép câu', s, toks: l.toks.filter(x => [...x.t].some(isHan)) }); });
   const spk = [...new Set(r.lines.map(l => l.who).filter(Boolean))];
-  if (spk.length >= 2) sample(r.lines.filter(l => l.who), 2).forEach(l => out.push({ type: 'choice', kind: 'Hội thoại', q: 'Ai nói câu này?', show: `<div class="zh" style="font-size:24px;line-height:2">${rb(l)}</div>`, cols: 1,
-    opts: shuffle([l.who, ...sample(spk.filter(x => x !== l.who), 3)]).map(x => ({ h: x, ok: x === l.who })), ans: () => `${l.who}: <span class="zh">${rb(l)}</span>` }));
+  if (spk.length >= 2) sample(r.lines.filter(l => l.who), 2).forEach(l => out.push({ type: 'choice', kind: 'Hội thoại', q: 'Ai nói câu này?', who: l.who, show: `<div class="zh" style="font-size:24px;line-height:2">${rb(l)}</div>`, cols: 1,
+    opts: shuffle([l.who, ...sample(spk.filter(x => x !== l.who), 3)]).map(x => ({ h: x, ok: x === l.who, x })), ans: () => `${l.who}: <span class="zh">${rb(l)}</span>` }));
   sample(vw, 2).forEach(w => out.push(G.pinyin(w)));
   return out.concat(r.qs.length ? G.read(r) : []);
 }

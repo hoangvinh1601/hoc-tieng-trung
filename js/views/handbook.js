@@ -1,5 +1,5 @@
 'use strict';
-const SUBS = [['tone', 'Thanh điệu'], ['ini', 'Phụ âm đầu'], ['fin', 'Vần'], ['rule', 'Quy tắc pinyin'], ['sandhi', 'Biến điệu'], ['stroke', 'Nét chữ'], ['rad', 'Bộ thủ'], ['vocab', 'Từ vựng'], ['gram', 'Ngữ pháp'], ['ts', 'Phồn và giản']];
+const SUBS = [['meo', 'Mẹo'], ['tone', 'Thanh điệu'], ['ini', 'Phụ âm đầu'], ['fin', 'Vần'], ['rule', 'Quy tắc pinyin'], ['sandhi', 'Biến điệu'], ['stroke', 'Nét chữ'], ['rad', 'Bộ thủ'], ['vocab', 'Từ vựng'], ['gram', 'Ngữ pháp'], ['ts', 'Phồn và giản']];
 let sub = 'vocab';
 function vBook() {
   return `<h2>Sổ tay</h2><p class="mute small">Tra lại kiến thức bất cứ lúc nào. Muốn học mới, hãy vào tab Học.</p><div class="subnav" role="group" aria-label="Mục">${SUBS.map(([k, n]) => `<button data-sub="${k}" aria-pressed="${k === sub}">${n}</button>`).join('')}</div><div id="subBody">${SUBV[sub]()}</div>`;
@@ -9,6 +9,7 @@ function sounds(groups, intro) {
    <div class="card tipbox" id="sndTip" aria-live="polite"><span class="mute">Bấm một âm để nghe ví dụ và cách đọc.</span></div>`;
 }
 const SUBV = {
+  meo: () => `<p>Mẹo ngắn để nhớ nhanh, gom từ nhiều nguồn và viết lại cho người Việt. Khi bạn trả lời sai, app cũng nhắc mẹo hợp với lỗi đó.</p>${TIP_G.map(([g, n]) => `<h3 style="margin-top:20px">${n}</h3><div class="grid">${TIPS.filter(t => t.g === g).map(t => `<div class="card tipc"><b>${t.t}</b><p class="small">${t.x}</p></div>`).join('')}</div>`).join('')}`,
   tone: () => `${INTRO.tone}<div class="tones" style="margin-top:12px">${TONES.map(([n, p, c, v, tip]) => `<button class="tone t${n}" data-say="${c}">${toneSvg(n)}<b>${p}</b><span class="small" style="color:var(--ink)">${tip} <span class="mute">${v}</span></span></button>`).join('')}</div>
    <h3 style="margin-top:20px">Bấm từng ô để nghe và so sánh</h3>${Z.toneSets.map(tsetHtml).join('')}
    <div class="row" style="margin-top:16px"><button class="btn" id="toneDrill">${ICON.ear}Luyện nghe thanh (10 câu)</button></div>`,

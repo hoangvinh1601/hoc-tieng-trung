@@ -51,6 +51,8 @@ js/
     grade-pinyin.js     chấm pinyin gõ tay
     pinyin-input.js     ô gõ pinyin: số → dấu thanh (ni3 → nǐ), nút ā á ǎ à
     hsk.js              kho từ HSK 1–9: tải từng cấp, gói 10 từ, thi thử, tìm từ
+    tips.js             kho mẹo nhớ (thanh điệu, âm đầu, vần, chữ dễ nhầm, bộ thủ, ngữ pháp…), dùng chung cho bài học, phần giải thích lỗi và mục Mẹo
+    explain.js          giải thích vì sao sai sau mỗi câu: sai thanh hay sai âm, chữ đồng âm, chữ na ná, nhầm nghĩa, sai trật tự câu
     mine.js             Kho của tôi: lưu từ và đoạn văn người học tự thêm, tách từ, tự tạo câu hỏi ôn
   ui/
     runner.js           chạy một bài: tiến độ, mạng, chấm, tổng kết
@@ -130,6 +132,17 @@ Bản chạy trong Claude có thêm nút “Nhờ Claude dịch và soạn câu 
 
 Nội dung tự thêm lưu trong `localStorage` khóa `zh-hoc-mine`, chỉ trên máy đó, không đồng bộ. Chỉ khi bấm nút Claude thì đoạn văn đó mới được gửi cho Claude.
 
+## Sửa lỗi và mẹo nhớ
+
+Sau mỗi câu, app báo đúng hay sai và đáp án. Khi sai, khung bên dưới nói thêm vì sao sai và kèm tối đa 2 mẹo hợp với lỗi đó. Áp dụng cho mọi bài: bài học, luyện tập, bộ ngẫu nhiên mỗi ngày, gói HSK, thi thử và Kho của tôi. Thi thử cũng hiện giải thích ngay sau từng câu (không gom đến cuối), vì chạy chung khung làm bài.
+
+- Gõ pinyin: chỉ ra âm tiết sai, sai thanh hay sai âm, và nhận ra lỗi hay gặp (zh/z, n/ng, l/n, iu/ui/un viết tắt, y/w, ü sau j q x, thanh 3 biến điệu).
+- Chọn đáp án: nói lựa chọn kia nghĩa là gì, hai từ có chung chữ nào, nghe nhầm thanh hay nhầm âm, gợi ý Hán Việt và mẹo chữ dễ nhầm.
+- Gõ chữ Hán: chữ đồng âm hay chữ na ná. Ghép câu: chỉ chỗ sai đầu tiên và quy tắc trật tự câu.
+- Bài nói và bài viết tay do người học tự chấm nên chỉ có mẹo, không có giải thích chi tiết.
+
+Thêm mẹo: thêm một dòng `[id, nhóm, tiêu đề, nội dung]` vào `TIPS` trong `js/learn/tips.js`. Mẹo tự hiện trong mục Sổ tay › Mẹo. Muốn gắn mẹo vào bài học thì thêm `tipCard('id')` trong `js/learn/lessons.js`; muốn app nhắc khi sai thì nối vào bảng trong `js/learn/explain.js` (ví dụ `INI_TIP`, `LOOK`).
+
 ## Thêm thành tựu
 
 Thêm một dòng vào `ACH` trong `js/core/achievements.js`: `[id, tên, cách đạt, hàm kiểm tra]`. Thành tựu được kiểm tra sau mỗi bài và báo cho người học một lần.
@@ -167,3 +180,10 @@ Tiến độ lưu trong `localStorage` (khóa `zh-hoc-v1`); từ và đoạn vă
 - Danh sách từ HSK: [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) © Yanis Zafirópulos (MIT).
 - Nghĩa tiếng Việt cho kho từ HSK: [CVDICT](https://github.com/ph0ngp/CVDICT) của Phong Phan (CC BY-SA 4.0), dịch máy từ CC-CEDICT và được tác giả rà phần lớn. Vì vậy nội dung `data/hsk/*.json` cũng theo giấy phép CC BY-SA 4.0.
 - Cốt truyện và nhân vật của hai chế độ được viết riêng cho app này.
+- Mẹo nhớ trong `js/learn/tips.js` được viết lại bằng lời riêng, dựa trên kiến thức dạy tiếng Trung phổ biến và các trang tham khảo:
+  - https://prepedu.com/vi/blog/cach-nho-chu-han
+  - https://prepedu.com/vi/blog/thanh-dieu-tieng-trung
+  - https://prepedu.com/vi/blog/214-bo-thu-tieng-trung
+  - https://studycli.org/vi/learn-chinese/what-is-pinyin/
+  - https://studycli.org/vi/learn-chinese/chinese-measure-words/
+  - https://web.mit.edu/jinzhang/www/pinyin/spellingrules/

@@ -2,15 +2,15 @@
 /* ---------- lesson makers ---------- */
 const allSnd = g => g.flatMap(x => x.items);
 const L0 = {
-  tones: () => [introCard('Thanh điệu', INTRO.tone), ...TONES.map(toneCard), ...Array.from({ length: 6 }, G.tone)],
-  ear: () => [...Z.toneSets.map(s => T.card('So sánh thanh', `<p class="txt">Bấm từng ô để nghe. Cùng âm, khác thanh là khác nghĩa.</p>${tsetHtml(s)}`)), ...Array.from({ length: 8 }, G.tone)],
+  tones: () => [introCard('Thanh điệu', INTRO.tone), ...TONES.map(toneCard), tipCard('t4', 'tn'), ...Array.from({ length: 6 }, G.tone)],
+  ear: () => [...Z.toneSets.map(s => T.card('So sánh thanh', `<p class="txt">Bấm từng ô để nghe. Cùng âm, khác thanh là khác nghĩa.</p>${tsetHtml(s)}`)), tipCard('t0', 't3'), ...Array.from({ length: 8 }, G.tone)],
   sandhi: () => { const egs = Z.sandhi.flatMap(s => s.eg); return [introCard('Biến điệu', 'Biến điệu là khi một thanh đổi cách đọc vì đứng cạnh thanh khác. Pinyin vẫn viết thanh gốc, trừ 不 và 一 thường viết theo cách đọc.'),
-    ...Z.sandhi.map(s => T.card('Biến điệu', `<div class="card gram" style="text-align:left"><h3>${s.title}</h3><p class="small">${s.ex}</p>${s.eg.map(egRow).join('')}</div>`)), ...sample(egs, 4).map(e => G.egMeaning(e, egs))]; },
-  ini: () => [introCard('Pinyin', INTRO.ini), ...Z.initials.map(g => T.card('Phụ âm đầu', sndHtml(g))), ...Array.from({ length: 6 }, () => G.sound(allSnd(Z.initials)))],
-  fin: () => [introCard('Pinyin', INTRO.fin), ...Z.finals.map(g => T.card('Vần', sndHtml(g))), ...Array.from({ length: 6 }, () => G.sound(allSnd(Z.finals)))],
-  str: () => [introCard('Nét chữ', INTRO.str), ...Z.strokes.map(strokeCard), ...sample(Z.strokes, 3).map(s => G.drawC(s.c, `nét ${s.v.toLowerCase()}`))],
+    ...Z.sandhi.map(s => T.card('Biến điệu', `<div class="card gram" style="text-align:left"><h3>${s.title}</h3><p class="small">${s.ex}</p>${s.eg.map(egRow).join('')}</div>`)), tipCard('s33', 'sbu'), ...sample(egs, 4).map(e => G.egMeaning(e, egs))]; },
+  ini: () => [introCard('Pinyin', INTRO.ini), ...Z.initials.map(g => T.card('Phụ âm đầu', sndHtml(g))), tipCard('curl', 'asp', 'jqx'), ...Array.from({ length: 6 }, () => G.sound(allSnd(Z.initials)))],
+  fin: () => [introCard('Pinyin', INTRO.fin), ...Z.finals.map(g => T.card('Vần', sndHtml(g))), tipCard('zi', 'iu', 'nng'), ...Array.from({ length: 6 }, () => G.sound(allSnd(Z.finals)))],
+  str: () => [introCard('Nét chữ', INTRO.str), ...Z.strokes.map(strokeCard), tipCard('s1', 's4'), ...sample(Z.strokes, 3).map(s => G.drawC(s.c, `nét ${s.v.toLowerCase()}`))],
   rule: () => [...Z.rules.map(ruleCard), ...sample(Z.rules, 3).map(r => G.drawC(r.c, `chữ ${r.c}`))],
-  rad: () => [introCard('Bộ thủ', INTRO.rad), ...Z.radicals.map(radCard), ...sample(Z.radicals, 5).map(G.radical)],
+  rad: () => [introCard('Bộ thủ', INTRO.rad), ...Z.radicals.map(radCard), tipCard('r0', 's3'), ...sample(Z.radicals, 5).map(G.radical)],
 };
 function mkWords(ws) {
   const out = [];
@@ -18,11 +18,13 @@ function mkWords(ws) {
     out.push(T.word(w));
     if (i % 2 || i === ws.length - 1) out.push((i % 4 < 2 ? G.meaning : G.listen)(ws[i - Math.floor(rnd() * (1 + i % 2))]));
   });
+  const tid = charTip(ws.map(w => w.t).join('')); if (tid) out.push(tipCard(tid));
   return out.concat(sample(ws, 5).map((w, j) => quiz(w, ['listenChar', 'meaning', 'pinyin', 'listen', 'draw'][j])));
 }
 function mkSents(l) {
   const ss = l.sents.map(i => SN[i]);
-  return [...l.grammar.map(g => T.gram(Z.grammar[g])), ...ss.map(T.sent),
+  const tids = [...new Set(ss.flatMap(x => sentTips(x.t)))].slice(0, 2);
+  return [...l.grammar.map(g => T.gram(Z.grammar[g])), ...ss.map(T.sent), ...(tids.length ? [tipCard(...tids)] : []),
     ...shuffle([...sample(ss, 4).map(G.sentMeaning), ...sample(ss.filter(orderable), 2).map(G.order)]), G.speak(pick(ss), 'read')];
 }
 function mkUnit(l) {

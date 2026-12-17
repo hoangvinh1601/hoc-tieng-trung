@@ -68,3 +68,11 @@
 .tk { min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font-size: 1.25rem; cursor: pointer; }
 .tk:active { transform: scale(.95); }
 .tk.t1 { color: var(--t1); } .tk.t2 { color: var(--t2); } .tk.t3 { color: var(--t3); } .tk.t4 { color: var(--t4); }
+/* why it was wrong + mẹo */
+.fb:has(.why){max-height:55vh}
+.why{display:grid;gap:6px;margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--card);font-size:15px;line-height:1.5}
+.why p{margin:0}.why .zh{font-size:inherit;line-height:inherit}
+.tip{font-size:14px;line-height:1.5;padding:8px 10px;border-radius:10px;background:var(--pri-soft);color:var(--ink)}
+.tip b{color:var(--pri)}
+.tips{display:grid;gap:10px;text-align:left}.tips .tip{font-size:16px;padding:12px 14px}
+.tipc b{color:var(--pri)}.tipc p{margin:6px 0 0}

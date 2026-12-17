@@ -37,7 +37,7 @@ const MOUNT = {
       const o = ex.opts[+btn.dataset.i];
       b.querySelectorAll('.opt').forEach((x, i) => { if (ex.opts[i].ok) x.classList.add('ok'); });
       if (!o.ok) btn.classList.add('no');
-      finish(ex, o.ok, ex.ans ? `<div>${ex.ans()}</div>` : '');
+      finish(ex, o.ok, (ex.ans ? `<div>${ex.ans()}</div>` : '') + (o.ok ? '' : explainChoice(ex, o.x)));
     });
   },
   order: ex => {
@@ -46,13 +46,13 @@ const MOUNT = {
     bank.onclick = e => { const t = e.target.closest('.tile'); if (!t || ex.done) return; t.disabled = true;
       const c = t.cloneNode(true); c.disabled = false; c.dataset.from = t.dataset.t; ans.append(c); upd(); };
     ans.onclick = e => { const t = e.target.closest('.tile'); if (!t || ex.done) return; bank.querySelector(`[data-t="${t.dataset.from}"]`).disabled = false; t.remove(); upd(); };
-    const check = () => { const got = [...ans.children].map(t => ex.toks[t.dataset.from].t).join('');
-      finish(ex, got === ex.toks.map(t => t.t).join(''), `<div class="zh">${rb(ex.s)}</div><div>${ex.s.v}</div>${playBtn(ex.s.t, 'play sm')}`); say(ex.s.t); };
-    chk.onclick = check; $('#skip').onclick = () => finish(ex, false, `<div class="zh">${rb(ex.s)}</div><div>${ex.s.v}</div>`); upd();
+    const check = () => { const got = [...ans.children].map(t => ex.toks[t.dataset.from].t), ok = got.join('') === ex.toks.map(t => t.t).join('');
+      finish(ex, ok, `<div class="zh">${rb(ex.s)}</div><div>${ex.s.v}</div>${playBtn(ex.s.t, 'play sm')}${ok ? '' : explainOrder(got, ex)}`); say(ex.s.t); };
+    chk.onclick = check; $('#skip').onclick = () => finish(ex, false, `<div class="zh">${rb(ex.s)}</div><div>${ex.s.v}</div>${explainOrder([], ex)}`); upd();
   },
   pinyin: ex => {
     const inp = $('#ans'); pinyinInput(inp, $('.tkeys')); inp.focus();
-    const go = () => { const r = gradePy(inp.value, ex.w); finish(ex, r.res, `<div class="zh">${rb(ex.w)}</div><div>${pyc(ex.w.p)} · ${ex.w.v}</div><div class="small">${r.msg}</div>${playBtn(ex.w.t, 'play sm')}`); };
+    const go = () => { const r = gradePy(inp.value, ex.w); finish(ex, r.res, `<div class="zh">${rb(ex.w)}</div><div>${pyc(ex.w.p)} · ${ex.w.v}</div>${playBtn(ex.w.t, 'play sm')}${r.msg}`); };
     inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) go(); };
     $('#chk').onclick = go; $('#skip').onclick = () => { inp.value = ''; go(); };
     startTimer(ex.time, go);
@@ -60,7 +60,7 @@ const MOUNT = {
   typeChar: ex => {
     const inp = $('#ans'); inp.focus();
     const go = () => { const v = inp.value.replace(/[\s，。,.!?！？]/g, ''); const ok = v && (v === ex.w.t.replace(/\s/g, '') || v === ex.w.s.replace(/\s/g, ''));
-      finish(ex, !!ok, `<div class="zh">${rb(ex.w)}</div><div>${ex.w.v}</div>`); };
+      finish(ex, !!ok, `<div class="zh">${rb(ex.w)}</div><div>${ex.w.v}</div>${ok ? '' : explainChar(v, ex.w)}`); };
     inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing && inp.value.trim()) go(); };
     $('#chk').onclick = go; $('#skip').onclick = () => { inp.value = ''; go(); };
     startTimer(ex.time, go);
@@ -68,7 +68,7 @@ const MOUNT = {
   draw: async ex => {
     const c = [...txt(ex.w)][ex.i], el = $('#hw');
     let miss = 0;
-    const end = (ok, why) => finish(ex, ok, `<div>${why}</div><div class="zh">${rb(ex.w)}</div><div>${ex.w.v}</div>`);
+    const end = (ok, msg) => finish(ex, ok, `<div>${msg}</div><div class="zh">${rb(ex.w)}</div><div>${ex.w.v}</div>${ok ? '' : tipHtml(charTip(c)) || '<p class="small">Mẹo: viết theo thứ tự trên trước dưới sau, trái trước phải sau, ngang trước sổ sau. Bấm Xem mẫu để xem lại.</p>'}`);
     $('#chk').textContent = 'Xem mẫu';
     $('#skip').onclick = () => end(false, 'Đã bỏ qua.');
     const w = await writer(el, c, { showCharacter: false, showHintAfterMisses: 3, highlightOnComplete: true });
@@ -87,7 +87,7 @@ const MOUNT = {
       const pct = target.length ? Math.round(got / target.length * 100) : 0;
       foot(`<div class="fb"><div class="h">Câu mẫu</div><div class="zh">${rb(ex.s)}</div><div>${ex.s.v}</div><div class="row">${playBtn(ex.s.t)}<span class="small">Nghe mẫu rồi tự chấm</span></div>${text ? `<div class="small">Máy nghe được khớp khoảng ${pct}% chữ.</div>` : ''}</div><button class="btn alt" id="selfNo">Chưa được</button><button class="btn" id="selfOk">Nói được</button>`, 'mid');
       say(ex.s.t);
-      $('#selfNo').onclick = () => finish(ex, false, `<div class="zh">${rb(ex.s)}</div>`);
+      $('#selfNo').onclick = () => finish(ex, false, `<div class="zh">${rb(ex.s)}</div>${why(['Nghe mẫu thêm 2–3 lần, nói theo từng cụm từ, chú ý đường lên xuống của từng thanh.'], [ex.s.y && ex.s.y.some(y => tn(y) === 3) ? 't3' : 'l1'])}`);
       $('#selfOk').onclick = () => finish(ex, true, `<div class="zh">${rb(ex.s)}</div>`);
     };
     if (dict) {

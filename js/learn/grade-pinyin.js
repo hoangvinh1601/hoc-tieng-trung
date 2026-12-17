@@ -14,17 +14,17 @@ function gradePy(input, w) {
   const han = [...w.t].filter(isHan);
   const L = letters.join(''), E = exp.map(e => e.l).join('');
   const norm = s => s.replace(/ü/g, 'u');
-  if (norm(L) !== norm(E)) return { res: false, msg: input.trim() ? 'Sai âm. So lại cách viết pinyin ở trên.' : 'Chưa trả lời.' };
-  let pos = 0, missing = 0, wrong = 0;
+  if (norm(L) !== norm(E)) return { res: false, msg: explainPy(input, w) };
+  let pos = 0, missing = 0; const wrong = [];
   exp.forEach((e, k) => {
     let got = null; for (let i = pos; i < pos + e.l.length; i++) if (tones[i] != null) got = tones[i];
     pos += e.l.length;
     if (e.t === 5) return;
     const alt = han[k] === '不' ? 4 : han[k] === '一' ? 1 : e.t;
-    if (got == null || got === 5 || got === 0) missing++; else if (got !== e.t && got !== alt) wrong++;
+    if (got == null || got === 5 || got === 0) missing++; else if (got !== e.t && got !== alt) wrong.push({ k, got });
   });
-  if (wrong) return { res: false, msg: 'Đúng âm nhưng sai thanh điệu.' };
-  if (missing) return { res: 'mid', msg: 'Đúng âm, còn thiếu thanh điệu. Gõ số 1–4 ngay sau mỗi âm (ni3 → nǐ) hoặc bấm nút dấu.' };
+  if (wrong.length) return { res: false, msg: explainPy(input, w, wrong) };
+  if (missing) return { res: 'mid', msg: '<p class="small">Đúng âm, còn thiếu thanh điệu. Gõ số 1–4 ngay sau mỗi âm (ni3 → nǐ) hoặc bấm nút dấu.</p>' };
   return { res: true, msg: '' };
 }
 
