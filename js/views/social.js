@@ -12,6 +12,7 @@ const sbtn = (act, label, id = '', cls = 'alt') => `<button class="btn ${cls} sm
 const SBWHY = { friends: 'Kết bạn bằng mã 6 ký tự, xem bảng xếp hạng và rủ nhau học.', feed: 'Bảng tin như mạng xã hội, nhưng chỉ được viết chữ Hán và pinyin để luyện.', class: 'Người từ Kết Đan trở lên mở lớp truyền đạo có giờ học, đặt chỗ và link phòng họp.', chat: 'Nhắn riêng với bạn bè, hoặc giữa thầy và học viên.', me: '' };
 function vSocial() {
   const inn = myId();
+  if (gateOn()) return ''; // the sign-in form is on the opening screen
   const nav = `<div class="subnav" role="group" aria-label="Mục bạn bè">${SBT.map(([k, n]) => `<button data-s="tab" data-id="${k}" aria-pressed="${k === sbTab}">${n}</button>`).join('')}</div>`;
   if (!inn) return nav + (SBWHY[sbTab] ? `<p class="card">${SBWHY[sbTab]} Đăng nhập để dùng.</p>` : '') + authHtml();
   setTimeout(sbFill);
@@ -132,14 +133,14 @@ async function loadMsgs() {
 const val = s => ($(s) || {}).value || '';
 const SACT = {
   tab: id => { sbTab = id; render(); },
-  auth: id => { sbAuthUp = id === 'up'; render(); },
-  async signin() { await signIn(val('#aMail').trim(), val('#aPw')); toast('Đã đăng nhập.'); render(); },
+  auth: id => { sbAuthUp = id === 'up'; gateOn() ? sbGate() : render(); },
+  async signin() { await signIn(val('#aMail').trim(), val('#aPw')); toast('Đã đăng nhập.'); gateOn() ? gateDone() : render(); },
   async signup() {
     const n = val('#aName').trim(); if (n.length < 2) return toast('Tên cần ít nhất 2 ký tự.');
-    if (await signUp(n, val('#aMail').trim(), val('#aPw'))) { toast('Đã tạo tài khoản.'); render(); }
+    if (await signUp(n, val('#aMail').trim(), val('#aPw'))) { toast('Đã tạo tài khoản.'); gateOn() ? gateDone() : render(); }
     else $('#aMsg').textContent = 'Đã gửi thư xác nhận. Mở email, bấm link trong thư, app sẽ tự đăng nhập.';
   },
-  async signout() { await signOut(); toast('Đã đăng xuất. Tiến độ trên máy này vẫn giữ.'); render(); },
+  async signout() { await signOut(); toast('Đã đăng xuất. Tiến độ trên máy này vẫn giữ.'); sbGate(); render(); },
   async sync() { save(); await pushNow(); toast('Đã lưu tiến độ lên tài khoản.'); sbFill(); },
   async rename() { const n = val('#mName').trim(); await patch(`profiles?id=eq.${myId()}`, { name: n }); SB.me.name = n; toast('Đã đổi tên.'); },
   async addf() {

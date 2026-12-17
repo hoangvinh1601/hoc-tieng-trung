@@ -24,3 +24,12 @@
 .msg{margin:0;max-width:80%;padding:8px 12px;border-radius:14px;background:var(--soft);justify-self:start;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.out{background:var(--pri-soft);justify-self:end}
 .msg small{display:block;font-size:11px;color:var(--mute)}
+
+/* sign-in screen on opening the app */
+#gate{display:none}
+html.gate #gate{display:block;min-height:100vh;padding:7vh 0 40px}
+html.gate header,html.gate nav.tabs,html.gate main{display:none}
+#gate .wrap{max-width:440px}
+.glogo{display:flex;align-items:center;gap:10px;font-size:20px;margin-bottom:18px}
+.glogo .zh{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--pri);color:var(--on-pri);font-size:24px}
+#gSkip{display:block;margin:18px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px}

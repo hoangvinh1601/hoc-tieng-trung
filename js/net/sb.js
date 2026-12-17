@@ -14,6 +14,8 @@ const ERR = [ // server message → what the learner reads
   [/not confirmed|email_not_confirmed/i, 'Email chưa được xác nhận. Mở thư xác nhận rồi đăng nhập lại.'],
   [/not authorized/i, 'Hệ thống chưa gửi được thư xác nhận tới email này. Chủ app cần bật gửi thư trong Supabase.'],
   [/[Pp]assword.*(6|short|weak)/, 'Mật khẩu cần ít nhất 6 ký tự.'], [/friends_pair|duplicate key/, 'Đã có rồi.'],
+  [/sending.*(confirmation|email)|email rate limit|over_email_send_rate_limit/i, 'Chưa gửi được thư xác nhận nên chưa tạo được tài khoản. Chủ app cần tắt "Confirm email" (hoặc cài SMTP) trong Supabase.'],
+  [/[Ss]ignups? not allowed|signup_disabled/, 'App đang tạm khóa đăng ký tài khoản mới.'],
   [/row-level security|violates/, 'Bạn chưa có quyền làm việc này.'], [/Failed to fetch|NetworkError|Load failed/, 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.']];
 const errMsg = e => { const m = String(e && e.message || e); return (ERR.find(([r]) => r.test(m)) || [0, 'Có lỗi: ' + m.slice(0, 120)])[1]; };
 
@@ -144,6 +146,24 @@ function zhCheck(s) { // '' when fine, else the reason
     history.replaceState(null, '', location.pathname + '#ban');
     SB.s = { access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_at: +h.get('expires_at') || 0, user: {} };
     sbReq('/auth/v1/user').then(u => { setSession(Object.assign({}, SB.s, { user: u, expires_in: 3600 })); return afterLogin(); })
-      .then(() => { toast('Đã xác nhận email và đăng nhập.'); render(); }).catch(e => { setSession(null); toast(errMsg(e)); });
+      .then(() => { toast('Đã xác nhận email và đăng nhập.'); gateOn() ? gateDone() : render(); }).catch(e => { setSession(null); toast(errMsg(e)); });
   } else if (myId()) setTimeout(() => afterLogin().then(() => location.hash === '#ban' && render()).catch(() => {}), 0);
 })();
+
+/* ---------- sign-in screen on opening the app (Pages only; the Claude copy can't reach Supabase) ---------- */
+const GATE_SKIP = 'zh-hoc-gate-skip';
+function sbGate() {
+  let skip = false; try { skip = sessionStorage.getItem(GATE_SKIP) === '1'; } catch (e) {}
+  if (window.claude || myId() || skip || location.hash.includes('access_token')) return false;
+  document.documentElement.classList.add('gate');
+  $('#gate').innerHTML = `<div class="wrap"><div class="glogo"><span class="zh">學</span><b>Học tiếng Trung</b></div>${authHtml()}
+    <button class="link small" id="gSkip">Học thử, chưa cần tài khoản</button></div>`;
+  $('#gSkip').onclick = () => { try { sessionStorage.setItem(GATE_SKIP, '1'); } catch (e) {} gateDone(); };
+  return true;
+}
+const gateOn = () => document.documentElement.classList.contains('gate');
+function gateDone() {
+  if (!gateOn()) return;
+  document.documentElement.classList.remove('gate'); $('#gate').innerHTML = '';
+  render(); if (!st.set.onb) onboard(0);
+}
