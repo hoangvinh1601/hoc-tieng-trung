@@ -7,7 +7,6 @@ const APP = {
   campaigns: [
     // { id: 'tet-2027', from: '2027-01-20', to: '2027-02-10', title: 'Học từ vựng Tết', text: '10 từ về Tết trong tuần này.', link: { label: 'Xem thêm', url: 'https://example.com' } },
   ],
-  // Social hook, empty until accounts and friends exist (see docs/supabase-plan.md).
-  // When set to { nudge() {...} }, the "Nhờ bạn rủ học" button shows for learners who said they feel bored.
+  // Social hook: js/net/sb.js sets { nudge() } so the "Nhờ bạn rủ học" button shows for learners who said they feel bored.
   social: null,
 };

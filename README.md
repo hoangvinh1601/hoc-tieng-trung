@@ -154,7 +154,17 @@ Quy tắc nằm ở đầu `js/core/cultivate.js`, tên gọi theo từng chế 
 - **Thuần thục từng bài** (`ML = [0, 1, 2, 3, 5, 8]`): số lần học xong bài, lưu ở `st.lc`.
 - **Sai nhiều**: sai 10 lần thì tụt một bậc (luyện sai công pháp). Sai 15 lần thì tẩu hỏa nhập ma: từ đó luôn có trong Ôn tập và thêm vào Bài hôm nay. Đúng 3 lần liền hoặc thắng Đấu tâm ma (các từ sai nhiều nhất, 3 mạng, đúng từ 70%) là thoát.
 
-Phần kết bạn, bảng xếp hạng, trang mạng xã hội và lớp truyền đạo cần tài khoản và máy chủ nên chưa có. Bản phác thảo bảng dữ liệu và quyền cho Supabase nằm ở `docs/supabase-plan.md` (chưa tạo gì).
+Tab **Bạn bè** (`#ban`) cần tài khoản, dữ liệu nằm ở Supabase (dự án `hoc-tieng-trung`):
+
+- **Tài khoản:** đăng ký bằng email và mật khẩu. Không đăng nhập vẫn học như cũ trên máy. Lần đầu đăng nhập, app hỏi có đưa tiến độ trên máy vào tài khoản không. Tiến độ tự lưu lên tài khoản sau mỗi lần lưu (chờ 2,5 giây), nên học trên máy khác vẫn tiếp được. Đăng xuất thì máy quay về tiến độ khách cũ.
+- **Bạn bè:** kết bạn bằng mã 6 ký tự, bảng xếp hạng bạn bè và toàn bộ, nút Rủ học (mỗi người một lần một ngày). Nút "Nhờ bạn rủ học" khi dừng lâu gửi lời rủ cho mọi bạn.
+- **Bảng tin:** chỉ cho viết chữ Hán (phồn hoặc giản) và pinyin, gõ số thanh tự đổi thành dấu. Kiểm ở cả máy (`zhCheck` trong `js/net/sb.js`) lẫn máy chủ (`private.zh_only`). Thích, bình luận, báo cáo, chặn. Bài bị 3 người báo cáo tự ẩn; người trong bảng `admins` ẩn, hiện lại hoặc xóa bài.
+- **Lớp truyền đạo:** từ Kết Đan (cảnh giới 2) trở lên được mở lớp có giờ, số chỗ và link phòng họp ngoài (Meet, Zoom). Link chỉ hiện cho thầy và người đã đặt chỗ.
+- **Tin nhắn:** nhắn riêng giữa bạn bè, hoặc giữa thầy và học viên của lớp.
+
+Mã nguồn: `js/net/sb.js` (đăng nhập, đồng bộ, gọi máy chủ bằng `fetch`), `js/views/social.js` (giao diện), `css/social.css`. Bảng dữ liệu, quyền từng dòng (RLS) và giới hạn tần suất nằm trong `supabase/01_accounts.sql` đến `04_classes_chat.sql`, chạy theo thứ tự. App chỉ dùng khóa publishable, không có khóa dịch vụ nào trong repo.
+
+Cài đặt cần làm trong Supabase (Authentication): Site URL và Redirect URLs là link Pages; tắt "Confirm email" hoặc cài SMTP riêng, vì SMTP mặc định chỉ gửi thư cho thành viên nhóm dự án. Số liệu trên bảng xếp hạng do máy người học tự báo nên có thể bị sửa. Gói miễn phí tạm dừng dự án sau một tuần không dùng; mở lại trong bảng điều khiển Supabase.
 
 ## Khi người học dừng lâu
 

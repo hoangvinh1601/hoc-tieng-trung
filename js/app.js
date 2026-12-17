@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- render + routing ---------- */
-const V = { hoc: vLearn, luyen: vPractice, on: vReview, 'so-tay': vBook, hsk: vHsk, mine: vMine };
+const V = { hoc: vLearn, luyen: vPractice, on: vReview, 'so-tay': vBook, hsk: vHsk, mine: vMine, ban: vSocial };
 function route() {
   let h = location.hash.slice(1); if (!V[h]) h = 'hoc';
   $$('main section').forEach(s => s.classList.toggle('on', s.id === h));

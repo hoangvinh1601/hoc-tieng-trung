@@ -1,0 +1,26 @@
+/* Bạn bè tab (js/views/social.js) */
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px;border-radius:10px;box-shadow:none}
+.btn.sm svg{width:16px;height:16px}
+.btn.sm[aria-pressed=true]{color:var(--bad);border-color:var(--bad)}
+.sbauth input,#sbBody input,#sbBody textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+#sbBody .row input{width:auto}
+#sbBody .card,.sbauth{margin-bottom:12px;display:grid;gap:10px}
+.sbrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;width:100%;text-align:left}
+.chatrow{color:var(--ink)}
+.unread{background:var(--pri);color:var(--on-pri);border-radius:99px;min-width:26px;padding:2px 8px;text-align:center}
+.code{font-family:ui-monospace,monospace;letter-spacing:.12em;color:var(--pri)}
+.board{list-style:none;margin:0;padding:0;counter-reset:r}
+.board li{counter-increment:r;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.board li>div{flex:1;min-width:160px;padding-left:34px;position:relative}
+.board li>div::before{content:counter(r);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:800;font-size:13px}
+.board li:nth-child(1)>div::before{background:var(--warm);color:var(--card)}
+.board li.me{background:var(--pri-soft);border-radius:12px;padding:10px 8px}
+.board svg{width:14px;height:14px;vertical-align:-2px;color:var(--warm)}
+.pbody{font-size:20px;line-height:1.6;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.post .post{margin:8px 0 0;padding:10px;border-width:1px}
+.post .post .pbody{font-size:17px}
+.bad{color:var(--bad)}
+.msgs{max-height:50vh;overflow-y:auto;display:grid;gap:6px;padding:4px 0}
+.msg{margin:0;max-width:80%;padding:8px 12px;border-radius:14px;background:var(--soft);justify-self:start;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.out{background:var(--pri-soft);justify-self:end}
+.msg small{display:block;font-size:11px;color:var(--mute)}

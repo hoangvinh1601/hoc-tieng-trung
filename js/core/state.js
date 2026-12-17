@@ -14,6 +14,7 @@ let dbDoc = null, dbReady = false, saveT = 0;
 function save() {
   st.ts = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+  if (typeof sbSave === 'function') sbSave(); // js/net/sb.js: copy to the account
   if (!dbReady) return;
   clearTimeout(saveT);
   saveT = setTimeout(() => dbDoc.set(JSON.parse(JSON.stringify(st))).catch(() => {}), 1200);
