@@ -39,7 +39,7 @@ PANE.board = async () => {
   const b = BRD[bdKey], me = myId(), wk = weekKey();
   if (bdRealm == null) bdRealm = (SB.me && SB.me.realm) | 0;
   const flt = { realm: `&realm=eq.${bdRealm}`, wxp: `&wk=eq.${wk}`, gift: `&gift_wk=eq.${wk}`, mad: '&show_mad=is.true' }[bdKey] || '';
-  const [rows, claims] = await Promise.all([rest(`profiles?select=id,name,realm,mode,${b[2]}&${b[2]}=gt.0${flt}&order=${b[2]}.desc,id.asc&limit=20`),
+  const [rows, claims] = await Promise.all([rest(`profiles?select=id,name,realm,mode,${b[2]}&${b[2]}=gt.0&test=is.false${flt}&order=${b[2]}.desc,id.asc&limit=20`),
     rest(`board_claims?week=eq.${wk}&select=board,rank`)]);
   const mine = rows.findIndex(p => p.id === me) + 1, got = claims.find(c => c.board === bdKey);
   const canClaim = mine >= 1 && mine <= 3 && !got && (bdKey !== 'realm' || bdRealm === ((SB.me && SB.me.realm) | 0));
@@ -47,7 +47,7 @@ PANE.board = async () => {
   const realmSel = bdKey === 'realm' ? `<label class="f">Cảnh giới<select id="bdRealm">${CG_AT.map((_, i) => `<option value="${i}"${i === bdRealm ? ' selected' : ''}>${escH(realmName(i))}</option>`).join('')}</select></label>` : '';
   const madOpt = bdKey === 'mad' ? `<label class="small"><input type="checkbox" id="bdMad"${SB.me && SB.me.show_mad ? ' checked' : ''}> Cho mọi người thấy tâm ma của tôi trên bảng này</label>` : '';
   return `<div class="card"><h3>Bảng vàng</h3><p class="small mute">Mỗi tuần, ai đứng top 3 một bảng được nhận thưởng một lần: hạng 1 được ${PRIZE[1]} xu và uy hiệu ${IT.tb.name}, hạng 2 được ${PRIZE[2]} xu, hạng 3 được ${PRIZE[3]} xu.</p>${nav}</div>
-   <div class="card"><h3>${b[1]}</h3><p class="small mute">${b[4]}</p>${realmSel}${madOpt}
+   <div class="card"><h3>${b[1]}</h3><p class="small mute">${b[4]}</p>${SB.me && SB.me.test ? '<p class="small">Tài khoản thử không có tên trên bảng và không nhận thưởng.</p>' : ''}${realmSel}${madOpt}
     ${rows.length ? `<ol class="board">${rows.map((p, i) => `<li class="${p.id === me ? 'me' : ''}${i < 3 ? ' top' + (i + 1) : ''}"><div>${who(p)}<div class="small mute">${p[b[2]]} ${b[3]}</div></div></li>`).join('')}</ol>` : '<p class="small mute">Chưa có ai trên bảng này.</p>'}
     <p class="small">${mine ? `Bạn đang đứng hạng ${mine}.` : 'Bạn chưa vào top 20 của bảng này.'}${got ? ` Tuần này bạn đã nhận thưởng hạng ${got.rank}.` : ''}</p>
     ${canClaim ? sbtn('claim', `Nhận thưởng hạng ${mine}`, String(mine), '') : ''}</div>`;
@@ -86,7 +86,7 @@ Object.assign(SACT, {
   async approve(id) { await patch(`shared_words?id=eq.${+id}`, { status: 'approved' }); sbFill(); },
   async reject(id) { await patch(`shared_words?id=eq.${+id}`, { status: 'rejected' }); sbFill(); },
 });
-SBT.splice(1, 0, ['board', 'Bảng vàng']); SBT.splice(SBT.length - 1, 0, ['bank', 'Kho chung']);
+SBT.splice(1, 0, ['board', 'Bảng vàng']); SBT.push(['bank', 'Kho chung']);
 SBWHY.board = 'Nhiều bảng xếp hạng theo cảnh giới, linh thú, tiên thực, từ vựng, chăm học... Top 3 mỗi tuần có thưởng.';
 SBWHY.bank = 'Góp từ trong Kho của tôi cho mọi người, và lấy từ người khác góp về học.';
 document.addEventListener('change', async e => {

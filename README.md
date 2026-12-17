@@ -157,6 +157,8 @@ Quy tắc nằm ở đầu `js/core/cultivate.js`, tên gọi theo từng chế 
 - **Sai nhiều**: sai 10 lần thì tụt một bậc (luyện sai công pháp). Sai 15 lần thì tẩu hỏa nhập ma: từ đó luôn có trong Ôn tập và thêm vào Bài hôm nay. Đúng 3 lần liền hoặc thắng Đấu tâm ma (các từ sai nhiều nhất, 3 mạng, đúng từ 70%) là thoát.
 
 Tab **Giang hồ** (`#ban`) cần tài khoản, dữ liệu nằm ở Supabase (dự án `hoc-tieng-trung`):
+- Phần Tài khoản (tên, mã kết bạn, lưu, đăng xuất) và danh sách bài bị báo cáo cho admin nằm trong cửa sổ Cài đặt (`sbSettings` trong js/views/social.js).
+- Tài khoản thử: chủ dự án bật `profiles.test` trong SQL. App tự mở khóa mọi bài, từ, đồ, thành tựu mỗi lần đăng nhập (js/net/master.js), giữ chuỗi ngày học; máy chủ loại tài khoản này khỏi mọi bảng xếp hạng và phần thưởng.
 
 - **Tài khoản:** đăng ký bằng email và mật khẩu. Không đăng nhập vẫn học như cũ trên máy. Lần đầu đăng nhập, app hỏi có đưa tiến độ trên máy vào tài khoản không. Tiến độ tự lưu lên tài khoản sau mỗi lần lưu (chờ 2,5 giây), nên học trên máy khác vẫn tiếp được. Đăng xuất thì máy quay về tiến độ khách cũ.
 - **Bạn bè:** kết bạn bằng mã 6 ký tự, bảng xếp hạng bạn bè và toàn bộ, nút Rủ học (mỗi người một lần một ngày). Nút "Nhờ bạn rủ học" khi dừng lâu gửi lời rủ cho mọi bạn.

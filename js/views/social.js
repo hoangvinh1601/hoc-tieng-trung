@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- Giang hồ tab: account, friends + ranking, feed (pinyin/Han only), "truyền đạo" classes, messages ---------- */
 let sbTab = 'friends', sbAuthUp = false, sbRank = 'friends', feedMore = null, chatWith = null, chatT = 0;
-const SBT = [['friends', 'Bạn bè'], ['feed', 'Bảng tin'], ['class', 'Lớp truyền đạo'], ['chat', 'Tin nhắn'], ['me', 'Tài khoản']];
+const SBT = [['friends', 'Bạn bè'], ['feed', 'Bảng tin'], ['class', 'Lớp truyền đạo'], ['chat', 'Tin nhắn']]; // the account lives in Cài đặt (sbSettings below)
 const TEACH_AT = 2; // realm index needed to open a class (server checks the same)
 const realmName = (i, m) => { const c = (MODES[m] || TH()).cg; return c ? c.realms[Math.min(i | 0, c.realms.length - 1)] : ''; };
 const when = t => new Date(t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
@@ -9,7 +9,7 @@ const who = p => `<b>${escH(p.name)}</b> <span class="small mute">${escH(realmNa
 const sbtn = (act, label, id = '', cls = 'alt') => `<button class="btn ${cls} sm" data-s="${act}" data-id="${escH(id)}">${label}</button>`;
 
 // what each sub-tab holds, shown above the sign-in form while signed out
-const SBWHY = { friends: 'Kết bạn bằng mã 6 ký tự, xem bảng xếp hạng và rủ nhau học.', feed: 'Bảng tin như mạng xã hội, nhưng chỉ được viết chữ Hán và pinyin để luyện.', class: 'Người từ Kết Đan trở lên mở lớp truyền đạo có giờ học, đặt chỗ và link phòng họp.', chat: 'Nhắn riêng với bạn bè, hoặc giữa thầy và học viên.', me: '' };
+const SBWHY = { friends: 'Kết bạn bằng mã 6 ký tự, xem bảng xếp hạng và rủ nhau học.', feed: 'Bảng tin như mạng xã hội, nhưng chỉ được viết chữ Hán và pinyin để luyện.', class: 'Người từ Kết Đan trở lên mở lớp truyền đạo có giờ học, đặt chỗ và link phòng họp.', chat: 'Nhắn riêng với bạn bè, hoặc giữa thầy và học viên.' };
 function vSocial() {
   const inn = myId();
   if (gateOn()) return ''; // the sign-in form is on the opening screen
@@ -28,6 +28,7 @@ function authHtml() {
    <button class="btn wide" data-s="${sbAuthUp ? 'signup' : 'signin'}">${sbAuthUp ? 'Tạo tài khoản' : 'Đăng nhập'}</button><p class="small" id="aMsg" role="status"></p></div>`;
 }
 async function sbFill() {
+  if ($('#sbSet')) sbSetFill();
   const el = $('#sbBody'); if (!el) return;
   try { el.innerHTML = await PANE[sbTab](); if ($('#pTxt')) pinyinInput($('#pTxt'), $('#sbBody .tkeys')); } catch (e) { el.innerHTML = `<p class="card">${escH(errMsg(e))}</p>`; }
 }
@@ -36,12 +37,12 @@ const PANE = {
   async friends() {
     const me = myId(), fr = await rest('friends?select=a,b,status');
     const ids = [...new Set([me, ...fr.flatMap(f => [f.a, f.b])])];
-    const P = Object.fromEntries((await rest(`profiles?id=in.(${ids})&select=id,name,realm,lessons,words,streak,mode`)).map(p => [p.id, p]));
+    const P = Object.fromEntries((await rest(`profiles?id=in.(${ids})&select=id,name,realm,lessons,words,streak,mode,test`)).map(p => [p.id, p]));
     const other = f => P[f.a === me ? f.b : f.a] || { name: '?' };
     const inc = fr.filter(f => f.status === 'pending' && f.b === me), out = fr.filter(f => f.status === 'pending' && f.a === me);
     const pals = fr.filter(f => f.status === 'accepted').map(other);
-    const board = (sbRank === 'all' ? await rest('profiles?select=id,name,realm,lessons,words,streak,mode&order=realm.desc,lessons.desc,streak.desc&limit=50') : [P[me], ...pals])
-      .filter(Boolean).sort((x, y) => y.realm - x.realm || y.lessons - x.lessons || y.streak - x.streak);
+    const board = (sbRank === 'all' ? await rest('profiles?select=id,name,realm,lessons,words,streak,mode,test&test=is.false&order=realm.desc,lessons.desc,streak.desc&limit=50') : [P[me], ...pals])
+      .filter(p => p && !p.test).sort((x, y) => y.realm - x.realm || y.lessons - x.lessons || y.streak - x.streak);
     const isPal = new Set(pals.map(p => p.id));
     return `<div class="card"><h3>Thêm bạn</h3><p class="small mute">Mã kết bạn của bạn: <b class="code">${escH(SB.me && SB.me.code)}</b>. Gửi mã này cho bạn bè, hoặc nhập mã của họ.</p>
       <div class="row"><input id="fCode" maxlength="6" placeholder="Mã 6 ký tự" style="max-width:10em;text-transform:uppercase">${sbtn('addf', 'Gửi lời mời', '', '')}</div></div>
@@ -82,22 +83,30 @@ const PANE = {
     return cs.length ? cs.map(c => `<button class="card sbrow chatrow" data-s="chat" data-id="${c.other}"><span>${who(c)}<span class="small mute" style="display:block">${escH(c.body.slice(0, 60))}</span></span>${c.unread ? `<b class="unread">${c.unread}</b>` : `<span class="small mute">${when(c.created_at)}</span>`}</button>`).join('')
       : '<p class="mute">Chưa có tin nhắn. Bạn nhắn được cho bạn bè, và giữa thầy với học viên của một lớp.</p>';
   },
-  async me() {
-    const m = SB.me || {};
-    let rep = '';
-    if (SB.admin) {
-      const rs = await rest('reports?select=post_id,reason');
-      const ids = [...new Set(rs.map(r => r.post_id))];
-      const ps = ids.length ? await rest(`posts?id=in.(${ids})&select=id,body,hidden,author:profiles(name)`) : [];
-      rep = `<div class="card"><h3>Bài bị báo cáo</h3>${ps.length ? ps.map(p => `<div class="sbrow"><div><b>${escH(p.author.name)}</b>: <span class="zh">${escH(p.body)}</span><div class="small mute">${rs.filter(r => r.post_id === p.id).length} báo cáo${p.hidden ? ' · đang ẩn' : ''}</div></div>
-        <span class="row">${sbtn('hide', p.hidden ? 'Hiện lại' : 'Ẩn', p.id)}${sbtn('rmpost', 'Xóa bài', p.id)}${sbtn('clearrep', 'Bỏ qua', p.id)}</span></div>`).join('') : '<p class="small mute">Không có bài nào bị báo cáo.</p>'}</div>`;
-    }
-    return `<div class="card"><label class="f">Tên hiển thị<input id="mName" maxlength="24" value="${escH(m.name)}"></label>${sbtn('rename', 'Lưu tên')}
-      <p class="small">Email: ${escH(SB.s.user.email)} · Mã kết bạn: <b class="code">${escH(m.code)}</b></p>
-      <p class="small mute">Tiến độ tự lưu lên tài khoản sau mỗi lần học${SB.t ? `, lần gần nhất lúc ${when(SB.t)}` : ''}.</p>
-      <div class="row">${sbtn('sync', 'Lưu ngay')}${sbtn('signout', 'Đăng xuất')}</div></div>${rep}`;
-  },
 };
+
+/* ---------- account + reported posts, shown in the Cài đặt window (hook in js/app.js settings()) ---------- */
+function sbSettings() { const c = $('#dlgClose'); if (!c || $('#sbSet')) return; c.insertAdjacentHTML('beforebegin', '<div id="sbSet" class="sbset"></div>'); sbSetFill(); }
+async function sbSetFill() {
+  const el = $('#sbSet'); if (!el) return;
+  if (!myId()) return void (el.innerHTML = '<h3>Tài khoản</h3><p class="small mute">Chưa đăng nhập. Vào mục Giang hồ để đăng nhập hoặc tạo tài khoản.</p>');
+  try { el.innerHTML = await acctHtml(); } catch (e) { el.innerHTML = `<p class="small">${escH(errMsg(e))}</p>`; }
+}
+async function acctHtml() {
+  const m = SB.me || {};
+  let rep = '';
+  if (SB.admin) {
+    const rs = await rest('reports?select=post_id,reason');
+    const ids = [...new Set(rs.map(r => r.post_id))];
+    const ps = ids.length ? await rest(`posts?id=in.(${ids})&select=id,body,hidden,author:profiles(name)`) : [];
+    rep = `<div><h3>Bài bị báo cáo</h3>${ps.length ? ps.map(p => `<div class="sbrow"><div><b>${escH(p.author.name)}</b>: <span class="zh">${escH(p.body)}</span><div class="small mute">${rs.filter(r => r.post_id === p.id).length} báo cáo${p.hidden ? ' · đang ẩn' : ''}</div></div>
+      <span class="row">${sbtn('hide', p.hidden ? 'Hiện lại' : 'Ẩn', p.id)}${sbtn('rmpost', 'Xóa bài', p.id)}${sbtn('clearrep', 'Bỏ qua', p.id)}</span></div>`).join('') : '<p class="small mute">Không có bài nào bị báo cáo.</p>'}</div>`;
+  }
+  return `<div><h3>Tài khoản${m.test ? ' <span class="small mute">(tài khoản thử, không vào bảng xếp hạng)</span>' : ''}</h3><label class="f">Tên hiển thị<input id="mName" maxlength="24" value="${escH(m.name)}"></label>${sbtn('rename', 'Lưu tên')}
+    <p class="small">Email: ${escH(SB.s.user.email)} · Mã kết bạn: <b class="code">${escH(m.code)}</b></p>
+    <p class="small mute">Tiến độ tự lưu lên tài khoản sau mỗi lần học${SB.t ? `, lần gần nhất lúc ${when(SB.t)}` : ''}.</p>
+    <div class="row">${sbtn('sync', 'Lưu ngay')}${sbtn('signout', 'Đăng xuất')}</div></div>${rep}`;
+}
 
 async function feedHtml(before) {
   const ps = await rpc('feed', before ? { p_before: before } : {});
@@ -139,7 +148,7 @@ const SACT = {
     if (await signUp(n, val('#aMail').trim(), val('#aPw'))) { toast('Đã tạo tài khoản.'); gateOn() ? gateDone() : render(); }
     else $('#aMsg').textContent = 'Đã gửi thư xác nhận. Mở email, bấm link trong thư, app sẽ tự đăng nhập.';
   },
-  async signout() { await signOut(); toast('Đã đăng xuất. Tiến độ trên máy này vẫn giữ.'); sbGate(); render(); },
+  async signout() { if ($('#sbSet')) closeDlg(); await signOut(); toast('Đã đăng xuất. Tiến độ trên máy này vẫn giữ.'); sbGate(); render(); },
   async sync() { save(); await pushNow(); toast('Đã lưu tiến độ lên tài khoản.'); sbFill(); },
   async rename() { const n = val('#mName').trim(); await patch(`profiles?id=eq.${myId()}`, { name: n }); SB.me.name = n; toast('Đã đổi tên.'); },
   async addf() {

@@ -85,6 +85,7 @@ function settings() {
    <p class="small mute">${hasZh ? `Máy có ${hasZh} giọng tiếng Trung.` : 'Trình duyệt chưa báo có giọng tiếng Trung. Nếu không nghe được, hãy cài giọng tiếng Trung trong cài đặt máy (iPhone: Trợ năng → Nội dung được đọc → Giọng nói; Android: Chuyển văn bản thành giọng nói).'}</p>
    <button class="btn alt" id="sOb">Xem lại phần giới thiệu</button>
    <div id="rst"><button class="btn alt" id="sReset">Xóa toàn bộ tiến độ</button></div>`);
+  if (typeof sbSettings === 'function') sbSettings(); // account + reported posts: js/views/social.js
   $('#sM').onchange = e => { st.set.mode = e.target.value; applyMode(); save(); toast(`Đã chuyển sang ${TH().name}.`); };
   $('#sG').onchange = e => { st.set.goal = +e.target.value; save(); };
   $('#sP').onchange = e => { st.set.py = e.target.checked; save(); render(); };

@@ -101,6 +101,7 @@ async function loadMe() {
   const [me] = await rest(`profiles?id=eq.${myId()}&select=*`); SB.me = me;
   SB.admin = (await rest(`admins?user_id=eq.${myId()}&select=user_id`)).length > 0;
   checkNudges(); checkGifts(); GIFT.send = sendGift;
+  if (me && me.test && typeof masterUp === 'function') await masterUp(); // js/net/master.js
 }
 
 /* ---------- friend nudges: shown once, then marked seen ---------- */
