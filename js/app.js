@@ -93,7 +93,7 @@ function settings() {
 }
 
 render();
-if (!sbGate() && !st.set.onb) onboard(0); // sbGate: sign-in screen first (js/net/sb.js)
+if (!(window.sbGate && sbGate()) && !st.set.onb) onboard(0); // sbGate: sign-in screen first (js/net/sb.js; ?v= in index.html stops a cached old copy)
 
 /* ---------- capabilities (optional) ---------- */
 if (window.claude && claude.use) {
