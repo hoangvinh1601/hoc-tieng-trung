@@ -1,6 +1,10 @@
 'use strict';
 /* ---------- display mode for the status window and "Rừng của tôi": Cơ bản (cards) or Game (HUD panels, isometric forest)
-   Saved per device. Everything is drawn here with SVG/CSS: no image assets. */
+   Saved per device. Game art: Meshy (CC BY 4.0) pieces in assets/ui; the rest is SVG/CSS. */
+const sex = () => st.sex === 'f' ? 'f' : 'm';
+// female 2D art is not in yet: the SVG avatar stands in
+const gArt = () => sex() === 'm' ? '<img class="gart" src="assets/ui/hero-m.webp" width="440" height="788" alt="Nhân vật nam">' : avatar();
+const sexSw = () => `<div class="vsw gsex" role="group" aria-label="Nhân vật"><button data-sex="m" class="${sex() === 'm' ? 'on' : ''}">Nam</button><button data-sex="f" class="${sex() === 'f' ? 'on' : ''}">Nữ</button></div>`;
 const GVK = 'hoc-view';
 const GV = () => localStorage.getItem(GVK) === 'game';
 const viewSw = () => `<div class="vsw" role="group" aria-label="Kiểu hiển thị"><button data-gv="0" class="${GV() ? '' : 'on'}">Cơ bản</button><button data-gv="1" class="${GV() ? 'on' : ''}">Game</button></div>`;
@@ -16,7 +20,7 @@ function gSlot([s, n]) {
 }
 function gameStatus() {
   const r = realm(), tot = Object.values(st.wd).reduce((a, x) => [a[0] + x.r, a[1] + x.r + x.w], [0, 0]), acc = tot[1] ? Math.round(tot[0] / tot[1] * 100) : 0;
-  const bar = (n, v, max, cls) => `<div class="gb2 ${cls}"><div><span>${n}</span><b>${v}${max ? ` / ${max}` : '%'}</b></div><i style="width:${Math.min(100, max ? v / max * 100 : v)}%"></i></div>`;
+  const bar = (n, v, max, cls) => `<div class="gb2 ${cls}"><div><span>${n}</span><b>${v}${max ? ` / ${max}` : '%'}</b></div><i style="--p:${Math.round(Math.min(100, max ? v / max * 100 : v))}"></i></div>`;
   const owned = ITEMS.filter(i => inv()[i.id]), t = titleName();
   const tabs = [['nv', 'Nhân vật', 'M16 4a5 5 0 1 1 0 10a5 5 0 1 1 0-10zM6 28q1-10 10-10t10 10z'], ['tui', 'Hành trang', 'M8 10h16l2 18H6zM12 10q0-6 4-6t4 6'], ['tt', 'Thành tựu', 'M9 4h14v6a7 7 0 0 1-14 0zM13 18h6v4h4v5H9v-5h4z'], ['lt', 'Linh thú', 'M16 6q9 0 9 10t-9 12t-9-12t9-10z'], ['shop', 'Cửa hàng', 'M5 12h22l-2 15H7zM9 12l3-7h8l3 7']];
   const body = gTab === 'tui' ? `<h3 class="grib">Hành trang</h3><div class="gbag">${owned.map(i => `<button class="gcell r${i.rar}${eq()[i.slot] === i.id ? ' on' : ''}" data-it="${eq()[i.slot] === i.id ? `off:${i.slot}` : `wear:${i.id}`}" aria-label="${i.name}, ${RAR[i.rar]}${eq()[i.slot] === i.id ? ', đang dùng' : ''}">${gIcon(i.slot, (i.look.split(':')[1] || (i.look[0] === '#' ? i.look : '')))}<span>${i.name}</span>${inv()[i.id] > 1 ? `<em>${inv()[i.id]}</em>` : ''}</button>`).join('')}${'<span class="gcell emp"></span>'.repeat(Math.max(0, 12 - owned.length))}</div>
@@ -24,17 +28,17 @@ function gameStatus() {
     : gTab === 'tt' ? `<h3 class="grib">Thành tựu ${ACH.filter(a => st.ach[a[0]]).length}/${ACH.length}</h3>${achHtml()}`
     : gTab === 'lt' ? `<h3 class="grib">Linh thú và linh mộc</h3><div class="ggrid">${gardenCard('pet')}${gardenCard('tree')}</div>${realmCard()}`
     : `<div class="gstage"><div class="gcol">${SLOTS.slice(0, 3).map(gSlot).join('')}</div>
-        <div class="ghero"><svg class="gring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="38"/><path d="M50 6v8M50 86v8M6 50h8M86 50h8M19 19l6 6M75 75l6 6M81 19l-6 6M25 75l-6 6"/></svg>${avatar()}</div>
+        <div class="ghero"><svg class="gring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="38"/><path d="M50 6v8M50 86v8M6 50h8M86 50h8M19 19l6 6M75 75l6 6M81 19l-6 6M25 75l-6 6"/></svg>${gArt()}</div>
         <div class="gcol">${SLOTS.slice(3).map(gSlot).join('')}<button class="gslot r2" data-gt="lt" aria-label="Linh thú">${gIcon('aura', '#7fc8a9')}<span>Linh thú</span></button></div></div>
-      <div class="gname2"><b>${myName()}</b>${t ? `<span>${t}</span>` : ''}<small>${r.name} · cấp ${r.i + 1}</small></div>
+      <div class="gname2"><b>${myName()}</b>${t ? `<span>${t}</span>` : ''}<small>${r.name} · cấp ${r.i + 1}</small>${sexSw()}</div>
       ${bar('Tu vi', Math.round(r.pct), 0, 'red')}${bar('Chân khí (độ chính xác)', acc, 0, 'blue')}${bar('Chuỗi ngày', streak(), Math.max(7, Math.ceil((streak() + 1) / 7) * 7), 'gold')}
       <div class="gstats"><span>Từ đã học<b>${known().length}</b></span><span>Bài đã học<b>${Object.keys(st.done).length}</b></span><span>${tx('pts')}<b>${st.xp}</b></span><span>Hoa được tặng<b>${st.flw | 0}</b></span></div>`;
   return `<div class="gs"><div class="gtop"><span class="grealm">${r.name}</span><span>${COIN}<b>${coin()}</b></span><span>✦ <b>${st.xp}</b></span></div>${body}
-    <nav class="gnav">${tabs.map(([k, n, d]) => `<button ${k === 'shop' ? 'data-it="shop"' : `data-gt="${k}"`} class="${gTab === k ? 'on' : ''}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg><span>${n}</span></button>`).join('')}</nav></div>`;
+    <nav class="gnav">${tabs.map(([k, n, d]) => `<button ${k === 'shop' ? 'data-it="shop"' : `data-gt="${k}"`} class="${gTab === k ? 'on' : ''}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg><span>${n}</span></button>`).join('')}</nav><p class="gcred">Hình nhân vật và khung: Meshy, CC BY 4.0</p></div>`;
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('#stDlg [data-gt]'); if (!b) return;
-  gTab = b.dataset.gt; $('#stDlg').innerHTML = statusHtml();
+  const b = e.target.closest('#stDlg [data-gt],#stDlg [data-sex]'); if (!b) return;
+  if (b.dataset.sex) { st.sex = b.dataset.sex; save(); } else gTab = b.dataset.gt; $('#stDlg').innerHTML = statusHtml();
 });
 
 // forest: isometric island, one tile per word, trees from plantSvg(); pan by dragging, zoom with buttons

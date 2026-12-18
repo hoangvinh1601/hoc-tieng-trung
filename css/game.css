@@ -1,9 +1,9 @@
-/* "Game" display mode (js/ui/gameview.js): status window HUD and isometric forest. Fixed game palette, no images. */
+/* "Game" display mode (js/ui/gameview.js): status window HUD and isometric forest. Art pieces from assets/ui (Meshy, CC BY 4.0). */
 .vsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;margin:6px 0}
 .vsw button{border:0;background:none;color:inherit;font:inherit;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;min-height:34px;cursor:pointer}
 .vsw button.on{background:var(--pri);color:#fff}
-#stDlg.gv{margin:-4px;border-radius:18px;overflow:hidden;color:#2b2620;
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cpath d='M0 210 60 150 110 190 170 110 240 180 300 130 400 200V300H0z' fill='%23000' opacity='.08'/%3E%3Cpath d='M0 250 80 200 150 240 230 180 310 230 400 190V300H0z' fill='%23000' opacity='.12'/%3E%3C/svg%3E") bottom/100% 60% no-repeat,radial-gradient(120% 70% at 50% 30%,#fbf8f1,#e4ded2 70%,#cfc7b8)}
+#stDlg.gv{margin:-4px;border-radius:18px;overflow:hidden;color:#f4ecd8;
+ background:linear-gradient(#0e1f1c33,#0e1f1ccc 55%,#0b1714f2),url("../assets/ui/bg-bay.webp") center top/cover #24403a}
 .gv .vsw{margin:10px 12px 0;background:#fffc;border-color:#b39a62}
 .gs{display:grid;gap:10px;padding:10px 12px 0}
 .gtop{display:flex;gap:8px;align-items:center;font-size:13px}.gtop span{background:#2b2620d9;color:#f6ecd2;border-radius:999px;padding:4px 10px;display:inline-flex;gap:4px;align-items:center}
@@ -22,7 +22,7 @@
 @keyframes gspin{to{transform:rotate(360deg)}}
 .gname2{display:grid;justify-items:center;gap:2px;text-align:center}.gname2 b{font-size:20px}.gname2 span{background:#c94a3a;color:#fff;font-size:12px;border-radius:6px;padding:1px 8px}.gname2 small{color:#6b6052}
 .gb2{position:relative;height:26px;border-radius:6px;background:#2b2620;overflow:hidden;border:1px solid #0006}
-.gb2>i{position:absolute;inset:0 auto 0 0;border-radius:5px}.gb2.red>i{background:linear-gradient(#e37a6a,#b5402f)}.gb2.blue>i{background:linear-gradient(#7fb6ec,#3c74c2)}.gb2.gold>i{background:linear-gradient(#f3d48a,#c99a3c)}
+.gb2>i{position:absolute;inset:0 auto 0 0;border-radius:5px;width:calc(var(--p) * 1%)}.gb2.red>i{background:linear-gradient(#e37a6a,#b5402f)}.gb2.blue>i{background:linear-gradient(#7fb6ec,#3c74c2)}.gb2.gold>i{background:linear-gradient(#f3d48a,#c99a3c)}
 .gb2>div{position:relative;z-index:1;display:flex;justify-content:space-between;padding:0 10px;line-height:26px;color:#fff;font-size:13px;text-shadow:0 1px 2px #000}
 .gstats{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:14px}.gstats span{display:flex;justify-content:space-between;border-bottom:1px dashed #b39a6288;padding:2px 0}
 .grib{justify-self:start;margin:4px 0 0;padding:4px 18px;background:linear-gradient(#f3d48a,#c99a3c);color:#3b2808;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);font-size:15px}
@@ -53,3 +53,33 @@
 .f3d{position:relative;height:clamp(320px,62vh,640px);border-radius:14px;overflow:hidden;background:#bfe3f2;box-shadow:inset 0 0 0 2px #c99a3c}
 .f3d canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .f3d canvas:focus-visible{outline:3px solid var(--acc,#2563eb);outline-offset:-3px}
+
+/* game view skin: Meshy UI kit pieces */
+#dlgBody:has(#stDlg.gv) .dlgx{width:40px;height:40px;font-size:0;border:0;background:url("../assets/ui/x.webp") center/26px no-repeat,radial-gradient(#2b2620e6 60%,#0000 62%)}
+.gv .vsw{background:#0b1714b3;border-color:#c9a85e}.gv .vsw button.on{background:linear-gradient(#5fbf8f,#2f7a5a);color:#fff}
+.gv .gtop span{background:#0b1714c7;border:1px solid #c9a85e88}
+.gv .gtop .grealm{background:url("../assets/ui/plate-gold.webp") center/100% 100%;clip-path:none;color:#3b2808;padding:6px 22px}
+.gv .grib{background:url("../assets/ui/plate-jade.webp") center/100% 100%;clip-path:none;color:#0f2a1f;padding:7px 26px}
+.gv .gslot,.gv .gcell{background:url("../assets/ui/slot.webp") center/100% 100%;border:0;box-shadow:none;color:#e9f3ea;padding:6px}
+.gv .gslot.emp,.gv .gcell.emp{opacity:.8}
+.gv .r1,.gv .r2,.gv .r3{border:0!important}.gv .r1{filter:drop-shadow(0 0 3px #4f9ad8)}.gv .r2{filter:drop-shadow(0 0 4px #b07ae6)}.gv .r3{filter:drop-shadow(0 0 6px #f2c230)}
+.gv .gart{position:relative;width:min(210px,100%);height:auto;max-height:380px;object-fit:contain;-webkit-mask:radial-gradient(closest-side,#000 72%,#0000);mask:radial-gradient(closest-side,#000 72%,#0000)}
+.gv .gring{stroke:#e9d08a}
+.gv .gname2{background:url("../assets/ui/scroll.webp") center/100% 100%;color:#2b2620;padding:16px 34px 14px;justify-self:center;min-width:min(320px,100%)}
+.gv .gname2 small{color:#5a4f40}.gv .gsex{margin:4px 0 0;background:#fffc}.gv .gsex button{padding:3px 12px;min-height:28px;color:#2b2620}
+.gv .gb2{height:34px;background:none;border:0;overflow:visible}
+.gv .gb2::before{content:'';position:absolute;inset:0;background:url("../assets/ui/bar-red.webp") center/100% 100%}
+.gv .gb2.blue::before{background-image:url("../assets/ui/bar-blue.webp")}.gv .gb2.gold::before{filter:hue-rotate(38deg) saturate(.85) brightness(1.2)}
+/* the brush bar shows full; a dark cover hides the part not reached yet (tube spans about 7% to 84%) */
+.gv .gb2>i{inset:30% 16% 30% calc(7% + .77% * var(--p));width:auto;background:#0b1714d9!important;border-radius:3px}
+.gv .gb2>div{padding:0 18% 0 8%;line-height:34px;font-size:12px}
+.gv .gstats{border-image:url("../assets/ui/panel.webp") 46 fill/18px stretch;padding:18px 22px;color:#0f2a1f;font-weight:600}
+.gv .gstats span{border-color:#0f2a1f44}
+.gv .gs .card,.gv .gs .item{background:#0b1714d9;border:2px solid #c9a85e88;color:#f4ecd8}
+.gv .gnav{background:linear-gradient(#0b1714e6,#06100d)}
+.gv .gnav svg{width:54px;height:54px;padding:15px;border:0;border-radius:0;background:url("../assets/ui/ring.webp") center/100% 100%;fill:#e9f3ea}
+.gv .gnav button.on svg{background:url("../assets/ui/ring.webp") center/100% 100%;filter:drop-shadow(0 0 6px #f3d48a);box-shadow:none;fill:#f3d48a}
+.gcred{margin:0;padding:0 0 8px;font-size:10px;text-align:center;opacity:.7}.f3bar{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.f3bar button{pointer-events:auto;background:#0b1714b8;color:#f4ecd8;border-color:#c9a85e88;font-size:12px;min-height:34px}
+.f3load{position:absolute;inset:0;display:grid;place-items:center;background:#0b1714cc;color:#f4ecd8;font-weight:700}
+.f3load[hidden]{display:none}
