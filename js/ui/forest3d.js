@@ -13,6 +13,7 @@ function f3dHtml(ws, sel) {
   setTimeout(() => f3dMount(ws, sel));
   return `<div id="f3d" class="f3d"><canvas tabindex="0" aria-label="Rừng 3D: chạm mặt đất để đi, chạm cây để xem, kéo để xoay, chụm hoặc lăn chuột để phóng to"></canvas>
    <div class="f3bar"><button class="chipbtn" data-f3="s">Cảnh: ${F3S[o.s]}</button><button class="chipbtn" data-f3="q">Chất lượng: ${o.q ? 'Cao' : 'Thấp'}</button><button class="chipbtn" data-f3="h">Về vườn</button></div>
+   <button class="f3cmp" data-f3="h" hidden aria-label="Hướng về vườn của tôi"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2l6 18-6-4-6 4z" fill="currentColor"/></svg><span></span></button>
    <div class="f3load" role="status">Đang dựng rừng…</div></div>
    <p class="small mute" style="margin:0">Cây trong rào đá là cây của bạn, mỗi cây ghi tên từ đã gieo. Chạm đất để đi, chạm cây để xem cây. Kéo để xoay góc nhìn, chụm hai ngón hoặc lăn chuột để phóng to. Bàn phím: mũi tên hoặc WASD. ${ws.filter(w => canPick(w.id)).length} cây có thể hái hôm nay (đốm sáng vàng). Máy chạy chậm thì chọn Chất lượng: Thấp.</p>`;
 }
@@ -248,6 +249,7 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
   const G = { dot: new T.SphereGeometry(.16, 10, 8), glow: new T.SphereGeometry(.2, 12, 10), ring: new T.TorusGeometry(1.2, .07, 8, 40), seed: new T.SphereGeometry(.3, 12, 8), halo: new T.CircleGeometry(1.3, 32).rotateX(-Math.PI / 2) };
   const haloM = new T.MeshBasicMaterial({ map: f3Tex(T, 64, 64, (x, w, h) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff3b0cc'); g.addColorStop(.6, '#ffe58a55'); g.addColorStop(1, '#ffe58a00'); x.fillStyle = g; x.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false, blending: T.AdditiveBlending });
   const MT = { fruit: M('#ff8a1f', { roughness: .4 }), fl: M('#ff8fb1', { roughness: .5 }), gold: new T.MeshBasicMaterial({ color: '#ffe27a' }), sel: new T.MeshBasicMaterial({ color: '#ffd54f' }), seed: M('#6b4a2b') };
+  const pinM = new T.SpriteMaterial({ map: f3Tex(T, 64, 96, x => { x.fillStyle = '#ffcf4a'; x.strokeStyle = '#6b4a12'; x.lineWidth = 5; x.beginPath(); x.arc(32, 32, 24, Math.PI * .8, Math.PI * .2); x.lineTo(32, 90); x.closePath(); x.fill(); x.stroke(); x.fillStyle = '#fff8e0'; x.beginPath(); x.arc(32, 32, 10, 0, 7); x.fill(); }), depthTest: false, fog: false, sizeAttenuation: false });
   const trees = [], hits = [];
   ws.forEach((w, k) => {
     const g = new T.Group(), s = fStage(w.id), kind = fKind(w.id), isDry = fDry(w.id), rnd = q => ((k * 9301 + q * 49297) % 233280) / 233280;
@@ -261,6 +263,7 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
       top = t.h * sc + .2;
       if (s >= 5 && kind !== 1) for (let d = 0; d < 9; d++) add(G.dot, kind ? MT.fruit : MT.fl, Math.cos(d * 2.4) * 1.6 * sc, top * (.45 + (d % 3) * .12), Math.sin(d * 2.4) * 1.6 * sc); }
     const halo = add(G.halo, haloM, 0, .06, 0); halo.castShadow = halo.receiveShadow = false;
+    const pin = new T.Sprite(pinM); pin.center.set(.5, 0); pin.scale.set(.026, .039, 1); pin.position.y = top + .9; pin.renderOrder = 2; g.add(pin);
     const lab = f3dLabel(T, w.t); lab.position.y = Math.min(top + .45, 1.9); g.add(lab);
     const mark = add(G.glow, MT.gold, 0, top + 1, 0); mark.castShadow = false; mark.visible = false;
     const ring = add(G.ring, MT.sel, 0, .08, 0); ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.castShadow = false;
@@ -280,6 +283,10 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
   // the player: stand-in first, the Meshy model swaps in when it has loaded
   const me = new T.Group(), female = typeof sex === 'function' && sex() === 'f';
   let body = f3Stand(T, M, female); me.add(body); me.position.set(SP[0], hgt(SP[0], SP[1]), SP[1]); me.rotation.y = Math.atan2(GT[0] - SP[0], GT[1] - SP[1]); S.add(me);
+  // glowing line on the ground along the wall
+  const bG = new T.RingGeometry(FR - .55, FR - .3, 160, 1).rotateX(-Math.PI / 2), bp = bG.attributes.position;
+  for (let i = 0; i < bp.count; i++) bp.setY(i, hgt(bp.getX(i), bp.getZ(i)) + .06);
+  const bMat = new T.MeshBasicMaterial({ color: '#ffd76a', transparent: true, opacity: .7, depthWrite: false, blending: T.AdditiveBlending, fog: false }); S.add(new T.Mesh(bG, bMat));
   // gate sign over the gap in the wall
   const sign = f3dLabel(T, 'Vườn của tôi'); sign.position.set(Math.cos(GA) * FR, hgt(Math.cos(GA) * FR, Math.sin(GA) * FR) + 1.9, Math.sin(GA) * FR); sign.scale.multiplyScalar(1.1); S.add(sign);
   [-.2, .2].forEach(da => { const x = Math.cos(GA + da) * FR, z = Math.sin(GA + da) * FR, m = new T.Mesh(new T.CylinderGeometry(.09, .11, 1.6, 7), M('#8a6a3a')); m.position.set(x, hgt(x, z) + .8, z); m.castShadow = hi; S.add(m); });
@@ -294,6 +301,7 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
 
   // camera and input
   let yaw = Math.atan2(SP[0] - GT[0], SP[1] - GT[1]), pitch = .3, dist = 7 + c * .3, goal = null, onArrive = null, last = performance.now(), stop = false, shown = false;
+  const cmp = box.querySelector('.f3cmp'), cmpI = cmp.querySelector('svg'), cmpT = cmp.querySelector('span');
   const keys = {}, Pp = new Map(), ray = new T.Raycaster(), v2 = new T.Vector2(), tmp = new T.Vector3(), lim = LIM;
   const pick = (cx, cy) => { const r = cv.getBoundingClientRect(); v2.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(v2, cam); return ray; };
   const ok = (x, z) => Math.hypot(x, z) < lim && wet(x, z) > .4;
@@ -332,6 +340,9 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
     const moving = !!(mx || mz); if (mix) { p.y = hgt(p.x, p.z); anim(moving ? 'Walking' : 'Idle'); mix.update(dt); } else { p.y = hgt(p.x, p.z) + (moving ? Math.abs(Math.sin(now / 110)) * .05 : 0); body.rotation.x = moving ? .06 : 0; body.rotation.z = moving ? Math.sin(now / 220) * .04 : 0; }
     if (water.material.uniforms) water.material.uniforms.time.value += dt * .6; else TX.water.offset.set(now / 60000, now / 45000);
     for (let i = 0; i < pN; i++) { pa[i * 3 + 1] += dt * .12; pa[i * 3] += Math.sin(now / 1500 + i) * dt * .1; if (pa[i * 3 + 1] > 5) pa[i * 3 + 1] = .4; } pG.attributes.position.needsUpdate = true;
+    bMat.opacity = .45 + Math.sin(now / 500) * .25;
+    const pd = Math.hypot(p.x, p.z); cmp.hidden = pd < FR - .5;
+    if (!cmp.hidden) { const fx = -Math.sin(yaw), fz = -Math.cos(yaw), tx = -p.x / pd, tz = -p.z / pd; cmpI.style.transform = `rotate(${Math.atan2(tx * Math.cos(yaw) - tz * Math.sin(yaw), tx * fx + tz * fz)}rad)`; cmpT.textContent = `Vườn ${Math.round(pd - FR)} m`; }
     trees.forEach(t => { if (t.mark.visible) t.mark.position.y += Math.sin(now / 300) * .004;  });
     cam.position.set(p.x + Math.sin(yaw) * Math.cos(pitch) * dist, p.y + Math.sin(pitch) * dist + 1.6, p.z + Math.cos(yaw) * Math.cos(pitch) * dist);
     for (let k = 1; k > .45 && Math.hypot(cam.position.x, cam.position.z) > LIM + 3; k -= .1) cam.position.set(p.x + Math.sin(yaw) * Math.cos(pitch) * dist * k, p.y + Math.sin(pitch) * dist * k + 1.6, p.z + Math.cos(yaw) * Math.cos(pitch) * dist * k);

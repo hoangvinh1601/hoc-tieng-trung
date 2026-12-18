@@ -83,3 +83,5 @@
 .f3bar button{pointer-events:auto;background:#0b1714b8;color:#f4ecd8;border-color:#c9a85e88;font-size:12px;min-height:34px}
 .f3load{position:absolute;inset:0;display:grid;place-items:center;background:#0b1714cc;color:#f4ecd8;font-weight:700}
 .f3load[hidden]{display:none}
+.f3cmp{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;background:#0b1714c8;color:#ffd76a;border:1px solid #c9a85e88;font:700 13px system-ui,sans-serif;cursor:pointer}
+.f3cmp[hidden]{display:none}.f3cmp svg{transition:none}

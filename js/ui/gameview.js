@@ -3,7 +3,7 @@
    Saved per device. Game art: Meshy (CC BY 4.0) pieces in assets/ui; the rest is SVG/CSS. */
 const sex = () => st.sex === 'f' ? 'f' : 'm';
 // female 2D art is not in yet: the SVG avatar stands in
-const gArt = () => `<img class="gart" src="assets/ui/hero-${sex()}.webp" width="440" height="788" alt="Nhân vật ${sex() === 'm' ? 'nam' : 'nữ'}">`;
+const gArt = () => `<img class="gart" src="assets/ui/hero-${sex()}.webp?v=2" width="440" height="788" alt="Nhân vật ${sex() === 'm' ? 'nam' : 'nữ'}">`;
 const sexSw = () => `<div class="vsw gsex" role="group" aria-label="Nhân vật"><button data-sex="m" class="${sex() === 'm' ? 'on' : ''}">Nam</button><button data-sex="f" class="${sex() === 'f' ? 'on' : ''}">Nữ</button></div>`;
 const GVK = 'hoc-view';
 const GV = () => localStorage.getItem(GVK) === 'game';
@@ -34,7 +34,7 @@ function gameStatus() {
       ${bar('Tu vi', Math.round(r.pct), 0, 'red')}${bar('Chân khí (độ chính xác)', acc, 0, 'blue')}${bar('Chuỗi ngày', streak(), Math.max(7, Math.ceil((streak() + 1) / 7) * 7), 'gold')}
       <div class="gstats"><span>Từ đã học<b>${known().length}</b></span><span>Bài đã học<b>${Object.keys(st.done).length}</b></span><span>${tx('pts')}<b>${st.xp}</b></span><span>Hoa được tặng<b>${st.flw | 0}</b></span></div>`;
   return `<div class="gs"><div class="gtop"><span class="grealm">${r.name}</span><span>${COIN}<b>${coin()}</b></span><span>✦ <b>${st.xp}</b></span></div>${body}
-    <nav class="gnav">${tabs.map(([k, n, d]) => `<button ${k === 'shop' ? 'data-it="shop"' : `data-gt="${k}"`} class="${gTab === k ? 'on' : ''}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg><span>${n}</span></button>`).join('')}</nav><p class="gcred">Hình nhân vật và khung: Meshy, CC BY 4.0</p></div>`;
+    <nav class="gnav">${tabs.map(([k, n, d]) => `<button ${k === 'shop' ? 'data-it="shop"' : `data-gt="${k}"`} class="${gTab === k ? 'on' : ''}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg><span>${n}</span></button>`).join('')}</nav><p class="gcred">Hình nhân vật nam và khung: Meshy, CC BY 4.0 · Hình nhân vật nữ: Canva AI</p></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('#stDlg [data-gt],#stDlg [data-sex]'); if (!b) return;
