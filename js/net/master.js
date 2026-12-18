@@ -2,6 +2,7 @@
 /* ---------- test (master) account: profiles.test, set by the owner on the server ----------
    Each time it signs in, everything the app holds is unlocked at the top level, so new lessons, words, items
    and badges shipped later are added too, and the streak never breaks. Called from loadMe() in js/net/sb.js.
+   Rule from the owner: every new feature adds its own "full" top-up here (forest, harvest, stages, items...).
    The server keeps such accounts off every ranking and weekly reward (private.board_rank, test=is.false). */
 async function masterUp() {
   const d = new Date(), t = Date.now(), due = dayN() + 30;
@@ -17,5 +18,12 @@ async function masterUp() {
     ws.forEach(w => top(w.id));
     st.hsk[lv] = { p: [...Array(Math.ceil(ws.length / PACK)).keys()], best: 100 };
   }))).catch(() => {}); // a level that fails to load is filled next time
+  if (typeof MINE === 'object') { // Rừng của tôi: a sample passage when the test account has none, every tree full grown, harvest full
+    if (!MINE.ps.length && !MINE.w.length) { MINE.ps.push({ id: 'test-forest', title: 'Bài thử rừng', at: t,
+      text: '我們在山上種了很多樹。春天的時候，花開得很漂亮，有紅色的花，也有白色的花。秋天，樹上的蘋果和橘子都熟了。小鳥在樹林裡唱歌，我和朋友一起去爬山，喝茶，看海。老師說，種樹可以讓空氣更乾淨，也可以保護地球。' }); saveMine(); }
+    await loadDict().catch(() => {});
+    fWords().forEach(w => top(w.id));
+    Object.assign(hv(), { n: [99, 99, 99], r: [99, 99, 99], p: {} }); st.forest = Object.assign(st.forest || {}, { lock: 0 });
+  }
   save();
 }
