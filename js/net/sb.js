@@ -56,7 +56,7 @@ async function signIn(email, password) {
 }
 async function signOut() {
   await sbReq('/auth/v1/logout', { method: 'POST' }).catch(() => {});
-  setSession(null); SB.me = null; SB.admin = false; GIFT.send = null;
+  setSession(null); localStorage.removeItem('hoc-test'); SB.me = null; SB.admin = false; GIFT.send = null;
   let g = null; try { g = JSON.parse(localStorage.getItem(GKEY)); localStorage.removeItem(GKEY); localStorage.removeItem(OKEY); } catch (e) {}
   useState(g ? upgrade(g) : Object.assign(fresh(), { set: st.set }));
 }
@@ -101,6 +101,7 @@ async function loadMe() {
   const [me] = await rest(`profiles?id=eq.${myId()}&select=*`); SB.me = me;
   SB.admin = (await rest(`admins?user_id=eq.${myId()}&select=user_id`)).length > 0;
   checkNudges(); checkGifts(); GIFT.send = sendGift;
+  if (me && me.test) localStorage.setItem('hoc-test', '1'); else localStorage.removeItem('hoc-test'); // lets en.html and vi.html top up too
   if (me && me.test && typeof masterUp === 'function') await masterUp(); // js/net/master.js
 }
 

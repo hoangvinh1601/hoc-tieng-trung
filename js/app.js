@@ -75,9 +75,9 @@ function closeDlg() {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#dlg').classList.contains('on') && $('#dlgClose')) $('#dlgClose').click(); });
 $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg' && $('#dlgClose')) $('#dlgClose').click(); });
 function langDlg() {
-  openDlg(`<h3>Bạn muốn học tiếng gì?</h3><div class="langs">${[['zh', '中', 'Tiếng Trung', './'], ['en', 'En', 'Tiếng Anh', 'en.html']].map(([k, b, n, u]) => LANG.id === k
+  openDlg(`<h3>Bạn muốn học tiếng gì?</h3><div class="langs">${[['zh', '中', 'Tiếng Trung', './'], ['en', 'En', 'Tiếng Anh', 'en.html'], ['vi', 'Vi', 'Tiếng Việt và dân tộc', 'vi.html']].map(([k, b, n, u]) => LANG.id === k
     ? `<span class="btn alt wide" aria-current="true"><b>${b}</b> ${n} · đang học</span>` : `<a class="btn wide" href="${u}"><b>${b}</b> Chuyển sang ${n}</a>`).join('')}</div>
-    <p class="small mute">Mỗi tiếng có tiến độ riêng, đổi qua lại không mất bài đã học. Tài khoản và ${ghName()} hiện chỉ có ở tiếng Trung; tiếng Anh lưu trên máy này.</p>`);
+    <p class="small mute">Mỗi tiếng có tiến độ riêng, đổi qua lại không mất bài đã học. Tài khoản và ${ghName()} hiện chỉ có ở tiếng Trung; tiếng Anh và tiếng Việt lưu trên máy này.</p>`);
 }
 $('#dlg').onclick = e => { if (e.target.id === 'dlg') closeDlg(); };
 function wordDlg(w) {
@@ -98,7 +98,7 @@ async function charDlg(c) {
 function settings() {
   const hasZh = voices().length;
   openDlg(`<h3>Cài đặt</h3>
-   <label class="f">Ngôn ngữ đang học<select id="sL">${[['zh', 'Tiếng Trung', './'], ['en', 'Tiếng Anh', 'en.html']].map(([k, n, u]) => `<option value="${u}" ${LANG.id === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+   <label class="f">Ngôn ngữ đang học<select id="sL">${[['zh', 'Tiếng Trung', './'], ['en', 'Tiếng Anh', 'en.html'], ['vi', 'Tiếng Việt và dân tộc', 'vi.html']].map(([k, n, u]) => `<option value="${u}" ${LANG.id === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
    <label class="f">Câu chuyện<select id="sM">${Object.values(MODES).map(m => `<option value="${m.id}" ${TH() === m ? 'selected' : ''}>${m.name}</option>`).join('')}</select></label>
    <label class="f">Mục tiêu mỗi ngày<select id="sG">${[1, 2, 3].map(n => `<option value="${n}" ${st.set.goal === n ? 'selected' : ''}>${n} bài (khoảng ${n * 5} phút)</option>`).join('')}</select></label>
    ${LANG.ime ? `<label class="f" style="grid-auto-flow:column;justify-content:start;align-items:center;gap:8px"><input type="checkbox" id="sP" ${st.set.py ? 'checked' : ''} style="width:22px;height:22px"> Hiện pinyin trên chữ Hán</label>` : ''}

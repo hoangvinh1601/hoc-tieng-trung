@@ -14,16 +14,19 @@ async function masterUp() {
   ITEMS.forEach(i => { st.inv[i.id] = Math.max(1, st.inv[i.id] | 0); });
   for (let i = 0; i < 60; i++, d.setDate(d.getDate() - 1)) st.act[dkey(d)] = Math.max(st.act[dkey(d)] | 0, st.set.goal); // last 60 days
   Object.assign(st, { xp: Math.max(st.xp | 0, 999999), coin: Math.max(st.coin | 0, 99999), cg: CG_AT.length - 1 });
-  await Promise.all(HSK_LV.map(([lv]) => loadHsk(lv).then(ws => {
+  if (LANG.id === 'zh') await Promise.all(HSK_LV.map(([lv]) => loadHsk(lv).then(ws => {
     ws.forEach(w => top(w.id));
     st.hsk[lv] = { p: [...Array(Math.ceil(ws.length / PACK)).keys()], best: 100 };
   }))).catch(() => {}); // a level that fails to load is filled next time
-  if (typeof MINE === 'object') { // Rừng của tôi: a sample passage when the test account has none, every tree full grown, harvest full
+  if (LANG.id === 'zh' && typeof MINE === 'object') { // Rừng của tôi: a sample passage when the test account has none, every tree full grown, harvest full
     if (!MINE.ps.length && !MINE.w.length) { MINE.ps.push({ id: 'test-forest', title: 'Bài thử rừng', at: t,
       text: '我們在山上種了很多樹。春天的時候，花開得很漂亮，有紅色的花，也有白色的花。秋天，樹上的蘋果和橘子都熟了。小鳥在樹林裡唱歌，我和朋友一起去爬山，喝茶，看海。老師說，種樹可以讓空氣更乾淨，也可以保護地球。' }); saveMine(); }
     await loadDict().catch(() => {});
     fWords().forEach(w => top(w.id));
     Object.assign(hv(), { n: [99, 99, 99], r: [99, 99, 99], p: {} }); st.forest = Object.assign(st.forest || {}, { lock: 0 });
   }
+  if (typeof dtUp === 'function') dtUp(); // Bách tộc (vi.html): every village visited, every title
   save();
 }
+// en.html and vi.html have no accounts: the flag is set on this device when the test account signs in on the Chinese page
+if (typeof rest !== 'function' && localStorage.getItem('hoc-test') === '1') addEventListener('load', () => masterUp().then(() => typeof render === 'function' && render()));

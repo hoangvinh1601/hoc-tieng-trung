@@ -1,5 +1,6 @@
 'use strict';
 /* ---------- English pack: swaps the Chinese-only parts of the shared engine (loaded by en.html, after the views, before app.js) ---------- */
+const LB = (s, k = s) => (Z.lab && Z.lab[k]) || s; // per-pack wording (data/vi.js sets Z.lab)
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const enNorm = s => String(s || '').toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim();
 const lev = (a, b) => { const d = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -28,9 +29,9 @@ G.tone = () => G.sound(allSnd(Z.snd));
 G.spell = w => ({ type: 'spell', kind: 'Viết từ', w, time: 60 });
 G.blank = s => { const c = Z.words.filter(w => LANG.find(w, s)); return c.length ? { type: 'spell', kind: 'Điền từ', w: pick(c), s, time: 60 } : G.sentMeaning(s); };
 VIEW.spell = ex => `<p class="q">${ex.s ? 'Điền từ còn thiếu vào câu' : 'Nghe rồi viết từ có nghĩa này'}</p>
-  <div class="show">${ex.s ? `<p class="zh gapline">${ex.s.t.replace(new RegExp(`\\b${reEsc(ex.w.t)}\\b`, 'i'), '<u class="gap">＿＿＿</u>')}</p><p>${ex.s.v}</p>`
+  <div class="show">${ex.s ? `<p class="zh gapline">${ex.s.t.replace(LANG.wre ? LANG.wre(ex.w.t) : new RegExp(`\\b${reEsc(ex.w.t)}\\b`, 'i'), '<u class="gap">＿＿＿</u>')}</p><p>${ex.s.v}</p>`
     : `<p style="font-size:24px;font-weight:700;margin:0">${ex.w.v}</p><p class="mute">${ex.w.p}</p>`}${playBtn(ex.s ? ex.s.t : ex.w.t, 'play sm')}</div>
-  <label class="f">Từ tiếng Anh<input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>`;
+  <label class="f">${LB('Từ tiếng Anh')}<input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>`;
 MOUNT.spell = ex => {
   const inp = $('#ans'); inp.focus(); if (!ex.s) say(ex.w.t);
   const go = () => { const v = enNorm(inp.value), t = enNorm(ex.w.t), d = v ? lev(v, t) : 9, res = d === 0 ? true : d === 1 && t.length > 3 ? 'mid' : false;
@@ -41,17 +42,17 @@ MOUNT.spell = ex => {
 };
 
 /* ---------- IELTS-style writing: timed, word count, model answer, self-check on the 4 criteria ---------- */
-const CRIT = ['Trả lời đủ mọi ý của đề (Task Response)', 'Mỗi đoạn một ý, có từ nối hợp lý (Coherence and Cohesion)', 'Dùng từ đúng, không lặp lại một từ quá nhiều (Lexical Resource)', 'Đúng thì, đúng dạng động từ, có cả câu đơn và câu ghép (Grammar)'];
-const wc = s => (s.match(/[A-Za-z’']+/g) || []).length;
+const CRIT = Z.crit || ['Trả lời đủ mọi ý của đề (Task Response)', 'Mỗi đoạn một ý, có từ nối hợp lý (Coherence and Cohesion)', 'Dùng từ đúng, không lặp lại một từ quá nhiều (Lexical Resource)', 'Đúng thì, đúng dạng động từ, có cả câu đơn và câu ghép (Grammar)'];
+const wc = s => (s.match(/[\p{L}’']+/gu) || []).length;
 G.essay = p => ({ type: 'essay', kind: `Viết · ${p.title}`, p, time: p.time * 60 });
 VIEW.essay = ex => `<p class="q">${ex.p.q}</p><p class="small mute">Ít nhất ${ex.p.words} từ, ${ex.p.time} phút.</p>
-  <textarea id="ans" rows="10" lang="en" spellcheck="false" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line)">${esc((st.ew || {})[ex.p.title] || '')}</textarea><p class="small" id="wc" aria-live="polite"></p>`;
+  <textarea id="ans" rows="10" lang="${LANG.id}" spellcheck="false" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line)">${esc((st.ew || {})[ex.p.title] || '')}</textarea><p class="small" id="wc" aria-live="polite"></p>`;
 MOUNT.essay = ex => {
   const inp = $('#ans'), cnt = () => { const n = wc(inp.value); $('#wc').textContent = `${n} từ${n < ex.p.words ? `, còn thiếu ${ex.p.words - n}` : ''}`; };
   inp.oninput = () => { cnt(); (st.ew = st.ew || {})[ex.p.title] = inp.value; save(); }; cnt();
   const end = () => { clearInterval(timer); inp.readOnly = true; const n = wc(inp.value);
     foot(`<div class="fb"><div class="h">Bài mẫu</div><p style="white-space:pre-line;text-align:left">${ex.p.model}</p>
-      <div class="small" style="text-align:left">Bài của bạn: ${n} từ${n < ex.p.words ? ` (đề yêu cầu ít nhất ${ex.p.words})` : ''}. Tự chấm theo 4 tiêu chí IELTS:<ul>${CRIT.map(c => `<li>${c}</li>`).join('')}</ul></div>
+      <div class="small" style="text-align:left">Bài của bạn: ${n} từ${n < ex.p.words ? ` (đề yêu cầu ít nhất ${ex.p.words})` : ''}. ${LB('Tự chấm theo 4 tiêu chí IELTS')}:<ul>${CRIT.map(c => `<li>${c}</li>`).join('')}</ul></div>
       ${(ex.p.tips || []).map(id => tipHtml(id)).join('')}</div><button class="btn alt" id="selfNo">Cần viết lại</button><button class="btn" id="selfOk">Đạt cả 4</button>`, 'mid');
     $('#selfNo').onclick = () => finish(ex, false, '<p class="small">Bài của bạn vẫn được lưu. Lần sau mở lại đề này, sửa tiếp từ bản cũ.</p>');
     $('#selfOk').onclick = () => finish(ex, true, ''); };
@@ -85,7 +86,7 @@ const enWordDlg = w => {
    ${sentsOf(w).map(egRow).join('')}`);
 };
 addEventListener('DOMContentLoaded', () => { wordDlg = enWordDlg; }); // app.js declares its own wordDlg after this file
-function sentTips(s) { return /\b(yesterday|today|tomorrow|every|always|usually|often|never|last|next|ago|morning|evening|at \d)/i.test(s) ? ['e-g2'] : []; }
+function sentTips(s) { return (Z.timeRe || /\b(yesterday|today|tomorrow|every|always|usually|often|never|last|next|ago|morning|evening|at \d)/i).test(s) ? ['e-g2'] : []; }
 
 /* ---------- tabs, handbook, practice ---------- */
 TABS.splice(0, TABS.length, ...TABS.filter(([id]) => !LANG.hide.includes(id)));
@@ -96,11 +97,11 @@ const vLearn0 = vLearn; vLearn = () => relabel(vLearn0());
 TIP_G.splice(0, TIP_G.length, ...Z.tipG); TIPS.splice(0, TIPS.length, ...Z.tips);
 Object.keys(TIP).forEach(k => delete TIP[k]); Z.tips.forEach(t => { TIP[t.id] = t; }); TIP.g1 = TIP['e-g2'];
 
-const lookup = q => { q = enNorm(q); if (!q) return '<p class="small mute">Gõ từ tiếng Anh hoặc nghĩa tiếng Việt.</p>';
+const lookup = q => { q = enNorm(q); if (!q) return `<p class="small mute">${LB('Gõ từ tiếng Anh hoặc nghĩa tiếng Việt.')}</p>`;
   const hit = ALLW.filter(w => enNorm(w.t).startsWith(q) || enNorm(w.v).includes(q)).slice(0, 20);
   return hit.length ? hit.map(wRow).join('') : `<p class="small">Chưa có “${esc(q)}” trong ${ALLW.length} từ của app. Thử từ khác, hoặc tra ở các trang trong mục Tài liệu.</p>`; };
 const wRow = w => `<button class="wl" data-word="${w.id}"><span class="zh">${w.t}</span><span style="flex:1">${w.v}<br><span class="small mute">${w.p}</span></span></button>`;
-SUBS.splice(0, SUBS.length, ['ipa', 'Bảng IPA'], ['pair', 'Cặp âm'], ['tra', 'Tra từ'], ['vocab', 'Từ vựng'], ['gram', 'Ngữ pháp'], ['ielts', 'IELTS'], ['meo', 'Mẹo'], ['res', 'Tài liệu']);
+SUBS.splice(0, SUBS.length, ['ipa', LB('Bảng IPA')], ['pair', 'Cặp âm'], ['tra', 'Tra từ'], ['vocab', 'Từ vựng'], ['gram', 'Ngữ pháp'], ['ielts', LB('IELTS')], ['meo', 'Mẹo'], ['res', 'Tài liệu']);
 sub = 'ipa';
 ['tone', 'ini', 'fin', 'rule', 'sandhi', 'stroke', 'rad', 'ts'].forEach(k => delete SUBV[k]);
 Object.assign(SUBV, {
@@ -108,36 +109,36 @@ Object.assign(SUBV, {
   pair: () => `<p>Mỗi cặp chỉ khác một âm. Nghe nhiều lần cho tới khi phân biệt được, rồi tự đọc cả hai.</p>${Z.snd.map((g, i) => { const ps = Z.minpairs.filter(p => p.g === i); return ps.length ? `<h3>${g.g}</h3>${pairHtml(ps)}` : ''; }).join('')}`,
   tra: () => `<label class="f">Tra từ<input type="search" id="enQ" autocomplete="off" spellcheck="false" placeholder="vd: sample, giao hàng"></label><div id="enRes">${lookup('')}</div>`,
   vocab: () => Z.lessons.map(l => `<h3 style="margin-top:18px">${l.name}</h3>${l.words.map(id => wRow(W[id])).join('')}`).join(''),
-  ielts: () => `<p>Đề viết và nói theo dạng IELTS, do app soạn, có đếm giờ và bài mẫu để so sánh. Bài nói không được máy chấm điểm: bạn ghi âm, nghe lại và tự so với bài mẫu.</p>
+  ielts: () => `<p>${LB('Đề viết và nói theo dạng IELTS, do app soạn, có đếm giờ và bài mẫu để so sánh. Bài nói không được máy chấm điểm: bạn ghi âm, nghe lại và tự so với bài mẫu.', 'ielts')}</p>
     <h3>Viết</h3><div class="grid">${Z.writing.map((p, i) => `<div class="card"><b>${p.title}</b><p class="small">${p.q}</p><button class="btn alt" data-ew="${i}">Viết ${p.time} phút</button></div>`).join('')}</div>
     <h3 style="margin-top:20px">Nói</h3><div class="grid">${Z.speaking.map((p, i) => `<div class="card"><b>Part ${p.part} · ${p.title}</b><p class="small">${p.q[0]}</p><button class="btn alt" data-es="${i}">Luyện nói</button></div>`).join('')}</div>`,
   res: () => `<p>Nguồn miễn phí nên dùng thêm. App chỉ tham khảo cách sắp xếp nội dung của các trang này; bài học trong app do app tự soạn.</p><div class="grid">${Z.res.map(([n, u, d]) => `<div class="card"><b>${u ? `<a href="${u}" target="_blank" rel="noopener">${n}</a>` : n}</b><p class="small">${d}</p></div>`).join('')}</div>`,
 });
 document.addEventListener('input', e => { if (e.target.id === 'enQ') $('#enRes').innerHTML = lookup(e.target.value); });
 document.addEventListener('click', e => { const t = e.target.closest('[data-ew],[data-es]'); if (!t) return;
-  if (t.dataset.ew) runSet('Viết kiểu IELTS', [G.essay(Z.writing[+t.dataset.ew])], { timed: true });
-  else runSet('Nói kiểu IELTS', [G.talk(Z.speaking[+t.dataset.es])], { timed: true }); });
+  if (t.dataset.ew) runSet(LB('Viết kiểu IELTS'), [G.essay(Z.writing[+t.dataset.ew])], { timed: true });
+  else runSet(LB('Nói kiểu IELTS'), [G.talk(Z.speaking[+t.dataset.es])], { timed: true }); });
 
 SKILLS.splice(0, SKILLS.length,
-  ['Nghe', 'ear', [['tone', 'Nghe âm IPA'], ['listen', 'Nghe chọn nghĩa'], ['listenChar', 'Nghe chọn từ']]],
-  ['Nói', 'mic', [['read', 'Đọc to câu'], ['trans', 'Dịch rồi nói'], ['talk', 'Nói kiểu IELTS']]],
+  ['Nghe', 'ear', [['tone', LB('Nghe âm IPA')], ['listen', 'Nghe chọn nghĩa'], ['listenChar', 'Nghe chọn từ']]],
+  ['Nói', 'mic', [['read', 'Đọc to câu'], ['trans', 'Dịch rồi nói'], ['talk', LB('Nói kiểu IELTS')]]],
   ['Đọc', 'book', [['meaning', 'Đọc từ chọn nghĩa'], ['passage', 'Đọc hiểu đoạn văn']]],
-  ['Viết', 'pen', [['spell', 'Nghe và viết từ'], ['blank', 'Điền từ vào câu'], ['order', 'Ghép câu'], ['essay', 'Viết kiểu IELTS']]]);
+  ['Viết', 'pen', [['spell', 'Nghe và viết từ'], ['blank', 'Điền từ vào câu'], ['order', 'Ghép câu'], ['essay', LB('Viết kiểu IELTS')]]]);
 function vPractice() {
   const dd = st.days[today()], k = known().length;
   return `<div class="card daily"><h3>Bài luyện hôm nay</h3><p class="small" style="margin:0">12 câu đủ nghe, nói, đọc, viết, khoảng 10 phút, có tính giờ. Mỗi ngày một bộ khác.</p>
     <button class="btn" id="goDaily">${dd != null ? `Làm lại (lần trước đạt ${dd}%)` : 'Bắt đầu'}</button></div>
-   ${relabel(mgCard())}<a class="card hskentry" href="#so-tay" data-sub="ielts"><span class="seal" aria-hidden="true">IE</span><span><b>Viết và nói kiểu IELTS</b><span class="small mute">${Z.writing.length} đề viết, ${Z.speaking.length} đề nói, có đếm giờ và bài mẫu.</span></span>${ICON.go}</a>
+   ${relabel(mgCard())}<a class="card hskentry" href="#so-tay" data-sub="ielts"><span class="seal" aria-hidden="true">${LB('IE')}</span><span><b>${LB('Viết và nói kiểu IELTS')}</b><span class="small mute">${Z.writing.length} đề viết, ${Z.speaking.length} đề nói, có đếm giờ và bài mẫu.</span></span>${ICON.go}</a>
    <h2 style="margin-top:24px">Tự luyện theo kỹ năng</h2>
    <div class="card row" style="margin-bottom:12px"><label class="f" style="flex:2 1 200px">Phạm vi<select id="bScope"><option value="learned">Từ đã học (${k})</option><option value="all" ${bank.scope === 'all' ? 'selected' : ''}>Tất cả từ</option>${Z.lessons.map(l => `<option value="${l.id}" ${bank.scope === l.id ? 'selected' : ''}>${l.name}</option>`).join('')}</select></label>
     <label class="f" style="flex:1 1 80px">Số câu<select id="bN">${[5, 10, 20].map(n => `<option ${n === bank.n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="f" style="grid-auto-flow:column;align-items:center;justify-content:start;gap:8px;align-self:end;min-height:48px"><input type="checkbox" id="bT" ${st.set.tm !== false ? 'checked' : ''} style="width:22px;height:22px"> Tính giờ</label></div>
    <div class="skills">${SKILLS.map(([n, ic, modes]) => `<div class="card skill"><h3>${ICON[ic]}${n}</h3><div class="row">${modes.map(([m, mn]) => `<button data-bank="${m}">${mn}</button>`).join('')}</div></div>`).join('')}</div>
-   <p class="note">Có tính giờ: viết từ và điền từ 60 giây, nói 45 giây. Đề IELTS chỉ có 1 bài mỗi lượt.</p>`;
+   <p class="note">Có tính giờ: viết từ và điền từ 60 giây, nói 45 giây. ${LB('Đề IELTS chỉ có 1 bài mỗi lượt.')}</p>`;
 }
 function startBank(mode) {
-  if (mode === 'essay') return runSet('Viết kiểu IELTS', [G.essay(pick(Z.writing))], { timed: true });
-  if (mode === 'talk') return runSet('Nói kiểu IELTS', [G.talk(pick(Z.speaking))], { timed: true });
+  if (mode === 'essay') return runSet(LB('Viết kiểu IELTS'), [G.essay(pick(Z.writing))], { timed: true });
+  if (mode === 'talk') return runSet(LB('Nói kiểu IELTS'), [G.talk(pick(Z.speaking))], { timed: true });
   const pool = poolWords(bank.scope), ss = poolSents(bank.scope), n = bank.n;
   const gen = { tone: G.tone, listen: () => G.listen(pick(pool)), listenChar: () => G.listenChar(pick(pool)), meaning: () => G.meaning(pick(pool)), spell: () => G.spell(pick(pool)),
     blank: () => ss.length ? G.blank(pick(ss)) : null, read: () => G.speak(pick(ss), 'read'), trans: () => G.speak(pick(ss), 'trans'),
@@ -145,7 +146,7 @@ function startBank(mode) {
   runSet('Tự luyện', mode === 'passage' ? shuffle(Z.readings).flatMap(G.read).slice(0, n) : Array.from({ length: n }, gen), { timed: bank.timed });
 }
 function daily() {
-  rnd = seeded('en' + today());
+  rnd = seeded(LANG.id + today());
   const p = poolWords('learned'), ss = poolSents('learned');
   const set = [G.tone(), G.tone(), G.listen(pick(p)), G.listenChar(pick(p)), G.meaning(pick(p)), ...G.read(pick(Z.readings)).slice(0, 2), G.spell(pick(p)), ss.length ? G.blank(pick(ss)) : G.spell(pick(p)), G.spell(pick(p)), G.speak(pick(ss), 'read'), G.speak(pick(ss), 'trans')];
   rnd = Math.random;
@@ -172,7 +173,7 @@ MO_ACT.tones = mgTones;
 ['tt', 'vd'].forEach(m => { const o = Z.mode[m], M = MODES[m];
   Object.assign(M.npc, o.npc); Object.assign(M.story, o.story); Object.assign(M.w, o.w); Object.assign(M.ob, o.ob); M.realm = o.realm; M.pitch = o.pitch; });
 const OB0 = OBS[0], OB2 = OBS[2];
-OBS[0] = () => OB0().map(h => h.replace('học tiếng Trung', 'học tiếng Anh'));
-OBS[2] = () => OB2().map(h => h.replace('Đã biết pinyin và thanh điệu', 'Đã đọc được phiên âm IPA'));
+OBS[0] = () => OB0().map(h => h.replace('học tiếng Trung', LB('học tiếng Anh')));
+OBS[2] = () => OB2().map(h => h.replace('Đã biết pinyin và thanh điệu', LB('Đã đọc được phiên âm IPA')));
 OBS.splice(4, 1); // no second script to choose
 applyMode();
