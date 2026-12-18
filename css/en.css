@@ -7,8 +7,8 @@
 [data-lang=en] .tile.zh{font-size:18px}
 [data-lang=en] .pairs .pair span{font-size:20px;font-weight:700}
 /* Bách tộc (vi.html) */
-.dthead h2{margin:6px 0 4px}.dtwrap{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;margin:12px 0}
-.dtmap{width:110px}.dtmap path{fill:#d9eadf;stroke:#6aa67c;stroke-width:1.2}.dtmap circle{fill:#c99a3c;stroke:#fff;stroke-width:1.2;cursor:pointer}.dtmap circle.on{fill:#c94a3a}
+.dthead h2{margin:6px 0 4px}.dtwrap{display:grid;gap:12px;align-items:center;margin:12px 0}@media(min-width:700px){.dtwrap{grid-template-columns:280px 1fr}}
+.dtmap{width:min(100%,300px);height:auto;justify-self:center}.dtmap .isl{fill:#2f7a4a}.dtmap .arch{fill:none;stroke:#2f7a4a;stroke-width:.6;stroke-dasharray:2 1.5}.dtmap .lb{font:600 4.6px system-ui,sans-serif;fill:#24452f}.dtmap .lb .sea{font-size:5.5px;fill:#5b86a8;letter-spacing:1px}.dtmap path{fill:#d9eadf;stroke:#6aa67c;stroke-width:.5}.dtmap circle{fill:#c99a3c;stroke:#fff;stroke-width:1.2;cursor:pointer}.dtmap circle.on{fill:#c94a3a}
 .dtregs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
 .dtregs button{padding:10px;border-radius:10px;border:1px solid var(--line,#e2e8f0);background:var(--card,#fff);font:inherit;text-align:left;cursor:pointer}
 .dtregs button[aria-selected=true]{border-color:#c94a3a;box-shadow:inset 0 0 0 1px #c94a3a;font-weight:700}
