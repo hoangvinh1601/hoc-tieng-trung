@@ -6,7 +6,7 @@
    Other names that are pejorative (Mọi, Mán, Mèo, Mẹo, Tàu, Khách, Hời) are left out on purpose. */
 const DT_SRC = [['Danh sách các dân tộc Việt Nam, Cổng thông tin Chính phủ', 'https://chinhphu.vn'], ['Wikipedia: Demographics of Vietnam (Tổng điều tra 2019), CC BY-SA', 'https://en.wikipedia.org/wiki/Demographics_of_Vietnam']];
 const DT_BAD = /^(Mọi|Mán|Mèo|Mẹo|Tàu|Khách|Hời)\b/;
-const DT = `
+const DTOC = `
 Kinh|Việt|Cả nước|Việt-Mường|82085826
 Tày|Thổ|Hà Giang, Tuyên Quang, Lào Cai, Yên Bái, Cao Bằng, Lai Châu, Bắc Thái, Hà Bắc|Tày-Thái|1845492
 Thái|Táy|Sơn La, Lai Châu, Nghệ An, Thanh Hóa, Lào Cai, Yên Bái, Hòa Bình, Lâm Đồng|Tày-Thái|1820950

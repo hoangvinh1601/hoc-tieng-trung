@@ -94,3 +94,16 @@ main section.on>:nth-child(2){animation-delay:.04s}main section.on>:nth-child(3)
 @keyframes burst2{0%{opacity:1;transform:rotate(25deg) scale(.2)}70%{opacity:1}100%{opacity:0;transform:rotate(25deg) scale(1.1)}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* run loading screen */
+.rfx{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--bg,#fff);animation:rfxIn .2s ease-out}
+.rfx p{margin:0;font-weight:700;color:var(--mut,#64748b)}
+.rfx.tt{background:radial-gradient(circle,#2b3a2f,#101814);}.rfx.tt p{color:#f3d48a}
+.rfx-c{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.rfx-c::before,.rfx-c::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px dashed #f3d48a;animation:rfxSpin 2.4s linear infinite}
+.rfx-c::after{inset:16px;border:2px dotted #c99a3c;animation-direction:reverse;animation-duration:1.6s}
+.rfx-c b{font-size:56px;color:#f3d48a;text-shadow:0 0 18px #f3d48a99;animation:rfxIn .6s ease-out both}
+.rfx-b{display:flex;flex-direction:column-reverse;gap:5px;width:120px}
+.rfx-b i{height:14px;border-radius:4px;background:var(--acc,#2563eb);opacity:.15;animation:rfxUp .6s ease-out forwards;animation-delay:calc(var(--i) * .1s)}
+@keyframes rfxSpin{to{transform:rotate(360deg)}}
+@keyframes rfxIn{from{opacity:0;transform:scale(.92)}}
+@keyframes rfxUp{to{opacity:1}}

@@ -7,7 +7,16 @@ function runSet(title, list, opt = {}) {
   if (!list.length) return toast('Chưa có bài phù hợp.');
   OB = null; $('#dlg').classList.remove('on'); // a run never sits under a dialog
   R = { title, list, i: 0, ok: 0, n: list.filter(e => e.type !== 'teach').length, bad: [], timed: opt.timed ?? (!!opt.boss || st.set.tm !== false), daily: opt.daily, les: opt.les, hp: opt.boss ? 3 : null, onDone: opt.onDone, end: opt.end, retry: opt.retry, multi: opt.multi, garden: opt.garden };
-  openRun(); show();
+  openRun(); runFx(list, show);
+}
+// short themed loading screen before a run: rune circle (tu tiên) or floor climb (vấn đạo); skipped with reduced motion
+function runFx(list, go) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+  const vd = st.set.mode === 'vd', ch = (JSON.stringify(list[0]).match(/\p{Script=Han}/u) || ['道'])[0], el = document.createElement('div');
+  el.className = 'rfx ' + (vd ? 'vd' : 'tt'); el.setAttribute('role', 'status');
+  el.innerHTML = vd ? `<div class="rfx-b">${[1, 2, 3, 4, 5].map(i => `<i style="--i:${i}"></i>`).join('')}</div><p>Đang lên tầng…</p>` : `<div class="rfx-c"><b>${ch}</b></div><p>Đang vận công…</p>`;
+  $('#run').append(el); const r0 = R;
+  setTimeout(() => { el.remove(); if (R === r0) go(); }, 650);
 }
 function closeRun() {
   clearInterval(timer); if ('speechSynthesis' in window) speechSynthesis.cancel(); if (dict) dict.stop().catch(() => {});

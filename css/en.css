@@ -6,3 +6,16 @@
 [data-lang=en] .gram .zh{font-size:18px;line-height:1.5}
 [data-lang=en] .tile.zh{font-size:18px}
 [data-lang=en] .pairs .pair span{font-size:20px;font-weight:700}
+/* Bách tộc (vi.html) */
+.dthead h2{margin:6px 0 4px}.dtwrap{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;margin:12px 0}
+.dtmap{width:110px}.dtmap path{fill:#d9eadf;stroke:#6aa67c;stroke-width:1.2}.dtmap circle{fill:#c99a3c;stroke:#fff;stroke-width:1.2;cursor:pointer}.dtmap circle.on{fill:#c94a3a}
+.dtregs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.dtregs button{padding:10px;border-radius:10px;border:1px solid var(--line,#e2e8f0);background:var(--card,#fff);font:inherit;text-align:left;cursor:pointer}
+.dtregs button[aria-selected=true]{border-color:#c94a3a;box-shadow:inset 0 0 0 1px #c94a3a;font-weight:700}
+.dtgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.dtc{display:grid;gap:4px;text-align:left;cursor:pointer;font:inherit;border:1px solid var(--line,#e2e8f0)}.dtc.done{border-color:#4e9a6a;background:#eef7f0}.dtc svg{width:14px;height:14px;vertical-align:-2px}
+.dtph{display:grid;place-items:center;height:140px;border-radius:12px;background:repeating-linear-gradient(45deg,#f1f5f9 0 10px,#e8eef4 10px 20px);color:#64748b;font-weight:600;margin:8px 0}
+.dtdl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0}.dtdl dt{font-weight:700}.dtdl dd{margin:0}
+.dqbar{height:6px;border-radius:3px;background:#e2e8f0;overflow:hidden}.dqbar i{display:block;height:100%;width:100%;background:#c99a3c;transition:width 1s linear}
+.dqa{display:grid;gap:8px}.dqa .ok{background:#dff3e5;border-color:#4e9a6a}.dqa .bad{background:#fbe3df;border-color:#c94a3a}
+.dtb{display:inline-block;padding:2px 8px;border-radius:999px;background:#fff3d6;color:#8a5a00;font-size:12px;font-weight:700}
