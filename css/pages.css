@@ -127,3 +127,7 @@ details.card summary{cursor:pointer;font-weight:800}
 .boxart .coin{width:64px;height:64px;margin:auto}
 .mixl { display: grid; gap: 6px; max-height: 260px; overflow: auto; margin: 8px 0; }
 .mixl label { display: flex; gap: 8px; align-items: center; }
+.fcard{display:grid;gap:10px;margin-bottom:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--pri) 7%,var(--card)),var(--card))}
+.forest{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:4px}
+.plot{display:grid;justify-items:center;gap:0;padding:4px 2px;border:0;border-radius:10px;background:none;cursor:pointer;min-height:44px}
+.plot:hover,.plot:focus-visible{background:var(--soft)}.plot svg{width:40px;height:48px}.plot .zh{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

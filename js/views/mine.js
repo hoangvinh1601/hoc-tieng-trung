@@ -17,6 +17,7 @@ function uplHtml() {
 function vMine() {
   const ws = MINE.w, ps = MINE.ps, learned = ws.filter(w => st.sr[w.id]).length;
   return `<h2>Kho của tôi</h2><p class="small mute">Thêm từ và đoạn văn bạn cần cho công việc, rồi học như bài trong app. Mọi thứ bạn thêm chỉ lưu trên trình duyệt của máy này.</p>
+   ${forestCard()}
    <div class="card mcard"><h3>Thêm từ</h3>
     <div class="mform"><label class="f">Chữ Hán<input type="text" id="mZh" class="zh" autocomplete="off" placeholder="vd: 樣品"></label>
      <label class="f">Pinyin (không bắt buộc)<input type="text" id="mPy" autocomplete="off" placeholder="vd: yang4pin3"></label>
@@ -61,6 +62,7 @@ async function mineClick(e) {
     if (addPassage($('#mT').value, tx)) toast('Đã thêm đoạn văn.'); return render(); }
   if (t.id === 'uW') { const n = addWords(upl.words); upl = null; toast(`Đã thêm ${n} từ.`); return render(); }
   if (t.id === 'uP') { const name = upl.name.replace(/\.[^.]+$/, ''); if (addPassage(name, upl.text)) toast('Đã thêm đoạn văn.'); upl = null; return render(); }
+  if (t.id === 'fCare') return careForest(); // js/learn/forest.js
   if (t.id === 'mLearn') { const ws = MINE.w, due = ws.filter(w => !st.sr[w.id]).concat(ws.filter(w => st.sr[w.id] && st.sr[w.id].due <= dayN()));
     const pick15 = (due.length >= 4 ? due : ws).slice(0, 15); return runSet('Từ của tôi', mineQuiz(pick15), { onDone: () => pick15.forEach(w => learn(w.id)) }); }
   if (d.mrun) { busy(t, true, 'Đang chuẩn bị…'); await loadDict().catch(() => {}); const p = MINE.ps.find(x => x.id === d.mrun);
