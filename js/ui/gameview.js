@@ -3,7 +3,7 @@
    Saved per device. Game art: Meshy (CC BY 4.0) pieces in assets/ui; the rest is SVG/CSS. */
 const sex = () => st.sex === 'f' ? 'f' : 'm';
 // female 2D art is not in yet: the SVG avatar stands in
-const gArt = () => sex() === 'm' ? '<img class="gart" src="assets/ui/hero-m.webp" width="440" height="788" alt="Nhân vật nam">' : avatar();
+const gArt = () => `<img class="gart" src="assets/ui/hero-${sex()}.webp" width="440" height="788" alt="Nhân vật ${sex() === 'm' ? 'nam' : 'nữ'}">`;
 const sexSw = () => `<div class="vsw gsex" role="group" aria-label="Nhân vật"><button data-sex="m" class="${sex() === 'm' ? 'on' : ''}">Nam</button><button data-sex="f" class="${sex() === 'f' ? 'on' : ''}">Nữ</button></div>`;
 const GVK = 'hoc-view';
 const GV = () => localStorage.getItem(GVK) === 'game';

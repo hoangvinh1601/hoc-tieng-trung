@@ -275,6 +275,13 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
   // the player: stand-in first, the Meshy model swaps in when it has loaded
   const me = new T.Group(), female = typeof sex === 'function' && sex() === 'f';
   let body = f3Stand(T, M, female); me.add(body); me.position.set(PC[0] * .6, hgt(PC[0] * .6, 2 - IR), 2 - IR); S.add(me);
+  let mix = null, act = {}, cur = null; const anim = k => { const a = act[k]; if (!a || cur === a) return; a.reset().fadeIn(.25).play(); if (cur) cur.fadeOut(.25); cur = a; };
+  if (female) import(new URL('js/vendor/GLTFLoader.js', document.baseURI).href).then(({ GLTFLoader }) => new GLTFLoader().loadAsync(new URL('assets/3d/hero-f.glb', document.baseURI).href)).then(g => {
+    if (stop) return; const m = g.scene; mix = new T.AnimationMixer(m); g.animations.forEach(c => { act[c.name] = mix.clipAction(c); }); anim('Idle'); mix.update(.01); m.updateMatrixWorld(true);
+    const bb = new T.Box3().setFromObject(m, true), k = 1.75 / (bb.max.y - bb.min.y);
+    m.scale.setScalar(k); m.position.y = -bb.min.y * k; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+    me.remove(body); body = m; me.add(m);
+  }).catch(e => console.warn('3D character:', e));
   if (!female) f3Glb(T, new URL('assets/3d/hero-m.glb', document.baseURI).href).then(m => { if (stop) return; m.castShadow = true; me.remove(body); body = m; me.add(m); }).catch(e => console.warn('3D character:', e));
 
   // camera and input
@@ -312,13 +319,13 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
     if (fw || sd) { goal = null; mx = -Math.sin(yaw) * fw + Math.cos(yaw) * sd; mz = -Math.cos(yaw) * fw - Math.sin(yaw) * sd; const l = Math.hypot(mx, mz); mx /= l; mz /= l; }
     else if (goal) { tmp.subVectors(goal, me.position).setY(0); const d = tmp.length(); if (d < .2) { goal = null; const f = onArrive; onArrive = null; if (f) f(); } else { mx = tmp.x / d; mz = tmp.z / d; } }
     const p = me.position;
-    if (mx || mz) { const sp = 3.6 * dt, nx = p.x + mx * sp, nz = p.z + mz * sp; if (ok(nx, nz)) { p.x = nx; p.z = nz; } else goal = null; me.rotation.y = Math.atan2(mx, mz); }
-    const moving = !!(mx || mz); p.y = hgt(p.x, p.z) + (moving ? Math.abs(Math.sin(now / 110)) * .05 : 0); body.rotation.x = moving ? .06 : 0; body.rotation.z = moving ? Math.sin(now / 220) * .04 : 0;
+    if (mx || mz) { const sp = (mix ? 2.2 : 3.6) * dt, nx = p.x + mx * sp, nz = p.z + mz * sp; if (ok(nx, nz)) { p.x = nx; p.z = nz; } else goal = null; me.rotation.y = Math.atan2(mx, mz); }
+    const moving = !!(mx || mz); if (mix) { p.y = hgt(p.x, p.z); anim(moving ? 'Walking' : 'Idle'); mix.update(dt); } else { p.y = hgt(p.x, p.z) + (moving ? Math.abs(Math.sin(now / 110)) * .05 : 0); body.rotation.x = moving ? .06 : 0; body.rotation.z = moving ? Math.sin(now / 220) * .04 : 0; }
     if (water.material.uniforms) water.material.uniforms.time.value += dt * .6; else TX.water.offset.set(now / 60000, now / 45000);
     for (let i = 0; i < pN; i++) { pa[i * 3 + 1] += dt * .12; pa[i * 3] += Math.sin(now / 1500 + i) * dt * .1; if (pa[i * 3 + 1] > 5) pa[i * 3 + 1] = .4; } pG.attributes.position.needsUpdate = true;
     trees.forEach(t => { if (t.mark.visible) t.mark.position.y += Math.sin(now / 300) * .004; t.lab.visible = t.ring.visible || t.g.position.distanceTo(p) < 8; });
     cam.position.set(p.x + Math.sin(yaw) * Math.cos(pitch) * dist, p.y + Math.sin(pitch) * dist + 1.6, p.z + Math.cos(yaw) * Math.cos(pitch) * dist);
-    const cr = Math.hypot(cam.position.x, cam.position.z), cm = IR + 1; if (cr > cm) { const k = cm / cr; cam.position.x *= k; cam.position.z *= k; }
+    for (let k = 1; k > .45 && Math.hypot(cam.position.x, cam.position.z) > IR + 1; k -= .1) cam.position.set(p.x + Math.sin(yaw) * Math.cos(pitch) * dist * k, p.y + Math.sin(pitch) * dist * k + 1.6, p.z + Math.cos(yaw) * Math.cos(pitch) * dist * k);
     const cx = cam.position.x, cz = cam.position.z, dx = p.x - cx, dz = p.z - cz, dd = dx * dx + dz * dz || 1;
     trees.forEach(t => { const q = t.g.position, u = Math.min(1, Math.max(0, ((q.x - cx) * dx + (q.z - cz) * dz) / dd)); t.g.visible = u > .92 || Math.hypot(q.x - cx - u * dx, q.z - cz - u * dz) > 2.4; });
     const gy = hgt(cam.position.x, cam.position.z) + .5; if (cam.position.y < gy) cam.position.y = gy;
