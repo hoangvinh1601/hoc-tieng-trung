@@ -5,6 +5,7 @@
    arrow keys / WASD when the scene has focus. The player is the Meshy 3D character (nam); nữ uses a stand-in until
    its model arrives. Sky, water, grass, trees, rocks and lotus are generated here. Falls back to the 2.5D scene. */
 const F3D = { refresh: () => {} };
+let F3POS = null; // where the player stood and looked, kept when the scene rebuilds (e.g. after closing a tree's dialog)
 let F3_LIB = null, F3_STOP = null;
 const F3K = 'hoc-f3d', F3S = ['Suối rừng', 'Hoàng hôn', 'Mùa thu'];
 const f3o = () => Object.assign({ s: 0, q: innerWidth < 700 || (navigator.deviceMemory || 8) < 4 ? 0 : 1 }, JSON.parse(localStorage.getItem(F3K) || '{}'));
@@ -269,7 +270,7 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
     const ring = add(G.ring, MT.sel, 0, .08, 0); ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.castShadow = false;
     const hit = add(new T.CylinderGeometry(1, 1, top + .4, 6), new T.MeshBasicMaterial({ visible: false }), 0, (top + .4) / 2, 0); hit.castShadow = false;
     hit.userData.w = w; hits.push(hit);
-    g.position.set(x, hgt(x, z), z); g.rotation.y = rnd(3) * 6.28; S.add(g); trees.push({ w, g, mark, ring, lab });
+    g.position.set(x, hgt(x, z), z); g.rotation.y = rnd(3) * 6.28; S.add(g); trees.push({ w, g, mark, ring, lab, pin });
   });
   F3D.refresh = () => trees.forEach(t => { t.mark.visible = canPick(t.w.id); t.ring.visible = !!(fSel && fSel.has(t.w.id)); });
   F3D.refresh();
@@ -300,7 +301,9 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
   if (!female) f3Glb(T, new URL('assets/3d/hero-m.glb', document.baseURI).href).then(m => { if (stop) return; m.castShadow = true; me.remove(body); body = m; me.add(m); }).catch(e => console.warn('3D character:', e));
 
   // camera and input
+  const ok0 = (x, z) => Math.hypot(x, z) < LIM && wet(x, z) > .4;
   let yaw = Math.atan2(SP[0] - GT[0], SP[1] - GT[1]), pitch = .3, dist = 7 + c * .3, goal = null, onArrive = null, last = performance.now(), stop = false, shown = false;
+  if (F3POS && F3POS.n === n && ok0(F3POS.x, F3POS.z)) { me.position.set(F3POS.x, hgt(F3POS.x, F3POS.z), F3POS.z); me.rotation.y = F3POS.r; ({ yaw, pitch, dist } = F3POS); }
   const cmp = box.querySelector('.f3cmp'), cmpI = cmp.querySelector('svg'), cmpT = cmp.querySelector('span');
   const keys = {}, Pp = new Map(), ray = new T.Raycaster(), v2 = new T.Vector2(), tmp = new T.Vector3(), lim = LIM;
   const pick = (cx, cy) => { const r = cv.getBoundingClientRect(); v2.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(v2, cam); return ray; };
@@ -343,11 +346,12 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
     bMat.opacity = .45 + Math.sin(now / 500) * .25;
     const pd = Math.hypot(p.x, p.z); cmp.hidden = pd < FR - .5;
     if (!cmp.hidden) { const fx = -Math.sin(yaw), fz = -Math.cos(yaw), tx = -p.x / pd, tz = -p.z / pd; cmpI.style.transform = `rotate(${Math.atan2(tx * Math.cos(yaw) - tz * Math.sin(yaw), tx * fx + tz * fz)}rad)`; cmpT.textContent = `Vườn ${Math.round(pd - FR)} m`; }
+    trees.forEach(t => { const d = t.g.position.distanceTo(p); t.pin.visible = d < 15; t.lab.visible = d < 12 || t.ring.visible; });
     trees.forEach(t => { if (t.mark.visible) t.mark.position.y += Math.sin(now / 300) * .004;  });
     cam.position.set(p.x + Math.sin(yaw) * Math.cos(pitch) * dist, p.y + Math.sin(pitch) * dist + 1.6, p.z + Math.cos(yaw) * Math.cos(pitch) * dist);
     for (let k = 1; k > .45 && Math.hypot(cam.position.x, cam.position.z) > LIM + 3; k -= .1) cam.position.set(p.x + Math.sin(yaw) * Math.cos(pitch) * dist * k, p.y + Math.sin(pitch) * dist * k + 1.6, p.z + Math.cos(yaw) * Math.cos(pitch) * dist * k);
     const cx = cam.position.x, cz = cam.position.z, dx = p.x - cx, dz = p.z - cz, dd = dx * dx + dz * dz || 1;
-    trees.forEach(t => { const q = t.g.position, u = Math.min(1, Math.max(0, ((q.x - cx) * dx + (q.z - cz) * dz) / dd)); t.g.visible = u > .92 || Math.hypot(q.x - cx - u * dx, q.z - cz - u * dz) > 2.4; });
+    trees.forEach(t => { const q = t.g.position, u = Math.min(1, Math.max(0, ((q.x - cx) * dx + (q.z - cz) * dz) / dd)); t.g.visible = (u > .92 || Math.hypot(q.x - cx - u * dx, q.z - cz - u * dz) > 3.4) && Math.hypot(q.x - cx, q.z - cz) > 3.4; });
     const gy = hgt(cam.position.x, cam.position.z) + .5; if (cam.position.y < gy) cam.position.y = gy;
     cam.lookAt(p.x, p.y + 1.3, p.z);
     if (hi) { sun.position.copy(p).addScaledVector(sunDir, 60); sun.target.position.copy(p); }
@@ -355,7 +359,7 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
     if (!shown) { shown = true; const l = box.querySelector('.f3load'); if (l) l.hidden = true; }
     requestAnimationFrame(frame);
   }
-  const kill = () => { if (stop) return; stop = true; ro.disconnect(); R.dispose(); if (F3_STOP === kill) F3_STOP = null; F3D.home = null; };
+  const kill = () => { if (stop) return; stop = true; F3POS = { n, x: me.position.x, z: me.position.z, r: me.rotation.y, yaw, pitch, dist }; ro.disconnect(); R.dispose(); if (F3_STOP === kill) F3_STOP = null; F3D.home = null; };
   F3_STOP = kill;
   requestAnimationFrame(frame);
 }
