@@ -107,3 +107,15 @@ main section.on>:nth-child(2){animation-delay:.04s}main section.on>:nth-child(3)
 @keyframes rfxSpin{to{transform:rotate(360deg)}}
 @keyframes rfxIn{from{opacity:0;transform:scale(.92)}}
 @keyframes rfxUp{to{opacity:1}}
+
+/* ---------- decoration (html.deco, Settings can turn it off): blurred backdrop, jade cards, scroll-paper tab bar ---------- */
+html.deco body::before{inset:0;height:auto;opacity:1;mask:none;filter:blur(3px);transform:scale(1.04);
+  background:linear-gradient(color-mix(in srgb,var(--bg) 85%,transparent),color-mix(in srgb,var(--bg) 85%,transparent)),url(../assets/ui/bg-bay.webp) center/cover}
+html.deco[data-mode=vd] body::before{background:linear-gradient(color-mix(in srgb,var(--bg) 85%,transparent),color-mix(in srgb,var(--bg) 85%,transparent)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23a9b7cb'/%3E%3Cstop offset='1' stop-color='%23dbe2ec'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='600' fill='url(%23g)'/%3E%3Cpath fill='%23687a93' d='M0 600V430h60v-60h50v90h40V300h70v130h30v-80h60V230h50v200h40v-60h70v100h50V260h80v170h40v-90h60v130h50V210h70v170h40v-70h60v110h50V260h70v120h40v-50h50v270z'/%3E%3Cpath fill='%23455570' d='M0 600V500h80v-50h60v80h70v-40h90v70h60v-90h80v60h70v-30h90v70h60V510h80v80h70v-40h90v60h60v-50h70v40z'/%3E%3C/svg%3E") center bottom/cover}
+html.deco .card{border-width:1px;padding:17px;border-color:color-mix(in srgb,var(--pri) 45%,var(--line))}
+html.deco[data-mode=tt] .card{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a24a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M2 21V9a7 7 0 0 1 7-7h12M6 15c0-5 4-9 9-9'/%3E%3Ccircle cx='8' cy='8' r='1.8'/%3E%3C/svg%3E") 3px 3px/20px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a24a' stroke-width='1.6' stroke-linecap='round'%3E%3Cg transform='rotate(180 12 12)'%3E%3Cpath d='M2 21V9a7 7 0 0 1 7-7h12M6 15c0-5 4-9 9-9'/%3E%3Ccircle cx='8' cy='8' r='1.8'/%3E%3C/g%3E%3C/svg%3E") right 3px bottom 3px/20px no-repeat,var(--card)}
+html.deco[data-mode=tt] nav.tabs{background:linear-gradient(color-mix(in srgb,var(--card) 72%,transparent),color-mix(in srgb,var(--card) 72%,transparent)),url(../assets/ui/scroll.webp) center/cover,var(--card)}
+@media(max-width:899px){html.deco nav.tabs a[aria-current=page]{background:linear-gradient(var(--pri),var(--pri)) center bottom 3px/28px 3px no-repeat}}

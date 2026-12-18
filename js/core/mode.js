@@ -22,4 +22,5 @@ function applyMode() {
     const u = x.u, s = m.story[u.id] || (u.gen && u.gen(m)) || [u.name, 'mac', u.goal, null, '', ''], l = Z.lessons.find(y => y.id === u.id);
     u.s = { ai: s[0], npc: s[1], intro: s[2], say: s[3] != null && l ? SN[l.sents[s[3]]] : null, boss: s[4], out: s[5] }; });
   document.documentElement.dataset.mode = m.id;
+  document.documentElement.classList.toggle('deco', st.set.deco !== false);
 }

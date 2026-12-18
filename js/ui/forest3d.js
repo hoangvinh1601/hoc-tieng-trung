@@ -12,12 +12,13 @@ function f3dHtml(ws, sel) {
   const o = f3o();
   setTimeout(() => f3dMount(ws, sel));
   return `<div id="f3d" class="f3d"><canvas tabindex="0" aria-label="Rừng 3D: chạm mặt đất để đi, chạm cây để xem, kéo để xoay, chụm hoặc lăn chuột để phóng to"></canvas>
-   <div class="f3bar"><button class="chipbtn" data-f3="s">Cảnh: ${F3S[o.s]}</button><button class="chipbtn" data-f3="q">Chất lượng: ${o.q ? 'Cao' : 'Thấp'}</button></div>
+   <div class="f3bar"><button class="chipbtn" data-f3="s">Cảnh: ${F3S[o.s]}</button><button class="chipbtn" data-f3="q">Chất lượng: ${o.q ? 'Cao' : 'Thấp'}</button><button class="chipbtn" data-f3="h">Về vườn</button></div>
    <div class="f3load" role="status">Đang dựng rừng…</div></div>
-   <p class="small mute" style="margin:0">Chạm đất để đi, chạm cây để xem cây. Kéo để xoay góc nhìn, chụm hai ngón hoặc lăn chuột để phóng to. Bàn phím: mũi tên hoặc WASD. ${ws.filter(w => canPick(w.id)).length} cây có thể hái hôm nay (đốm sáng vàng). Máy chạy chậm thì chọn Chất lượng: Thấp.</p>`;
+   <p class="small mute" style="margin:0">Cây trong rào đá là cây của bạn, mỗi cây ghi tên từ đã gieo. Chạm đất để đi, chạm cây để xem cây. Kéo để xoay góc nhìn, chụm hai ngón hoặc lăn chuột để phóng to. Bàn phím: mũi tên hoặc WASD. ${ws.filter(w => canPick(w.id)).length} cây có thể hái hôm nay (đốm sáng vàng). Máy chạy chậm thì chọn Chất lượng: Thấp.</p>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-f3]'); if (!b) return;
+  if (b.dataset.f3 === 'h') return F3D.home && F3D.home();
   const o = f3o(); if (b.dataset.f3 === 's') o.s = (o.s + 1) % F3S.length; else o.q = o.q ? 0 : 1;
   localStorage.setItem(F3K, JSON.stringify(o)); render();
 });
@@ -175,14 +176,15 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
 
   // ground: a glade with a pond and a stream, hills and karst peaks beyond
   const PC = [IR * .25, -(IR + 8)], PR = [8.5, 5.8], ST = [[PC[0] + 6, PC[1] - 3], [PC[0] + 13, PC[1] - 11], [PC[0] + 15, PC[1] - 24], [PC[0] + 27, PC[1] - 35], [PC[0] + 30, PC[1] - 60]];
+  const FR = IR + .6, LIM = IR + 9, SP = [PC[0] - PR[0] - 2.5, PC[1] + 2], GA = Math.atan2(SP[1], SP[0]), GT = [Math.cos(GA) * (FR - 1), Math.sin(GA) * (FR - 1)];
   const seg2 = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); };
   const wet = (x, z) => { let d = (Math.hypot((x - PC[0]) / PR[0], (z - PC[1]) / PR[1]) - 1) * PR[1]; for (let i = 1; i < ST.length; i++) d = Math.min(d, seg2(x, z, ST[i - 1], ST[i]) - 1.8 - i * .25); return d; };
-  const hgt = (x, z) => { const d = Math.hypot(x, z), w = wet(x, z); let y = f3n(x * .07, z * .07) * .4 * f3sm(IR * .5, IR + 4, d) + f3sm(IR + 16, 120, d) * (12 + f3n(x * .025, z * .03) * 9);
+  const pth = (x, z) => seg2(x, z, SP, GT), hgt = (x, z) => { const d = Math.hypot(x, z), w = wet(x, z); let y = f3n(x * .07, z * .07) * .4 * f3sm(IR * .5, IR + 4, d) + f3sm(IR + 16, 120, d) * (12 + f3n(x * .025, z * .03) * 9);
     return w < 0 ? -1 + Math.max(w, -1) * .2 : w < 2 ? y * f3sm(0, 2, w) - .55 * (1 - f3sm(0, 2, w)) : y; };
   const gG = new T.PlaneGeometry(300, 300, hi ? 220 : 140, hi ? 220 : 140); gG.rotateX(-Math.PI / 2);
-  const gp = gG.attributes.position, col = [], tc = new T.Color(), cg = [new T.Color(P.grass[0]), new T.Color(P.grass[1])], mud = new T.Color('#5a4a36'), stone = new T.Color('#8a8578');
+  const gp = gG.attributes.position, col = [], tc = new T.Color(), cg = [new T.Color(P.grass[0]), new T.Color(P.grass[1])], mud = new T.Color('#5a4a36'), stone = new T.Color('#8a8578'), lawn = new T.Color(P.grass[0]).lerp(new T.Color('#9fb36a'), .45), dirt = new T.Color('#a58a62');
   for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), z = gp.getZ(i), y = hgt(x, z), w = wet(x, z); gp.setY(i, y);
-    tc.copy(cg[0]).lerp(cg[1], (f3n(x * .3, z * .3) + 1) * .3).lerp(mud, 1 - f3sm(-.2, 1.8, w)).lerp(stone, f3sm(10, 22, y) * .7); col.push(tc.r, tc.g, tc.b); }
+    tc.copy(cg[0]).lerp(cg[1], (f3n(x * .3, z * .3) + 1) * .3).lerp(mud, 1 - f3sm(-.2, 1.8, w)).lerp(stone, f3sm(10, 22, y) * .7).lerp(lawn, (1 - f3sm(FR - .6, FR + .4, Math.hypot(x, z))) * .7).lerp(dirt, (1 - f3sm(.7, 1.5, pth(x, z))) * .8); col.push(tc.r, tc.g, tc.b); }
   gG.setAttribute('color', new T.Float32BufferAttribute(col, 3)); gG.computeVertexNormals();
   TX.ground.repeat.set(70, 70); const ground = new T.Mesh(gG, M('#fff', { vertexColors: true, map: TX.ground })); ground.receiveShadow = true; S.add(ground);
   // water everywhere at one level; the ground hides it except in the pond and stream
@@ -203,6 +205,7 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
   for (let i = 0; i < 14; i++) { const a = rr() * 6.28, d = IR + 10 + rr() * 30; put(Math.cos(a) * d, Math.sin(a) * d, 1.4 + rr() * 2.2, 1.2 + rr() * 2.5); }
   for (let i = 0; i < 18; i++) { const a = i / 18 * 6.28 + rr() * .3, d = 105 + rr() * 30, x = Math.cos(a) * d, z = Math.sin(a) * d, s = 9 + rr() * 9;
     dummy.position.set(x, hgt(x, z) - 4, z); dummy.rotation.set(0, rr() * 6.28, 0); dummy.scale.set(s, 22 + rr() * 30, s * (.7 + rr() * .4)); dummy.updateMatrix(); rocks.push(dummy.matrix.clone()); }
+  for (let a = GA + .2; a < GA + 6.28 - .2; a += .55 / FR) { const x = Math.cos(a) * FR, z = Math.sin(a) * FR; dummy.position.set(x, hgt(x, z) + .04, z); dummy.rotation.set(0, -a + rr() * .4, 0); dummy.scale.set(.34, .24 + rr() * .1, .3); dummy.updateMatrix(); rocks.push(dummy.matrix.clone()); }
   const rockI = new T.InstancedMesh(rockG, M('#fff', { vertexColors: true }), rocks.length); rocks.forEach((m, i) => rockI.setMatrixAt(i, m)); rockI.castShadow = rockI.receiveShadow = hi; S.add(rockI);
 
   // lotus pond: pads and flowers
@@ -225,8 +228,8 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
   const dry = leafMat(TX.leaf, '#b49862', .035), tint = ['#fff', '#e6f0d8', '#fff3e0', '#dfe8d0'].map(c => leafMat(TX.leaf, c, .035));
   // trees around the glade, instanced per model
   const deco = {}, dr = f3r(57);
-  for (let i = 0; i < (hi ? 150 : 55); i++) { const a = dr() * 6.28, d = IR + 5 + Math.pow(dr(), .7) * 70, x = Math.cos(a) * d, z = Math.sin(a) * d;
-    if (wet(x, z) < 1.2 || hgt(x, z) > 9) continue; const kd = wet(x, z) < 6 && dr() < .7 ? 'willow' : P.deco[i % P.deco.length], key = kd + (i % 3);
+  for (let i = 0; i < (hi ? 70 : 28); i++) { const a = dr() * 6.28, d = IR + 11 + Math.pow(dr(), .7) * 64, x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if (wet(x, z) < 1.2 || hgt(x, z) > 9 || pth(x, z) < 3) continue; const kd = wet(x, z) < 6 && dr() < .7 ? 'willow' : P.deco[i % P.deco.length], key = kd + (i % 3);
     dummy.position.set(x, hgt(x, z) - .1, z); dummy.rotation.set(0, dr() * 6.28, 0); dummy.scale.setScalar(.85 + dr() * .6); dummy.updateMatrix(); (deco[key] = deco[key] || []).push(dummy.matrix.clone()); }
   Object.entries(deco).forEach(([key, ms]) => { const kd = key.slice(0, -1), t = TM[kd][+key.slice(-1)];
     [[t.wood, bark], [t.leaf, LM[kd]]].forEach(([g, m], li) => { const im = new T.InstancedMesh(g, m, ms.length); ms.forEach((x, i) => im.setMatrixAt(i, x)); im.castShadow = hi; im.receiveShadow = hi; if (li) im.customDepthMaterial = DM[kd]; S.add(im); }); });
@@ -234,15 +237,16 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
   // grass tufts
   const tuft = []; for (let k = 0; k < 3; k++) { const g = new T.PlaneGeometry(.9, .7); g.translate(0, .35, 0); g.rotateY(k * 1.05); tuft.push([g, new T.Matrix4()]); }
   const tG = f3Merge(T, tuft), tn = tG.attributes.normal; for (let i = 0; i < tn.count; i++) tn.setXYZ(i, 0, 1, 0);
-  const gN = hi ? 14000 : 3500, grass = new T.InstancedMesh(tG, f3Wind(M('#fff', { map: TX.grass, alphaTest: .5, side: T.DoubleSide }), .18, uT), gN), gr2 = f3r(99), gc = new T.Color();
+  const gN = hi ? 5600 : 1400, grass = new T.InstancedMesh(tG, f3Wind(M('#fff', { map: TX.grass, alphaTest: .5, side: T.DoubleSide }), .18, uT), gN), gr2 = f3r(99), gc = new T.Color();
   for (let i = 0, k = 0; i < gN; k++) { const a = gr2() * 6.28, d = Math.sqrt(gr2()) * 75, x = Math.cos(a) * d, z = Math.sin(a) * d, w = wet(x, z);
-    if (k > gN * 4) break; if (w < .3 || hgt(x, z) > 14) continue;
-    dummy.position.set(x, hgt(x, z), z); dummy.rotation.set(0, gr2() * 6.28, 0); dummy.scale.set(1, .6 + gr2() * (w < 3 ? 1.6 : .9), 1); dummy.updateMatrix(); grass.setMatrixAt(i, dummy.matrix);
+    if (k > gN * 4) break; const pd = pth(x, z); if (w < .3 || hgt(x, z) > 14 || d < FR + .8 || pd < 1.3) continue; const sh = .35 + .65 * f3sm(FR, FR + 6, d) * f3sm(1.3, 4, pd);
+    dummy.position.set(x, hgt(x, z), z); dummy.rotation.set(0, gr2() * 6.28, 0); dummy.scale.set(1, (.6 + gr2() * (w < 3 ? 1.6 : .9)) * sh, 1); dummy.updateMatrix(); grass.setMatrixAt(i, dummy.matrix);
     grass.setColorAt(i, gc.setHSL(.2 + gr2() * .06, .3, .72 + gr2() * .26)); i++; }
   grass.receiveShadow = hi; S.add(grass);
 
   // word trees: kind sets the model (flower: blossom, timber: pine, fruit: broadleaf with fruit), stage sets the size
-  const G = { dot: new T.SphereGeometry(.16, 10, 8), glow: new T.SphereGeometry(.2, 12, 10), ring: new T.TorusGeometry(1.2, .07, 8, 40), seed: new T.SphereGeometry(.3, 12, 8) };
+  const G = { dot: new T.SphereGeometry(.16, 10, 8), glow: new T.SphereGeometry(.2, 12, 10), ring: new T.TorusGeometry(1.2, .07, 8, 40), seed: new T.SphereGeometry(.3, 12, 8), halo: new T.CircleGeometry(1.3, 32).rotateX(-Math.PI / 2) };
+  const haloM = new T.MeshBasicMaterial({ map: f3Tex(T, 64, 64, (x, w, h) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff3b0cc'); g.addColorStop(.6, '#ffe58a55'); g.addColorStop(1, '#ffe58a00'); x.fillStyle = g; x.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false, blending: T.AdditiveBlending });
   const MT = { fruit: M('#ff8a1f', { roughness: .4 }), fl: M('#ff8fb1', { roughness: .5 }), gold: new T.MeshBasicMaterial({ color: '#ffe27a' }), sel: new T.MeshBasicMaterial({ color: '#ffd54f' }), seed: M('#6b4a2b') };
   const trees = [], hits = [];
   ws.forEach((w, k) => {
@@ -256,7 +260,8 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
       add(t.wood, bark, 0, 0, 0, sc); const lm = add(t.leaf, isDry ? dry : kd === 'broad' ? (o.s === 2 ? LM.broad : tint[k % 4]) : LM[kd], 0, 0, 0, sc); lm.customDepthMaterial = DM[kd];
       top = t.h * sc + .2;
       if (s >= 5 && kind !== 1) for (let d = 0; d < 9; d++) add(G.dot, kind ? MT.fruit : MT.fl, Math.cos(d * 2.4) * 1.6 * sc, top * (.45 + (d % 3) * .12), Math.sin(d * 2.4) * 1.6 * sc); }
-    const lab = f3dLabel(T, w.t); lab.position.y = top + .45; g.add(lab);
+    const halo = add(G.halo, haloM, 0, .06, 0); halo.castShadow = halo.receiveShadow = false;
+    const lab = f3dLabel(T, w.t); lab.position.y = Math.min(top + .45, 1.9); g.add(lab);
     const mark = add(G.glow, MT.gold, 0, top + 1, 0); mark.castShadow = false; mark.visible = false;
     const ring = add(G.ring, MT.sel, 0, .08, 0); ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.castShadow = false;
     const hit = add(new T.CylinderGeometry(1, 1, top + .4, 6), new T.MeshBasicMaterial({ visible: false }), 0, (top + .4) / 2, 0); hit.castShadow = false;
@@ -274,7 +279,10 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
 
   // the player: stand-in first, the Meshy model swaps in when it has loaded
   const me = new T.Group(), female = typeof sex === 'function' && sex() === 'f';
-  let body = f3Stand(T, M, female); me.add(body); me.position.set(PC[0] * .6, hgt(PC[0] * .6, 2 - IR), 2 - IR); S.add(me);
+  let body = f3Stand(T, M, female); me.add(body); me.position.set(SP[0], hgt(SP[0], SP[1]), SP[1]); me.rotation.y = Math.atan2(GT[0] - SP[0], GT[1] - SP[1]); S.add(me);
+  // gate sign over the gap in the wall
+  const sign = f3dLabel(T, 'Vườn của tôi'); sign.position.set(Math.cos(GA) * FR, hgt(Math.cos(GA) * FR, Math.sin(GA) * FR) + 1.9, Math.sin(GA) * FR); sign.scale.multiplyScalar(1.1); S.add(sign);
+  [-.2, .2].forEach(da => { const x = Math.cos(GA + da) * FR, z = Math.sin(GA + da) * FR, m = new T.Mesh(new T.CylinderGeometry(.09, .11, 1.6, 7), M('#8a6a3a')); m.position.set(x, hgt(x, z) + .8, z); m.castShadow = hi; S.add(m); });
   let mix = null, act = {}, cur = null; const anim = k => { const a = act[k]; if (!a || cur === a) return; a.reset().fadeIn(.25).play(); if (cur) cur.fadeOut(.25); cur = a; };
   if (female) import(new URL('js/vendor/GLTFLoader.js', document.baseURI).href).then(({ GLTFLoader }) => new GLTFLoader().loadAsync(new URL('assets/3d/hero-f.glb', document.baseURI).href)).then(g => {
     if (stop) return; const m = g.scene; mix = new T.AnimationMixer(m); g.animations.forEach(c => { act[c.name] = mix.clipAction(c); }); anim('Idle'); mix.update(.01); m.updateMatrixWorld(true);
@@ -285,10 +293,11 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
   if (!female) f3Glb(T, new URL('assets/3d/hero-m.glb', document.baseURI).href).then(m => { if (stop) return; m.castShadow = true; me.remove(body); body = m; me.add(m); }).catch(e => console.warn('3D character:', e));
 
   // camera and input
-  let yaw = 0, pitch = .3, dist = 7 + c * .3, goal = null, onArrive = null, last = performance.now(), stop = false, shown = false;
-  const keys = {}, Pp = new Map(), ray = new T.Raycaster(), v2 = new T.Vector2(), tmp = new T.Vector3(), lim = IR + 3;
+  let yaw = Math.atan2(SP[0] - GT[0], SP[1] - GT[1]), pitch = .3, dist = 7 + c * .3, goal = null, onArrive = null, last = performance.now(), stop = false, shown = false;
+  const keys = {}, Pp = new Map(), ray = new T.Raycaster(), v2 = new T.Vector2(), tmp = new T.Vector3(), lim = LIM;
   const pick = (cx, cy) => { const r = cv.getBoundingClientRect(); v2.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(v2, cam); return ray; };
   const ok = (x, z) => Math.hypot(x, z) < lim && wet(x, z) > .4;
+  F3D.home = () => { goal = null; onArrive = null; for (const k in keys) delete keys[k]; const x = Math.cos(GA) * (FR - 2.2), z = Math.sin(GA) * (FR - 2.2); me.position.set(x, hgt(x, z), z); me.rotation.y = Math.atan2(-x, -z); yaw = Math.atan2(x, z); pitch = .45; dist = 7 + c * .3; };
   const walk = (x, z, then) => { const d = Math.hypot(x, z); if (d > lim - .5) { x *= (lim - .5) / d; z *= (lim - .5) / d; } goal = new T.Vector3(x, 0, z); onArrive = then; };
   let drag = null, pinch = 0;
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); Pp.set(e.pointerId, [e.clientX, e.clientY]); drag = { x: e.clientX, y: e.clientY, moved: false }; if (Pp.size === 2) { const [a, b] = [...Pp.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
@@ -323,9 +332,9 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
     const moving = !!(mx || mz); if (mix) { p.y = hgt(p.x, p.z); anim(moving ? 'Walking' : 'Idle'); mix.update(dt); } else { p.y = hgt(p.x, p.z) + (moving ? Math.abs(Math.sin(now / 110)) * .05 : 0); body.rotation.x = moving ? .06 : 0; body.rotation.z = moving ? Math.sin(now / 220) * .04 : 0; }
     if (water.material.uniforms) water.material.uniforms.time.value += dt * .6; else TX.water.offset.set(now / 60000, now / 45000);
     for (let i = 0; i < pN; i++) { pa[i * 3 + 1] += dt * .12; pa[i * 3] += Math.sin(now / 1500 + i) * dt * .1; if (pa[i * 3 + 1] > 5) pa[i * 3 + 1] = .4; } pG.attributes.position.needsUpdate = true;
-    trees.forEach(t => { if (t.mark.visible) t.mark.position.y += Math.sin(now / 300) * .004; t.lab.visible = t.ring.visible || t.g.position.distanceTo(p) < 8; });
+    trees.forEach(t => { if (t.mark.visible) t.mark.position.y += Math.sin(now / 300) * .004;  });
     cam.position.set(p.x + Math.sin(yaw) * Math.cos(pitch) * dist, p.y + Math.sin(pitch) * dist + 1.6, p.z + Math.cos(yaw) * Math.cos(pitch) * dist);
-    for (let k = 1; k > .45 && Math.hypot(cam.position.x, cam.position.z) > IR + 1; k -= .1) cam.position.set(p.x + Math.sin(yaw) * Math.cos(pitch) * dist * k, p.y + Math.sin(pitch) * dist * k + 1.6, p.z + Math.cos(yaw) * Math.cos(pitch) * dist * k);
+    for (let k = 1; k > .45 && Math.hypot(cam.position.x, cam.position.z) > LIM + 3; k -= .1) cam.position.set(p.x + Math.sin(yaw) * Math.cos(pitch) * dist * k, p.y + Math.sin(pitch) * dist * k + 1.6, p.z + Math.cos(yaw) * Math.cos(pitch) * dist * k);
     const cx = cam.position.x, cz = cam.position.z, dx = p.x - cx, dz = p.z - cz, dd = dx * dx + dz * dz || 1;
     trees.forEach(t => { const q = t.g.position, u = Math.min(1, Math.max(0, ((q.x - cx) * dx + (q.z - cz) * dz) / dd)); t.g.visible = u > .92 || Math.hypot(q.x - cx - u * dx, q.z - cz - u * dz) > 2.4; });
     const gy = hgt(cam.position.x, cam.position.z) + .5; if (cam.position.y < gy) cam.position.y = gy;
@@ -335,7 +344,7 @@ function f3dBuild(T, Sky, Water, box, ws, fail) {
     if (!shown) { shown = true; const l = box.querySelector('.f3load'); if (l) l.hidden = true; }
     requestAnimationFrame(frame);
   }
-  const kill = () => { if (stop) return; stop = true; ro.disconnect(); R.dispose(); if (F3_STOP === kill) F3_STOP = null; };
+  const kill = () => { if (stop) return; stop = true; ro.disconnect(); R.dispose(); if (F3_STOP === kill) F3_STOP = null; F3D.home = null; };
   F3_STOP = kill;
   requestAnimationFrame(frame);
 }

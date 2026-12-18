@@ -102,6 +102,7 @@ function settings() {
    <label class="f">Câu chuyện<select id="sM">${Object.values(MODES).map(m => `<option value="${m.id}" ${TH() === m ? 'selected' : ''}>${m.name}</option>`).join('')}</select></label>
    <label class="f">Mục tiêu mỗi ngày<select id="sG">${[1, 2, 3].map(n => `<option value="${n}" ${st.set.goal === n ? 'selected' : ''}>${n} bài (khoảng ${n * 5} phút)</option>`).join('')}</select></label>
    ${LANG.ime ? `<label class="f" style="grid-auto-flow:column;justify-content:start;align-items:center;gap:8px"><input type="checkbox" id="sP" ${st.set.py ? 'checked' : ''} style="width:22px;height:22px"> Hiện pinyin trên chữ Hán</label>` : ''}
+   <label class="f" style="grid-auto-flow:column;justify-content:start;align-items:center;gap:8px"><input type="checkbox" id="sD" ${st.set.deco !== false ? 'checked' : ''} style="width:22px;height:22px"> Trang trí nền và khung (tắt nếu máy chạy chậm)</label>
    <label class="f">Giọng đọc<select id="sV">${LANG.voices.map(([v, n]) => `<option value="${v}" ${st.set.voice === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
    <label class="f">Giọng đọc cụ thể<select id="sVn"><option value="">Tự chọn giọng rõ nhất</option>${voices().map(v => `<option value="${v.name.replace(/["<>&]/g, "")}" ${st.set.vname === v.name ? 'selected' : ''}>${v.name.replace(/[<>&]/g, "")} · ${region(v)}${VQ(v) >= 3 ? ' (rõ)' : ''}</option>`).join('')}</select></label>
    <label class="f">Tốc độ đọc: <span id="sRv">${st.set.rate}</span><input type="range" id="sR" min="0.6" max="1.2" step="0.05" value="${st.set.rate}"></label>
@@ -113,6 +114,7 @@ function settings() {
   $('#sM').onchange = e => { st.set.mode = e.target.value; applyMode(); save(); toast(`Đã chuyển sang ${TH().name}.`); };
   $('#sG').onchange = e => { st.set.goal = +e.target.value; save(); };
   $('#sL').onchange = e => { location.href = e.target.value; };
+  $('#sD').onchange = e => { st.set.deco = e.target.checked; save(); applyMode(); };
   if ($('#sP')) $('#sP').onchange = e => { st.set.py = e.target.checked; save(); render(); };
   $('#sV').onchange = e => { st.set.voice = e.target.value; st.set.vname = ''; $('#sVn').value = ''; save(); };
   $('#sVn').onchange = e => { st.set.vname = e.target.value; save(); say(LANG.sample); };
