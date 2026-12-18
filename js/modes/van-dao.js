@@ -32,6 +32,8 @@ MODES.vd = {
     l11: ['Mua áo cho buổi gặp khách', 'ba', 'Tuần sau có khách Đài Loan đến thăm, bạn cần một chiếc áo sơ mi mới. Bà Tư dẫn bạn tới tiệm quần áo quen.', 0, 'Người bán chỉ bớt giá nếu bạn mặc cả trôi chảy. Bạn có 3 lượt sai.', 'Bạn mua được chiếc áo vừa ý với giá tốt, kịp cho buổi gặp khách.'],
     l12: ['Cuối tuần cùng đồng nghiệp', 'chau', 'Chị Châu rủ cả nhóm cuối tuần đi chơi. Trước tiên phải xem thời tiết và hỏi mỗi người thích làm gì.', 0, 'Mỗi người một ý, chị Châu hỏi bạn liên tục. Bạn có 3 lượt sai.', 'Cả nhóm có một cuối tuần vui. Chặng mới sẽ được thêm sau.'],
 },
+  // stages 16+ from data/stages.js: [intro, sentence, boss text, outro]
+  gtx: (N, place, k, h) => [`${place}: ${N} cần bạn nắm ${k} từ mới của HSK ${h} trước khi bắt đầu.`, null, `${N} kiểm tra nhanh các từ vừa học. Bạn có 3 lượt.`, `${N} khen bạn làm tốt. Thêm một chặng đã xong.`],
   cg: {
     title: 'Cấp bậc', realms: ['Thực tập sinh', 'Nhân viên mới', 'Nhân viên', 'Chuyên viên', 'Chuyên viên chính', 'Trưởng nhóm', 'Trưởng phòng', 'Giám đốc', 'Chuyên gia',
       'Chuyên gia cấp cao', 'Giám đốc khối', 'Phó tổng giám đốc', 'Tổng giám đốc', 'Chủ tịch', 'Nhà sáng lập', 'Huyền thoại'],

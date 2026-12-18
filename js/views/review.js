@@ -24,6 +24,7 @@ document.addEventListener('click', e => {
   if (!e.target.closest('#goMix')) return;
   const xs = $$('.mixl input:checked').map(i => BYKEY[i.value]).filter(Boolean);
   if (xs.length < 2) return toast('Chọn ít nhất 2 bài.');
+  if (xs.some(x => x.u.hsk && !HSK[x.u.hsk])) return hskFor(xs).then(() => e.target.closest('#goMix').click()).catch(() => toast('Chưa tải được từ vựng, thử lại nhé.'));
   rnd = Math.random;
   runSet(`Học gộp ${xs.length} bài`, reSet(xs, Math.floor(Math.random() * 5), Math.min(16, 4 * xs.length + 2)), { multi: xs });
 });

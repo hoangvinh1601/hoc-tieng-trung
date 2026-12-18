@@ -33,6 +33,8 @@ MODES.tt = {
     l12: ['Đỉnh Gió Bốn Mùa', 'chau', 'Trên Đỉnh Gió, trời đổi liên tục: lúc nắng, lúc mưa, lúc rét. Sư tỷ Châu rủ con luyện công và kể chuyện ngày nghỉ.', 0, 'Sư tỷ Châu gọi gió đổi mùa liên tục, hỏi con thời tiết và sở thích. Con có 3 mạng.', 'Gió lặng. Sư tỷ Châu hẹn con cuối tuần cùng xuống núi xem hội. Ải mới sẽ mở thêm sau.'],
 },
   // cultivation ladder (js/core/cultivate.js): realms by lessons done, breakthrough exam, word mastery, mistakes
+  // stages 16+ from data/stages.js: [intro, sentence, boss text, outro]
+  gtx: (N, place, k, h) => [`${N} đứng chờ ở ${place}: “Nơi này giữ ${k} đạo phù của HSK ${h}. Thu hết chúng thì đường lên núi mở tiếp.”`, null, `${N} thử con bằng chính những đạo phù vừa học. Con có 3 mạng.`, `${N} gật đầu. ${place} sáng lên sau lưng con.`],
   cg: {
     title: 'Cảnh giới', realms: ['Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần', 'Luyện Hư', 'Hợp Thể', 'Đại Thừa', 'Độ Kiếp',
       'Chân Tiên', 'Huyền Tiên', 'Kim Tiên', 'Thái Ất', 'Đại La', 'Tiên Vương', 'Tiên Đế'],
