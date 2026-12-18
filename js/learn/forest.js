@@ -31,35 +31,62 @@ let PSEED = null;
 function fWords() {
   const own = MINE.w;
   if (!MINE.ps.length) return own;
-  if (!DT.size) { loadDict().then(() => { if (location.hash === '#mine') render(); }).catch(() => {}); return own; }
+  if (!DT.size) { loadDict().then(() => { if (['#mine', '#rung'].includes(location.hash)) render(); }).catch(() => {}); return own; }
   const k = MINE.ps.map(p => p.id).join();
   if (!PSEED || PSEED.k !== k) PSEED = { k, w: [...new Map(MINE.ps.flatMap(p => buildPassage(p).lines.flatMap(l => l.toks)).filter(x => x.w && x.v && [...x.t].some(isHan)).map(x => [x.w.id, x.w])).values()] };
   const have = new Set(own.map(w => w.t));
   return own.concat(PSEED.w.filter(w => !have.has(w.t)));
 }
 
+// Kho của tôi shows one line; the forest itself is its own page (#rung, routed in app.js)
 function forestCard() {
-  const ws = fWords();
-  if (!ws.length) return `<div class="card fcard"><h3>Rừng của tôi</h3><p class="small mute" style="margin:0">Rừng đang trống. Mỗi từ bạn thêm vào kho, và mỗi từ trong đoạn văn bạn thêm, là một hạt giống. Học, luyện và ôn từ đó thì hạt nảy mầm, lớn thành hoa, cây gỗ hay cây ăn quả.</p></div>`;
-  const ss = ws.map(w => fStage(w.id)), grown = ss.filter(s => s >= 4).length, dry = ws.filter(w => fDry(w.id)).length, green = Math.round(ss.reduce((a, s) => a + s, 0) / (ws.length * 6) * 100);
-  const SHOW = 60, f = st.forest || {}, rounds = f.d === today() ? f.n | 0 : 0;
-  return `<div class="card fcard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Rừng của tôi</h3><span class="small"><b>${green}%</b> phủ xanh</span></div>
-   <p class="small mute" style="margin:4px 0 0">${ws.length} cây (từ bạn thêm và từ trong đoạn văn của bạn), ${grown} cây đã trưởng thành${dry ? `, <b style="color:var(--bad)">${dry} cây đang khô vì quá hạn ôn</b>` : ''}. Mỗi lần bạn trả lời đúng một từ, ở bất kỳ đâu trong app, cây của từ đó lớn thêm. Như rừng thật, cây chỉ xanh khi được chăm đều.</p>
-   <div class="forest">${ws.slice(0, SHOW).map(w => `<button class="plot" data-word="${w.id}" aria-label="${esc(w.t)}: ${FK[fKind(w.id)]}, ${fName(w.id)}${fDry(w.id) ? ', cần tưới' : ''}"><svg viewBox="0 0 40 48" aria-hidden="true">${plantSvg(w.id)}</svg><span class="zh">${esc(w.t)}</span></button>`).join('')}</div>
-   ${ws.length > SHOW ? `<p class="small mute">Đang hiện ${SHOW} cây đầu, còn ${ws.length - SHOW} cây nữa.</p>` : ''}
-   <div class="row"><button class="btn" id="fCare" ${ws.length < 2 ? 'disabled' : ''}>Chăm rừng: 3 từ</button><span class="small mute">${rounds < 3 ? `+1 xu mỗi lượt, còn ${3 - rounds} lượt có xu hôm nay` : 'Hôm nay đã nhận đủ xu, vẫn chăm được'}</span></div>
-   <p class="small mute" style="margin:0">Cây linh mộc trong Trạng thái là một cây chung, lớn lên từ từ vựng cây cỏ của app. Rừng này mọc từ chính những từ bạn tự thêm.</p></div>`;
+  const ws = fWords(), green = ws.length ? Math.round(ws.reduce((a, w) => a + fStage(w.id), 0) / (ws.length * 6) * 100) : 0;
+  return `<a class="card fcard frow" href="#rung"><svg viewBox="0 0 40 48" aria-hidden="true">${plantSvg(ws[0] ? ws[0].id : 'x')}</svg><span style="flex:1"><b>Rừng của tôi</b><br><span class="small mute">${ws.length ? `${ws.length} cây · ${green}% phủ xanh` : 'Chưa có cây nào'}</span></span><span aria-hidden="true">›</span></a>`;
 }
 
-function careForest() {
+let fSel = null; // Set of word ids while the learner picks trees to tend, else null
+const FMAX = 20;
+const fLock = () => (st.forest || {}).lock === today();
+function vForest() {
+  const ws = fWords(), back = '<a class="small" href="#mine">‹ Kho của tôi</a>';
+  if (!ws.length) return `${back}<h2>Rừng của tôi</h2><p class="mute">Rừng đang trống. Mỗi từ bạn thêm vào kho, và mỗi từ trong đoạn văn bạn thêm, là một hạt giống. Học, luyện và ôn từ đó thì hạt nảy mầm, lớn thành hoa, cây gỗ hay cây ăn quả.</p>`;
+  const ss = ws.map(w => fStage(w.id)), grown = ss.filter(s => s >= 4).length, dry = ws.filter(w => fDry(w.id)).length, green = Math.round(ss.reduce((a, s) => a + s, 0) / (ws.length * 6) * 100);
+  const f = st.forest || {}, rounds = f.d === today() ? f.n | 0 : 0, sel = id => fSel && fSel.has(id) ? ' sel' : '';
+  const care = fLock() ? '<p class="small" style="color:var(--bad);margin:0">Lượt chăm trước sai quá nửa, nên rừng nghỉ tới mai. Mai bạn chăm tiếp nhé.</p>'
+    : fSel ? `<div class="row"><button class="btn" id="fCareSel" ${fSel.size ? '' : 'disabled'}>Chăm <span id="fSelN">${fSel.size}</span> cây</button><button class="btn alt" id="fSelX">Hủy chọn</button><span class="small mute">Bấm vào cây để chọn, tối đa ${FMAX} cây.</span></div>`
+    : `<div class="row"><button class="btn" id="fCare" ${ws.length < 2 ? 'disabled' : ''}>Chăm nhanh: 3 cây cần nhất</button><button class="btn alt" id="fSelOn">Tự chọn cây</button></div>
+       <p class="small mute" style="margin:0">Chăm bao nhiêu lượt cũng được. Đúng từ 70% thì cây lớn thêm. Sai quá nửa thì rừng nghỉ tới mai. ${rounds < 3 ? `+1 xu mỗi lượt, còn ${3 - rounds} lượt có xu hôm nay.` : 'Hôm nay đã nhận đủ xu.'}</p>`;
+  return `${back}<div class="card fcard"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Rừng của tôi</h2><span class="small"><b>${green}%</b> phủ xanh</span></div>
+   <p class="small mute" style="margin:4px 0 0">${ws.length} cây (từ bạn thêm và từ trong đoạn văn của bạn), ${grown} cây đã trưởng thành${dry ? `, <b style="color:var(--bad)">${dry} cây đang khô vì quá hạn ôn</b>` : ''}. Mỗi lần bạn trả lời đúng một từ, ở bất kỳ đâu trong app, cây của từ đó lớn thêm. Như rừng thật, cây chỉ xanh khi được chăm đều.</p>
+   ${care}${viewSw()}${GV() ? forestScene(ws, sel) : `<div class="forest">${ws.map(w => `<button class="plot${sel(w.id)}" data-word="${w.id}" aria-label="${esc(w.t)}: ${FK[fKind(w.id)]}, ${fName(w.id)}${fDry(w.id) ? ', cần tưới' : ''}"><svg viewBox="0 0 40 48" aria-hidden="true">${plantSvg(w.id)}</svg><span class="zh">${esc(w.t)}</span></button>`).join('')}</div>`}
+   <p class="small mute" style="margin:0">Cây linh mộc trong Trạng thái là một cây chung, lớn lên từ từ vựng cây cỏ của app. Rừng này mọc từ chính những từ bạn tự thêm.</p></div>`;
+}
+function togSel(id) { // update in place so the scene keeps its scroll
+  if (fSel.has(id)) fSel.delete(id); else if (fSel.size < FMAX) fSel.add(id); else return toast(`Mỗi lượt chăm tối đa ${FMAX} cây.`);
+  $$(`#rung [data-word="${id}"],#rung [data-fw="${id}"]`).forEach(e => e.classList.toggle('sel', fSel.has(id)));
+  $('#fSelN').textContent = fSel.size; $('#fCareSel').disabled = !fSel.size;
+}
+document.addEventListener('click', e => {
+  const p = fSel && e.target.closest('#rung [data-word]'); if (p) { e.stopPropagation(); return togSel(p.dataset.word); }
+  const t = e.target.closest('#rung button'); if (!t) return;
+  if (t.id === 'fSelOn') { fSel = new Set(); render(); }
+  else if (t.id === 'fSelX') { fSel = null; render(); }
+  else if (t.id === 'fCare' || t.id === 'fCareSel') careForest(fSel && fWords().filter(w => fSel.has(w.id)));
+}, true);
+
+function careForest(chosen) {
+  if (fLock()) return toast('Rừng đang nghỉ tới mai.');
   const ws = fWords(), need = w => (fDry(w.id) ? -20 : 0) + fStage(w.id) * 2 + rnd();
-  const pick3 = [...ws].sort((a, b) => need(a) - need(b)).slice(0, 3);
+  const picks = chosen && chosen.length ? chosen : [...ws].sort((a, b) => need(a) - need(b)).slice(0, 3), per = picks.length > 5 ? 1 : 2;
   const types = w => w.v === NOV ? ['listenChar', 'ime'] : ['meaning', 'listenChar', 'ime', 'listen'];
-  const qs = shuffle(pick3.flatMap((w, i) => { const t = types(w); return [quiz(w, t[i % t.length]), quiz(w, t[(i + 1) % t.length])]; }));
-  runSet('Chăm rừng', [...pick3.filter(w => !fStage(w.id)).map(w => T.word(w)), ...qs], { garden: 1, onDone: pct => {
+  const qs = shuffle(picks.flatMap((w, i) => { const t = types(w); return [quiz(w, t[i % t.length]), quiz(w, t[(i + 1) % t.length])].slice(0, per); }));
+  fSel = null;
+  runSet('Chăm rừng', [...picks.filter(w => !fStage(w.id)).map(w => T.word(w)), ...qs], { garden: 1, onDone: pct => {
+    const f = st.forest || (st.forest = {});
+    if (pct < 50) { f.lock = today(); return; }
     if (pct < 70) return;
-    pick3.forEach(w => learn(w.id));
-    const f = st.forest || (st.forest = {}); if (f.d !== today()) { f.d = today(); f.n = 0; }
+    picks.forEach(w => learn(w.id));
+    if (f.d !== today()) { f.d = today(); f.n = 0; }
     if (f.n++ < 3) st.coin = coin() + 1;
-  }, end: pct => pct < 70 ? 'Chưa đủ 70%, cây chưa lớn thêm. Thử lại nhé' : `Đã chăm ${pick3.map(w => w.t).join(', ')}` });
+  }, end: pct => pct < 50 ? 'Sai quá nửa, rừng nghỉ tới mai. Mai chăm tiếp nhé' : pct < 70 ? 'Chưa đủ 70%, cây chưa lớn thêm. Thử lại nhé' : `Đã chăm ${picks.map(w => w.t).join(', ')}` });
 }

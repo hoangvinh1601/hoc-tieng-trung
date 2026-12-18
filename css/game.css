@@ -1,0 +1,37 @@
+/* "Game" display mode (js/ui/gameview.js): status window HUD and isometric forest. Fixed game palette, no images. */
+.vsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;margin:6px 0}
+.vsw button{border:0;background:none;color:inherit;font:inherit;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;min-height:34px;cursor:pointer}
+.vsw button.on{background:var(--pri);color:#fff}
+#stDlg.gv{--gb:#221a4a;--gl:#7b5cff;background:radial-gradient(120% 80% at 50% 0,#2a1d5c,#0f0b24);color:#f3eaff;border-radius:18px;padding:14px;margin:-4px}
+.gv .mute,.gv .small{color:#c7b8f2}
+.gv .hero,.gv .card,.gv .item,.gv .gcard{background:var(--gb);border:2px solid var(--gl);border-radius:14px;box-shadow:inset 0 0 0 2px #140f30,0 4px 0 #0b0820;color:#f3eaff}
+.gv h3{display:inline-block;margin:18px 0 8px;padding:4px 16px;background:linear-gradient(#ffd45a,#f29b1d);color:#3b1d00;border-radius:6px;box-shadow:0 3px 0 #9a5a06;font-size:15px;letter-spacing:.3px}
+.gv .chips span,.gv .chipbtn{background:#2f2366;border:1px solid var(--gl);color:#f3eaff}
+.gv .chipbtn.on{background:#ffb300;color:#3b1d00;border-color:#ffb300}
+.gv .btn{box-shadow:0 4px 0 #0b0820}
+.gv .rbar{background:#140f30}
+.gv .vsw{border-color:var(--gl)}
+.ghud{display:flex;gap:12px;align-items:center;background:linear-gradient(#33246e,#1d1545);border:2px solid #ffcf4d;border-radius:16px;padding:12px;box-shadow:0 4px 0 #0b0820;margin-bottom:12px}
+.glv{width:64px;height:64px;flex:none;display:grid;place-items:center;align-content:center;border-radius:14px;background:radial-gradient(#ffe082,#f29b1d);color:#3b1d00;box-shadow:inset 0 -4px 0 #b86b00}
+.glv small{font-size:10px;font-weight:800;line-height:1}.glv b{font-size:26px;line-height:1}
+.gname{display:block;font-size:17px;margin-bottom:4px}
+.gbar{display:grid;grid-template-columns:76px 1fr auto;gap:8px;align-items:center;font-size:12px;margin-top:4px}
+.gbar b{font-variant-numeric:tabular-nums}
+.gtrack{height:12px;border-radius:6px;background:#0f0b24;border:1px solid #4a3a8f;overflow:hidden}
+.gtrack i{display:block;height:100%;border-radius:6px}
+.fscene{overflow:auto;max-height:440px;border-radius:14px;background:linear-gradient(#bfe8ff,#e9f8ff 60%,#f4fbe9);cursor:grab;touch-action:pan-x pan-y;margin-top:8px}
+.fscene svg{display:block;max-width:none;height:auto}
+.ftree{cursor:pointer;transition:transform .15s}
+.ftree:hover,.ftree:focus{outline:none;filter:drop-shadow(0 0 3px #fff)}
+.ftl{font-size:8px;fill:#24361f;font-weight:700}
+.fzoom{margin-top:6px;gap:6px}
+.fzoom .chipbtn{min-width:40px;font-size:18px}
+#fAv{transition:transform .45s ease}
+#fScene [data-ft]{cursor:pointer}
+.fpk{fill:#ffd54f;stroke:#b8860b;animation:fpk 1.2s ease-in-out infinite alternate}
+@keyframes fpk{to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#fAv{transition:none}.fpk{animation:none}}
+.frow{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;padding:10px 14px}
+.frow svg{width:32px;height:38px;flex:none}.frow>span:last-child{font-size:24px;color:var(--pri)}
+.plot.sel{background:color-mix(in srgb,var(--pri) 22%,transparent);outline:2px solid var(--pri)}
+.ftree.sel{filter:drop-shadow(0 0 4px #ffd54f) drop-shadow(0 0 2px #ffd54f)}

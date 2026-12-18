@@ -1,10 +1,10 @@
 'use strict';
 /* ---------- render + routing ---------- */
-const V = { hoc: vLearn, luyen: vPractice, on: vReview, 'so-tay': vBook, hsk: vHsk, mine: vMine, ban: vSocial, shop: vShop };
+const V = { hoc: vLearn, luyen: vPractice, on: vReview, 'so-tay': vBook, hsk: vHsk, mine: vMine, rung: vForest, ban: vSocial, shop: vShop };
 function route() {
   let h = location.hash.slice(1); if (!V[h]) h = 'hoc';
   $$('main section').forEach(s => s.classList.toggle('on', s.id === h));
-  $$('#tabs a').forEach(a => a.dataset.tab === (h === 'hsk' || h === 'mine' ? 'luyen' : h) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $$('#tabs a').forEach(a => a.dataset.tab === (h === 'hsk' || h === 'mine' || h === 'rung' ? 'luyen' : h) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   return h;
 }
 function render() {

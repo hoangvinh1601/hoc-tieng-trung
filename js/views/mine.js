@@ -62,7 +62,6 @@ async function mineClick(e) {
     if (addPassage($('#mT').value, tx)) toast('Đã thêm đoạn văn.'); return render(); }
   if (t.id === 'uW') { const n = addWords(upl.words); upl = null; toast(`Đã thêm ${n} từ.`); return render(); }
   if (t.id === 'uP') { const name = upl.name.replace(/\.[^.]+$/, ''); if (addPassage(name, upl.text)) toast('Đã thêm đoạn văn.'); upl = null; return render(); }
-  if (t.id === 'fCare') return careForest(); // js/learn/forest.js
   if (t.id === 'mLearn') { const ws = MINE.w, due = ws.filter(w => !st.sr[w.id]).concat(ws.filter(w => st.sr[w.id] && st.sr[w.id].due <= dayN()));
     const pick15 = (due.length >= 4 ? due : ws).slice(0, 15); return runSet('Từ của tôi', mineQuiz(pick15), { onDone: () => pick15.forEach(w => learn(w.id)) }); }
   if (d.mrun) { busy(t, true, 'Đang chuẩn bị…'); await loadDict().catch(() => {}); const p = MINE.ps.find(x => x.id === d.mrun);

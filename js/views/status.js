@@ -8,7 +8,7 @@ function statusHtml() {
   const t = titleName(), tot = Object.values(st.wd).reduce((a, r) => [a[0] + r.r, a[1] + r.r + r.w], [0, 0]);
   const titles = [...ACH.filter(a => st.ach[a[0]]).map(a => ['a:' + a[0], achText(a[1])]), ...ITEMS.filter(i => i.slot === 'title' && inv()[i.id]).map(i => [i.id, i.name])];
   const owned = ITEMS.filter(i => i.slot !== 'title' && inv()[i.id]);
-  return `<div class="hero">${avatar()}<div style="flex:1;min-width:0"><h2 style="margin:0">${myName()}</h2>${t ? `<p class="utitle">${t}</p>` : ''}
+  return `${viewSw()}${GV() ? gameHud() : ''}<div class="hero">${avatar()}<div style="flex:1;min-width:0"><h2 style="margin:0">${myName()}</h2>${t ? `<p class="utitle">${t}</p>` : ''}
     <div class="chips"><span>${COIN}<b>${coin()}</b> xu</span><span><b>${st.xp}</b> ${tx('pts')}</span><span><b>${streak()}</b> ngày liền</span><span><b>${known().length}</b> từ</span>${st.flw ? `<span><b>${st.flw}</b> đóa hoa được tặng</span>` : ''}<span><b>${tot[1] ? Math.round(tot[0] / tot[1] * 100) : 0}%</b> đúng</span></div>
     <button class="btn" data-it="shop">${COIN}Cửa hàng</button></div></div>
    ${realmCard()}
@@ -20,7 +20,7 @@ function statusHtml() {
    ${owned.length ? SLOTS.filter(([s]) => s !== 'title').map(([s, n]) => { const xs = owned.filter(i => i.slot === s); return xs.length ? `<p class="small"><b>${n}</b></p><div class="items">${xs.map(i => itemCard(i, eq()[s] === i.id ? `<button class="chipbtn on" data-it="off:${s}">Đang mặc</button>` : `<button class="chipbtn" data-it="wear:${i.id}">Mặc</button>`)).join('')}</div>` : ''; }).join('')
     : '<p class="mute">Chưa có món nào. Học bài, ôn tập, làm bài thi để mở rương, hoặc mua ở Cửa hàng.</p>'}`;
 }
-function openStatus() { openDlg(`<div id="stDlg">${statusHtml()}</div>`, 'wide'); }
+function openStatus() { openDlg(`<div id="stDlg" class="${GV() ? 'gv' : ''}">${statusHtml()}</div>`, 'wide'); }
 const itemCard = (i, btn) => `<div class="item r${i.rar}"><b>${i.name}</b>${itemTag(i)}${inv()[i.id] > 1 ? `<span class="small">x${inv()[i.id]}</span>` : ''}${btn}${GIFT.send && inv()[i.id] ? `<button class="chipbtn" data-it="gift:${i.id}">Tặng bạn</button>` : ''}</div>`;
 
 // Ôn tập: lessons learned ("bí kíp đang tu luyện") and words learned, each with its mastery level
