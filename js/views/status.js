@@ -8,7 +8,8 @@ function statusHtml() {
   const t = titleName(), tot = Object.values(st.wd).reduce((a, r) => [a[0] + r.r, a[1] + r.r + r.w], [0, 0]);
   const titles = [...ACH.filter(a => st.ach[a[0]]).map(a => ['a:' + a[0], achText(a[1])]), ...ITEMS.filter(i => i.slot === 'title' && inv()[i.id]).map(i => [i.id, i.name])];
   const owned = ITEMS.filter(i => i.slot !== 'title' && inv()[i.id]);
-  return `${viewSw()}${GV() ? gameHud() : ''}<div class="hero">${avatar()}<div style="flex:1;min-width:0"><h2 style="margin:0">${myName()}</h2>${t ? `<p class="utitle">${t}</p>` : ''}
+  if (GV()) return viewSw() + gameStatus();
+  return `${viewSw()}<div class="hero">${avatar()}<div style="flex:1;min-width:0"><h2 style="margin:0">${myName()}</h2>${t ? `<p class="utitle">${t}</p>` : ''}
     <div class="chips"><span>${COIN}<b>${coin()}</b> xu</span><span><b>${st.xp}</b> ${tx('pts')}</span><span><b>${streak()}</b> ngày liền</span><span><b>${known().length}</b> từ</span>${st.flw ? `<span><b>${st.flw}</b> đóa hoa được tặng</span>` : ''}<span><b>${tot[1] ? Math.round(tot[0] / tot[1] * 100) : 0}%</b> đúng</span></div>
     <button class="btn" data-it="shop">${COIN}Cửa hàng</button></div></div>
    ${realmCard()}
