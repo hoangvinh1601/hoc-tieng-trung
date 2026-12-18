@@ -55,7 +55,7 @@ function funHtml() {
     <div class="row"><button class="btn alt" data-s="hear">Nghe</button><button class="btn alt" data-s="discuss">Bàn luận</button></div></div>
   <details class="card fun"><summary><b>Tin từ Học tiếng Trung</b></summary>${NEWS.map(n => `<p class="small"><b>${n[0]}</b> ${n[1]}</p>`).join('')}</details>`;
 }
-function funCoins(n, why) { st.coin = coin() + n; save(); toast(`+${n} xu: ${why}`); }
+function funCoins(n, why) { st.coin = coin() + n; save(); toast(vdw(`+${n} xu: ${why}`)); }
 function startPost(tag) { const t = $('#pTxt'); t.value = tag + ' '; t.focus(); t.scrollIntoView({ block: 'center' }); }
 // called by the post action in social.js after a post is saved
 function funPosted(body) {
@@ -68,7 +68,7 @@ Object.assign(SACT, {
   bless(c) {
     if (fun().bless === today()) return;
     const ok = c === ZT(todayOf(RIDDLES)[1]); fun().bless = today(); fun().blessOk = ok; if (ok) fun().bn = (fun().bn | 0) + 1;
-    ok ? funCoins(10, 'Đại năng ban phước') : (save(), toast('Chưa đúng. Mai đại năng lại ban phước.'));
+    ok ? funCoins(10, 'Đại năng ban phước') : (save(), toast(vdw('Chưa đúng. Mai đại năng lại ban phước.')));
     render();
   },
   ask() { startPost(ASK_TAG); },

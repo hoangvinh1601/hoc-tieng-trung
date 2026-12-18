@@ -31,7 +31,7 @@ function authHtml() {
 async function sbFill() {
   if ($('#sbSet')) sbSetFill();
   const el = $('#sbBody'); if (!el) return;
-  try { el.innerHTML = await PANE[sbTab](); if ($('#pTxt')) pinyinInput($('#pTxt'), $('#sbBody .tkeys')); } catch (e) { el.innerHTML = `<p class="card">${escH(errMsg(e))}</p>`; }
+  try { el.innerHTML = vdw(await PANE[sbTab]()); if ($('#pTxt')) pinyinInput($('#pTxt'), $('#sbBody .tkeys')); } catch (e) { el.innerHTML = `<p class="card">${escH(errMsg(e))}</p>`; }
 }
 
 const PANE = {

@@ -16,7 +16,7 @@ function render() {
   const gh = $('#tabs [data-tab=ban] span'); if (gh) gh.textContent = ghName();
   $('#coin').innerHTML = `${COIN}${coin()}`; $('#meBtn').innerHTML = avatar();
   if (LANG.scripts) $('#scBtn').setAttribute('aria-label', `Kiểu chữ: ${sc() === 's' ? 'giản thể' : 'phồn thể'}. Bấm để đổi.`);
-  $('#' + h).innerHTML = V[h]();
+  $('#' + h).innerHTML = h === 'ban' ? vdw(V[h]()) : V[h]();
 }
 window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 
