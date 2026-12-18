@@ -8,7 +8,7 @@ h1,h2,h3{line-height:1.2;margin:0 0 .4em}h2{font-size:24px}h3{font-size:18px}
 p{margin:.3em 0 .8em}
 a{color:var(--pri)}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
-header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
+.topbar{position:sticky;top:0;z-index:6}header{background:var(--card);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;gap:8px;align-items:center;padding-block:8px}
 .brand{font-weight:800;font-size:17px;margin-right:auto;display:flex;align-items:center;gap:8px}
 .brand b{font-family:var(--zh);background:var(--pri);color:var(--on-pri);border-radius:10px;width:34px;height:34px;display:grid;place-items:center;font-size:19px;flex:none}
