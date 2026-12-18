@@ -16,9 +16,9 @@ function vPractice() {
    <h2 style="margin-top:24px">Tự luyện theo kỹ năng</h2>
    <div class="card row" style="margin-bottom:12px"><label class="f" style="flex:2 1 200px">Phạm vi<select id="bScope"><option value="learned">Từ đã học (${k})</option><option value="all" ${bank.scope === 'all' ? 'selected' : ''}>Tất cả từ</option>${Z.lessons.map(l => `<option value="${l.id}" ${bank.scope === l.id ? 'selected' : ''}>${l.name}</option>`).join('')}</select></label>
     <label class="f" style="flex:1 1 80px">Số câu<select id="bN">${[5, 10, 20].map(n => `<option ${n === bank.n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-    <label class="f" style="grid-auto-flow:column;align-items:center;justify-content:start;gap:8px;align-self:end;min-height:48px"><input type="checkbox" id="bT" ${bank.timed ? 'checked' : ''} style="width:22px;height:22px"> Tính giờ</label></div>
+    <label class="f" style="grid-auto-flow:column;align-items:center;justify-content:start;gap:8px;align-self:end;min-height:48px"><input type="checkbox" id="bT" ${st.set.tm !== false ? 'checked' : ''} style="width:22px;height:22px"> Tính giờ</label></div>
    <div class="skills">${SKILLS.map(([n, ic, modes]) => `<div class="card skill"><h3>${ICON[ic]}${n}</h3><div class="row">${modes.map(([m, mn]) => `<button data-bank="${m}">${mn}</button>`).join('')}</div></div>`).join('')}</div>
-   <p class="note">Có tính giờ: gõ pinyin chọn chữ, điền từ, pinyin có dấu 60 giây, gõ chữ và vẽ chữ 90 giây, nói 45 giây.</p>`;
+   <p class="note">Bỏ chọn Tính giờ để luyện thong thả; Ôn tập dùng chung lựa chọn này. Thủ ải, thi đột phá, thi thử và Đấu tâm ma luôn tính giờ. Câu chọn đáp án 20 giây, ghép câu 60 giây, gõ pinyin chọn chữ, điền từ, pinyin có dấu 60 giây, gõ chữ và vẽ chữ 90 giây, nói 45 giây.</p>`;
 }
 function startBank(mode) {
   const pool = poolWords(bank.scope), ss = poolSents(bank.scope), n = bank.n;

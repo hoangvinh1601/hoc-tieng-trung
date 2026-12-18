@@ -43,6 +43,7 @@ const MOUNT = {
       if (!o.ok) btn.classList.add('no');
       finish(ex, o.ok, (ex.ans ? `<div>${ex.ans()}</div>` : '') + (o.ok ? '' : explainChoice(ex, o.x)));
     });
+    startTimer(ex.time || (ex.passage ? 60 : 20), () => { if (ex.done) return; b.querySelectorAll('.opt').forEach((x, i) => { if (ex.opts[i].ok) x.classList.add('ok'); }); finish(ex, false, `<div>Hết giờ.</div>${ex.ans ? `<div>${ex.ans()}</div>` : ''}`); });
   },
   order: ex => {
     const ans = $('#ansT'), bank = $('#bankT'), chk = $('#chk');
@@ -53,6 +54,7 @@ const MOUNT = {
     const check = () => { const got = [...ans.children].map(t => ex.toks[t.dataset.from].t), ok = got.join('') === ex.toks.map(t => t.t).join('');
       finish(ex, ok, `<div class="zh">${rb(ex.s)}</div><div>${ex.s.v}</div>${playBtn(ex.s.t, 'play sm')}${ok ? '' : explainOrder(got, ex)}`); say(ex.s.t); };
     chk.onclick = check; $('#skip').onclick = () => finish(ex, false, `<div class="zh">${rb(ex.s)}</div><div>${ex.s.v}</div>${explainOrder([], ex)}`); upd();
+    startTimer(ex.time || 60, () => ex.done || $('#skip').click());
   },
   pinyin: ex => {
     const inp = $('#ans'); pinyinInput(inp, $('.tkeys')); inp.focus();

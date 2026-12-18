@@ -6,7 +6,7 @@ function runSet(title, list, opt = {}) {
   list = list.filter(Boolean);
   if (!list.length) return toast('Chưa có bài phù hợp.');
   OB = null; $('#dlg').classList.remove('on'); // a run never sits under a dialog
-  R = { title, list, i: 0, ok: 0, n: list.filter(e => e.type !== 'teach').length, bad: [], timed: !!opt.timed, daily: opt.daily, les: opt.les, hp: opt.boss ? 3 : null, onDone: opt.onDone, end: opt.end, retry: opt.retry, multi: opt.multi, garden: opt.garden };
+  R = { title, list, i: 0, ok: 0, n: list.filter(e => e.type !== 'teach').length, bad: [], timed: opt.timed ?? (!!opt.boss || st.set.tm !== false), daily: opt.daily, les: opt.les, hp: opt.boss ? 3 : null, onDone: opt.onDone, end: opt.end, retry: opt.retry, multi: opt.multi, garden: opt.garden };
   openRun(); show();
 }
 function closeRun() {
@@ -16,13 +16,16 @@ function closeRun() {
 }
 $('#rClose').onclick = closeRun;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#dlg').classList.contains('on')) closeDlg(); else if (R || OB != null) closeRun(); } });
+// one setting for Luyện tập and Ôn tập; Thủ ải, exams, daily and Đấu tâm ma pass timed: true
+document.addEventListener('change', e => { if (e.target.matches('#bT,#tmT')) { st.set.tm = e.target.checked; save(); } });
 function startTimer(sec, onEnd) {
   clearInterval(timer); const bar = $('#rBar'), tm = $('#rTime');
   if (!R.timed || !sec) { bar.style.width = '0'; drawHp(); return; }
-  let left = sec; const upd = () => { tm.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; tm.classList.toggle('low', left <= 10); bar.style.width = (left / sec * 100) + '%'; };
+  let left = sec; const upd = () => { tm.innerHTML = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} ${hpHtml()}`; tm.classList.toggle('low', left <= 10); bar.style.width = (left / sec * 100) + '%'; };
   upd(); timer = setInterval(() => { left--; upd(); if (left <= 0) { clearInterval(timer); onEnd(); } }, 1000);
 }
-function drawHp() { $('#rTime').classList.remove('low'); $('#rTime').innerHTML = R && R.hp != null ? `<span class="hp" aria-label="Còn ${R.hp} ${tx('life')}">${[0, 1, 2].map(i => `<i class="${i < R.hp ? '' : 'lost'}">${ICON.heart}</i>`).join('')}</span>` : ''; }
+const hpHtml = () => R && R.hp != null ? `<span class="hp" aria-label="Còn ${R.hp} ${tx('life')}">${[0, 1, 2].map(i => `<i class="${i < R.hp ? '' : 'lost'}">${ICON.heart}</i>`).join('')}</span>` : '';
+function drawHp() { $('#rTime').classList.remove('low'); $('#rTime').innerHTML = hpHtml(); }
 const foot = (html, cls = '') => { $('#rFoot').innerHTML = html; $('#rFootW').className = 'rfoot ' + cls; };
 function show() {
   clearInterval(timer); drawHp(); $('#rBar').style.width = '0';

@@ -51,7 +51,7 @@ document.addEventListener('click', e => {
   else if (d.anim) animate(t, d.anim);
   else if (d.snd) { const s = JSON.parse(d.snd); $$('.chip').forEach(c => c.setAttribute('aria-pressed', c === t)); say(s.c);
     $('#sndTip').innerHTML = `<div class="row"><b style="font-size:28px">${s.k}</b><span class="zh" style="font-size:30px">${sc() === 's' ? s.cs : s.c}</span><span class="t${tn(s.p)}" style="font-size:20px;font-weight:700">${s.p}</span>${playBtn(s.c, 'play sm')}</div><p style="margin:6px 0 0">${s.tip}</p>`; }
-  else if (d.bank) { bank.scope = $('#bScope').value; bank.n = +$('#bN').value; bank.timed = $('#bT').checked; startBank(d.bank); }
+  else if (d.bank) { bank.scope = $('#bScope').value; bank.n = +$('#bN').value; bank.timed = st.set.tm !== false; startBank(d.bank); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'hQ') { hskQ = e.target.value; $('#hRes').innerHTML = hskList(); } });
 document.addEventListener('change', e => { if (e.target.id === 'bScope') bank.scope = e.target.value; });

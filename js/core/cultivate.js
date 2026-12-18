@@ -83,7 +83,7 @@ function cgFight() {
   const c = cgx(), ws = uniq([...madWords(), ...weakWords()]).slice(0, 8);
   if (!ws.length) return toast(`Chưa có ${c.foe}. Từ nào sai nhiều sẽ hiện ở đây.`);
   const k = ['meaning', 'listen', 'ime', 'listenChar'];
-  runSet(c.fight, shuffle(ws.flatMap((w, i) => [quiz(w, k[i % 4]), quiz(w, k[(i + 2) % 4])])), {
+  runSet(c.fight, shuffle(ws.flatMap((w, i) => [quiz(w, k[i % 4]), quiz(w, k[(i + 2) % 4])])), { timed: true,
     boss: true, retry: cgFight,
     onDone: pct => { if (pct < FIGHT_PASS) return; st.ach.tamma = st.ach.tamma || Date.now(); ws.forEach(w => Object.assign(st.wd[w.id], { th: 0, e: 0, dr: 0 })); },
     end: pct => pct >= FIGHT_PASS ? c.win : `${c.lose} (cần đúng ${FIGHT_PASS}%)`,
