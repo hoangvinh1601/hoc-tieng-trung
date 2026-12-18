@@ -26,13 +26,25 @@ function plantSvg(id) {
   return `${soil}<path d="M20 43V${top}" stroke="#7a5a2f" stroke-width="${1 + s * .6}"/>${crown}${fruit}`;
 }
 
+/* seeds = own words + words found in own passages (passages need the dictionary, loaded once) */
+let PSEED = null;
+function fWords() {
+  const own = MINE.w;
+  if (!MINE.ps.length) return own;
+  if (!DT.size) { loadDict().then(() => { if (location.hash === '#mine') render(); }).catch(() => {}); return own; }
+  const k = MINE.ps.map(p => p.id).join();
+  if (!PSEED || PSEED.k !== k) PSEED = { k, w: [...new Map(MINE.ps.flatMap(p => buildPassage(p).lines.flatMap(l => l.toks)).filter(x => x.w && x.v && [...x.t].some(isHan)).map(x => [x.w.id, x.w])).values()] };
+  const have = new Set(own.map(w => w.t));
+  return own.concat(PSEED.w.filter(w => !have.has(w.t)));
+}
+
 function forestCard() {
-  const ws = MINE.w;
-  if (!ws.length) return `<div class="card fcard"><h3>Rừng của tôi</h3><p class="small mute" style="margin:0">Mỗi từ bạn thêm vào kho là một hạt giống. Học, luyện và ôn từ đó thì hạt nảy mầm, lớn thành hoa, cây gỗ hay cây ăn quả.</p></div>`;
+  const ws = fWords();
+  if (!ws.length) return `<div class="card fcard"><h3>Rừng của tôi</h3><p class="small mute" style="margin:0">Rừng đang trống. Mỗi từ bạn thêm vào kho, và mỗi từ trong đoạn văn bạn thêm, là một hạt giống. Học, luyện và ôn từ đó thì hạt nảy mầm, lớn thành hoa, cây gỗ hay cây ăn quả.</p></div>`;
   const ss = ws.map(w => fStage(w.id)), grown = ss.filter(s => s >= 4).length, dry = ws.filter(w => fDry(w.id)).length, green = Math.round(ss.reduce((a, s) => a + s, 0) / (ws.length * 6) * 100);
   const SHOW = 60, f = st.forest || {}, rounds = f.d === today() ? f.n | 0 : 0;
   return `<div class="card fcard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Rừng của tôi</h3><span class="small"><b>${green}%</b> phủ xanh</span></div>
-   <p class="small mute" style="margin:4px 0 0">${ws.length} cây, ${grown} cây đã trưởng thành${dry ? `, <b style="color:var(--bad)">${dry} cây đang khô vì quá hạn ôn</b>` : ''}. Mỗi lần bạn trả lời đúng một từ, ở bất kỳ đâu trong app, cây của từ đó lớn thêm. Như rừng thật, cây chỉ xanh khi được chăm đều.</p>
+   <p class="small mute" style="margin:4px 0 0">${ws.length} cây (từ bạn thêm và từ trong đoạn văn của bạn), ${grown} cây đã trưởng thành${dry ? `, <b style="color:var(--bad)">${dry} cây đang khô vì quá hạn ôn</b>` : ''}. Mỗi lần bạn trả lời đúng một từ, ở bất kỳ đâu trong app, cây của từ đó lớn thêm. Như rừng thật, cây chỉ xanh khi được chăm đều.</p>
    <div class="forest">${ws.slice(0, SHOW).map(w => `<button class="plot" data-word="${w.id}" aria-label="${esc(w.t)}: ${FK[fKind(w.id)]}, ${fName(w.id)}${fDry(w.id) ? ', cần tưới' : ''}"><svg viewBox="0 0 40 48" aria-hidden="true">${plantSvg(w.id)}</svg><span class="zh">${esc(w.t)}</span></button>`).join('')}</div>
    ${ws.length > SHOW ? `<p class="small mute">Đang hiện ${SHOW} cây đầu, còn ${ws.length - SHOW} cây nữa.</p>` : ''}
    <div class="row"><button class="btn" id="fCare" ${ws.length < 2 ? 'disabled' : ''}>Chăm rừng: 3 từ</button><span class="small mute">${rounds < 3 ? `+1 xu mỗi lượt, còn ${3 - rounds} lượt có xu hôm nay` : 'Hôm nay đã nhận đủ xu, vẫn chăm được'}</span></div>
@@ -40,7 +52,7 @@ function forestCard() {
 }
 
 function careForest() {
-  const ws = MINE.w, need = w => (fDry(w.id) ? -20 : 0) + fStage(w.id) * 2 + rnd();
+  const ws = fWords(), need = w => (fDry(w.id) ? -20 : 0) + fStage(w.id) * 2 + rnd();
   const pick3 = [...ws].sort((a, b) => need(a) - need(b)).slice(0, 3);
   const types = w => w.v === NOV ? ['listenChar', 'ime'] : ['meaning', 'listenChar', 'ime', 'listen'];
   const qs = shuffle(pick3.flatMap((w, i) => { const t = types(w); return [quiz(w, t[i % t.length]), quiz(w, t[(i + 1) % t.length])]; }));
