@@ -19,3 +19,8 @@
 .dqbar{height:6px;border-radius:3px;background:#e2e8f0;overflow:hidden}.dqbar i{display:block;height:100%;width:100%;background:#c99a3c;transition:width 1s linear}
 .dqa{display:grid;gap:8px}.dqa .ok{background:#dff3e5;border-color:#4e9a6a}.dqa .bad{background:#fbe3df;border-color:#c94a3a}
 .dtb{display:inline-block;padding:2px 8px;border-radius:999px;background:#fff3d6;color:#8a5a00;font-size:12px;font-weight:700}
+.tgbar{display:grid;gap:6px;margin-top:10px}.tgbar .row{flex-wrap:wrap}
+.tgls{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:10px 0}
+.tgws{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:10px 0}
+.tgw{display:grid;gap:2px;padding:10px;border:1px solid var(--line,#e2e8f0);border-radius:10px;background:var(--card,#fff)}.tgw b{font-size:20px}
+.tgwarn{padding:8px 10px;border-radius:8px;background:#fff3d6;color:#6b4700;font-size:13px}.tgq{color:#b45309;cursor:help}.tgtag{color:#2f7a4a;font-weight:600}

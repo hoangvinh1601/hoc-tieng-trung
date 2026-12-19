@@ -24,9 +24,9 @@ function vToc() {
     <g class="lb"><text x="86" y="47">QĐ. Hoàng Sa</text><text x="88" y="52.5">(Đà Nẵng)</text><text x="100" y="141">QĐ. Trường Sa</text><text x="104" y="146.5">(Khánh Hòa)</text><text x="2" y="140">Phú Quốc</text><text x="36" y="157">Côn Đảo</text><text class="sea" x="88" y="96">BIỂN ĐÔNG</text></g>
     ${DTR.map(([id, , [x, y]]) => `<circle data-dtr="${id}" class="${id === dtR ? 'on' : ''}" cx="${x}" cy="${y}" r="${id === dtR ? 6 : 4.5}"/>`).join('')}</svg>`;
   return `<div class="card dthead"><span class="dtb">Bản thử</span><h2>Bách tộc · 54 dân tộc Việt Nam</h2>
-    <p class="mute small">Danh hiệu: <b>${dtTitle()}</b> · đã ghé ${dtDone()}/53 bản${next ? ` · còn ${next[0] - dtDone()} bản nữa để thành <b>${next[1]}</b>` : ''}</p></div>
+    <p class="mute small">Danh hiệu: <b>${dtTitle()}</b> · đã ghé ${dtDone()}/53 bản${next ? ` · còn ${next[0] - dtDone()} bản nữa để thành <b>${next[1]}</b>` : ''}</p></div>${tgBar()}
   <div class="dtwrap">${map}<div class="dtregs" role="tablist" aria-label="Vùng">${DTR.map(([id, n]) => `<button role="tab" data-dtr="${id}" aria-selected="${id === dtR}">${n} <span class="mute small">${DTOC.filter(d => d.n !== 'Kinh' && dtReg(d) === id).length}</span></button>`).join('')}</div></div>
-  <div class="dtgrid">${list.map(d => `<button class="card dtc${s.v[d.n] ? ' done' : ''}" data-dt="${d.n}"><b>${d.n}</b><span class="small mute">${d.fam} · ${dtNum(d.pop)} người</span>${s.v[d.n] ? `<span class="small">${ICON.check} ${s.v[d.n]}%</span>` : ''}</button>`).join('')}</div>
+  <div class="dtgrid">${list.map(d => `<button class="card dtc${s.v[d.n] ? ' done' : ''}" data-dt="${d.n}"><b>${d.n}</b><span class="small mute">${d.fam} · ${dtNum(d.pop)} người</span>${TG[d.n] ? '<span class="small tgtag">Có bài học tiếng</span>' : ''}${s.v[d.n] ? `<span class="small">${ICON.check} ${s.v[d.n]}%</span>` : ''}</button>`).join('')}</div>
   <p class="small mute">Người Kinh (${dtNum(DTOC[0].pop)} người) sống khắp cả nước, nên không xếp vào vùng nào. Ảnh chụp thật của từng dân tộc sẽ được thêm sau.<br>Nguồn: ${DT_SRC.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('; ')}. Bản đồ nền: Natural Earth (phạm vi công cộng).</p>`;
 }
 
@@ -38,7 +38,7 @@ function dtCard(n) {
     <dt>Ngữ hệ</dt><dd>${d.fam}</dd><dt>Dân số (2019)</dt><dd>${dtNum(d.pop)} người</dd></dl>
     ${note.length ? `<ul>${note.slice(0, -1).map(x => `<li>${x}</li>`).join('')}</ul><p class="small mute">Nguồn: ${note[note.length - 1]}</p>` : ''}
     <p class="small mute">Nguồn chung: danh sách của Chính phủ và Tổng điều tra 2019. Tên tỉnh theo danh sách cũ.${s.v[n] ? ` Điểm cao nhất của bạn: ${s.v[n]}%.` : ''}</p>
-    <div class="row"><button class="btn" data-dtq="${n}">Thử thách bản (5 câu, 15 giây mỗi câu)</button>
+    <div class="row">${TG[n] ? `<button class="btn" data-tgo="${n}">Học ${TG[n].lang} (7 bài)</button>` : ''}<button class="btn${TG[n] ? ' alt' : ''}" data-dtq="${n}">Thử thách bản (5 câu, 15 giây mỗi câu)</button>
     <button class="btn alt" data-dtbad="${n}">${s.bad[n] ? 'Đã báo sai' : 'Báo sai'}</button></div>`, 'wide');
 }
 
@@ -81,7 +81,7 @@ function dtEnd() {
   if ($('#toc.on')) render();
 }
 // Kiếm tiên test account: every village visited, last title
-function dtUp() { const s = dtSt(); DTOC.forEach(d => { if (d.n !== 'Kinh') s.v[d.n] = 100; }); save(); }
+function dtUp() { const s = dtSt(); DTOC.forEach(d => { if (d.n !== 'Kinh') s.v[d.n] = 100; }); tgUp(); save(); } // tgUp: js/vi/tieng.js
 
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-dtr],[data-dt],[data-dtq],[data-dtbad],[data-dqa]'); if (!t) return; const d = t.dataset;
