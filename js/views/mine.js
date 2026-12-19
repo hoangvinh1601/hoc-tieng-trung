@@ -16,7 +16,7 @@ function uplHtml() {
 }
 function vMine() {
   const ws = MINE.w, ps = MINE.ps, learned = ws.filter(w => st.sr[w.id]).length;
-  return `<h2>Kho của tôi</h2><p class="small mute">Thêm từ và đoạn văn bạn cần cho công việc, rồi học như bài trong app. Mọi thứ bạn thêm chỉ lưu trên trình duyệt của máy này.</p>
+  return `<h2>Kho của tôi</h2><p class="small mute">Thêm từ và đoạn văn bạn cần cho công việc, rồi học như bài trong app. Khi đã đăng nhập, mọi thứ bạn thêm lưu theo tài khoản, mở máy khác vẫn còn.</p>
    ${forestCard()}
    <div class="card mcard"><h3>Thêm từ</h3>
     <div class="mform"><label class="f">Chữ Hán<input type="text" id="mZh" class="zh" autocomplete="off" placeholder="vd: 樣品"></label>

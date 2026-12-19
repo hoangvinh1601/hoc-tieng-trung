@@ -77,7 +77,7 @@ $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg' && $('#dlgC
 function langDlg() {
   openDlg(`<h3>Bạn muốn học tiếng gì?</h3><div class="langs">${[['zh', '中', 'Tiếng Trung', './'], ['en', 'En', 'Tiếng Anh', 'en.html'], ['vi', 'Vi', 'Tiếng Việt và dân tộc', 'vi.html']].map(([k, b, n, u]) => LANG.id === k
     ? `<span class="btn alt wide" aria-current="true"><b>${b}</b> ${n} · đang học</span>` : `<a class="btn wide" href="${u}"><b>${b}</b> Chuyển sang ${n}</a>`).join('')}</div>
-    <p class="small mute">Mỗi tiếng có tiến độ riêng, đổi qua lại không mất bài đã học. Tài khoản và ${ghName()} hiện chỉ có ở tiếng Trung; tiếng Anh và tiếng Việt lưu trên máy này.</p>`);
+    <p class="small mute">Mỗi tiếng có tiến độ riêng, đổi qua lại không mất bài đã học. Đăng nhập ở tiếng Trung thì tiến độ tiếng Anh và tiếng Việt cũng lưu theo tài khoản; ${ghName()} hiện chỉ có ở tiếng Trung.</p>`);
 }
 $('#dlg').onclick = e => { if (e.target.id === 'dlg') closeDlg(); };
 function wordDlg(w) {

@@ -99,7 +99,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-gv],[data-fz],[data-ft]'); if (!b) return;
   if (b.dataset.ft) { walkTo(b); if (fSel && b.dataset.fw) return togSel(b.dataset.fw); return b.dataset.fw && setTimeout(() => treeDlg(fWords().find(x => x.id === b.dataset.fw) || W[b.dataset.fw]), 450); }
   if (b.dataset.fz) { fz = Math.min(2.5, Math.max(.6, fz + b.dataset.fz * .3)); $('#fScene').style.setProperty('--fz', fz); return; }
-  localStorage.setItem(GVK, b.dataset.gv === '1' ? 'game' : 'basic');
+  localStorage.setItem(GVK, b.dataset.gv === '1' ? 'game' : 'basic'); if (typeof syncMark === 'function') syncMark('view');
   const d = $('#stDlg'); if (d && d.contains(b)) { d.className = GV() ? 'gv' : ''; d.innerHTML = statusHtml(); } else render();
 });
 document.addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('[data-fw]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });

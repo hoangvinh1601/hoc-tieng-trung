@@ -28,5 +28,3 @@ async function masterUp() {
   if (typeof dtUp === 'function') dtUp(); // Bách tộc (vi.html): every village visited, every title
   save();
 }
-// en.html and vi.html have no accounts: the flag is set on this device when the test account signs in on the Chinese page
-if (typeof rest !== 'function' && localStorage.getItem('hoc-test') === '1') addEventListener('load', () => masterUp().then(() => typeof render === 'function' && render()));

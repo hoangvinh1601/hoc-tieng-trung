@@ -1,12 +1,16 @@
 'use strict';
-/* ---------- "Kho của tôi": words and passages the learner adds; kept only in this browser ---------- */
+/* ---------- "Kho của tôi": words and passages the learner adds; kept in this browser and copied to the account (js/net/sync.js) ---------- */
 const MKEY = 'zh-hoc-mine';
 let MINE = { w: [], ps: [] };
 try { MINE = Object.assign(MINE, JSON.parse(localStorage.getItem(MKEY)) || {}); } catch (e) {}
-const saveMine = () => { try { localStorage.setItem(MKEY, JSON.stringify(MINE, (k, v) => k === 'pool' ? undefined : v)); return true; } catch (e) { toast('Bộ nhớ trình duyệt đã đầy, chưa lưu được.'); return false; } };
+const saveMine = (mark = true) => { try { localStorage.setItem(MKEY, JSON.stringify(MINE, (k, v) => k === 'pool' ? undefined : v)); if (mark && typeof syncMark === 'function') syncMark('mine'); return true; } catch (e) { toast('Bộ nhớ trình duyệt đã đầy, chưa lưu được.'); return false; } };
 const mid = () => 'm' + Date.now().toString(36) + Math.floor(rnd() * 1e4).toString(36);
 function useMine(w) { w.pool = MINE.w; W[w.id] = w; if (!ALLW.includes(w)) ALLW.push(w); return w; }
 MINE.w.forEach(useMine);
+function setMine(v) { // the account's copy replaces this device's (js/net/sync.js)
+  MINE.w.forEach(w => { const i = ALLW.indexOf(w); if (i >= 0) ALLW.splice(i, 1); delete W[w.id]; });
+  MINE = { w: v.w || [], ps: v.ps || [] }; MINE.w.forEach(useMine); saveMine(false);
+}
 
 /* dictionary: lesson words + all HSK levels, looked up by traditional or simplified form */
 let DICT = null;

@@ -22,7 +22,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-f3]'); if (!b) return;
   if (b.dataset.f3 === 'h') return F3D.home && F3D.home();
   const o = f3o(); if (b.dataset.f3 === 's') o.s = (o.s + 1) % F3S.length; else o.q = o.q ? 0 : 1;
-  localStorage.setItem(F3K, JSON.stringify(o)); render();
+  localStorage.setItem(F3K, JSON.stringify(o)); if (typeof syncMark === 'function') syncMark('view'); render();
 });
 function f3dMount(ws, sel) {
   const box = $('#f3d'); if (!box) return;
